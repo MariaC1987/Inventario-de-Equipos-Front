@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Loader2, Mail, AlertTriangle, Check } from 'lucide-react';
+import apiService from '../../services/apiService';
 
 const ForgotPasswordPage = ({ navigateTo }) => {
     const [email, setEmail] = useState('');
@@ -22,15 +22,21 @@ const ForgotPasswordPage = ({ navigateTo }) => {
         setIsLoading(true);
 
         try {
-            // Simulación de envío
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            await apiService.recuperarContrasena(email);
+            
             if (isMounted.current) {
                 setMessage('Código enviado. Revisa tu correo electrónico.');
-                // Aquí puedes navegar a la siguiente vista si es necesario
+                console.log('🔄 ForgotPasswordPage - Navegando a verify con email:', email);
+                
+                setTimeout(() => {
+                    if (isMounted.current && navigateTo) {
+                        navigateTo('verify', { email });
+                    }
+                }, 1000);
             }
         } catch (err) {
             if (isMounted.current) {
-                setError('Error al enviar la solicitud. El correo no existe.');
+                setError(err.response?.data?.message || 'Error al enviar la solicitud. El correo no existe.');
             }
         } finally {
             if (isMounted.current) {
@@ -41,19 +47,18 @@ const ForgotPasswordPage = ({ navigateTo }) => {
 
     return (
         <form onSubmit={handleSubmit} style={{ width: "100%", marginTop: "1.5rem" }}>
-            {/* Título centrado */}
             <div style={{ textAlign: "center", marginBottom: "0.5rem" }}>
                 <h2 style={{ fontSize: "1.3rem", fontWeight: "bold", color: "#222", margin: 0 }}>
                     Recuperar Contraseña
                 </h2>
             </div>
-            {/* Descripción alineada a la izquierda */}
+            
             <div style={{ marginBottom: "1.5rem" }}>
                 <p style={{ color: "#333", fontSize: "1rem", margin: 0 }}>
                     Ingresa el correo registrado. Te enviaremos un código de verificación.
                 </p>
             </div>
-            {/* Mensajes */}
+
             {message && (
                 <div style={{
                     padding: "0.75rem",
@@ -62,14 +67,12 @@ const ForgotPasswordPage = ({ navigateTo }) => {
                     background: "#dcfce7",
                     border: "1px solid #bbf7d0",
                     borderRadius: "8px",
-                    marginBottom: "1rem",
-                    display: "flex",
-                    alignItems: "center"
+                    marginBottom: "1rem"
                 }}>
-                    <Check style={{ marginRight: "0.5rem" }} size={20} />
-                    {message}
+                    ✅ {message}
                 </div>
             )}
+
             {error && (
                 <div style={{
                     padding: "0.75rem",
@@ -78,15 +81,12 @@ const ForgotPasswordPage = ({ navigateTo }) => {
                     background: "#fee2e2",
                     border: "1px solid #fecaca",
                     borderRadius: "8px",
-                    marginBottom: "1rem",
-                    display: "flex",
-                    alignItems: "center"
+                    marginBottom: "1rem"
                 }}>
-                    <AlertTriangle style={{ marginRight: "0.5rem" }} size={20} />
-                    {error}
+                    ❌ {error}
                 </div>
             )}
-            {/* Correo electrónico */}
+
             <div style={{ marginBottom: "1.2rem" }}>
                 <label htmlFor="email" style={{
                     display: "block",
@@ -119,7 +119,9 @@ const ForgotPasswordPage = ({ navigateTo }) => {
                     }}
                 />
             </div>
-            {/* Botón */}
+
+
+
             <button
                 type="submit"
                 style={{
@@ -132,27 +134,29 @@ const ForgotPasswordPage = ({ navigateTo }) => {
                     fontSize: "1.1rem",
                     border: "none",
                     marginBottom: "0.7rem",
-                    cursor: "pointer",
-                    transition: "background 0.2s",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center"
+                    cursor: "pointer"
                 }}
                 disabled={isLoading}
             >
                 {isLoading ? (
                     <>
-                        <Loader2 style={{ marginRight: "0.5rem", verticalAlign: "middle" }} className="animate-spin" size={20} />
+                        <div style={{ 
+                            marginRight: "0.5rem", 
+                            width: "20px", 
+                            height: "20px", 
+                            border: "2px solid transparent",
+                            borderTop: "2px solid currentColor",
+                            borderRadius: "50%",
+                            animation: "spin 1s linear infinite",
+                            display: "inline-block"
+                        }}></div>
                         Enviando...
                     </>
                 ) : (
-                    <>
-                        <Mail style={{ marginRight: "0.5rem", verticalAlign: "middle" }} size={20} />
-                        Enviar Código
-                    </>
+                    'Enviar Código'
                 )}
             </button>
-            {/* Enlace de volver */}
+
             <div style={{ textAlign: "center" }}>
                 <button
                     type="button"

@@ -1,22 +1,13 @@
 import React, { useState } from 'react';
-import { Navigate } from 'react-router-dom';
-import apiService from "../../services/apiService.js"; 
-import { Lock, Check, AlertTriangle, Loader2 } from 'lucide-react';
+import { Lock, Check, AlertTriangle } from 'lucide-react';
+import apiService from "../../services/apiService";
 
-const ResetPasswordPage = ({ navigateTo, location }) => {
-    // Si usas react-router v6, location vendrá por props o usa useLocation()
-    const email = location?.state?.email; 
-    const code = location?.state?.code; 
-
+const ResetPasswordPage = ({ navigateTo, email, code }) => {
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-
-    if (!email || !code) {
-        return <Navigate to="/forgot-password" replace />;
-    }
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -37,7 +28,9 @@ const ResetPasswordPage = ({ navigateTo, location }) => {
         }
 
         try {
+            // LLAMADA REAL AL BACKEND
             await apiService.restablecerContrasena(email, newPassword);
+            
             setMessage('¡Contraseña cambiada con éxito! Redirigiendo...');
             setTimeout(() => {
                 navigateTo && navigateTo('login');
@@ -181,7 +174,15 @@ const ResetPasswordPage = ({ navigateTo, location }) => {
             >
                 {isLoading ? (
                     <>
-                        <Loader2 style={{ marginRight: "0.5rem", verticalAlign: "middle" }} className="animate-spin" size={20} />
+                        <div style={{ 
+                            marginRight: "0.5rem", 
+                            width: "20px", 
+                            height: "20px", 
+                            border: "2px solid transparent",
+                            borderTop: "2px solid currentColor",
+                            borderRadius: "50%",
+                            animation: "spin 1s linear infinite"
+                        }}></div>
                         Guardando...
                     </>
                 ) : (

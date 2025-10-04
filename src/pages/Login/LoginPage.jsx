@@ -10,27 +10,29 @@ import LogoGuaymaral from '../../assets/images/logoBH.png';
 
 const LoginPage = () => {
   // 1. Estado para controlar qué formulario se está mostrando
-  // Valores posibles: 'login', 'forgot', 'verify', 'reset'
   const [currentView, setCurrentView] = useState('login'); 
+  // 2. NUEVO: Estado para pasar datos entre componentes
+  const [viewProps, setViewProps] = useState({});
   
-  // 2. Función de navegación para pasar a los formularios hijos
-  const navigateTo = (view) => {
+  // 3. MODIFICADA: Función de navegación que acepta props
+  const navigateTo = (view, props = {}) => {
+    // DEBUG: Verificar qué se recibe
+    console.log('🎯 LoginPage - Navegando a:', view, 'con props:', props);
     setCurrentView(view);
+    setViewProps(props); // ← GUARDAR LOS PROPS
   };
   
-  // 3. Función para renderizar el componente de vista actual
+  // 4. MODIFICADA: Función para renderizar el componente con props
   const renderView = () => {
-    // Todos los componentes de formulario ahora reciben la función 'navigateTo'
-switch (currentView) {
+    switch (currentView) {
       case 'login':
-        // IMPORTANTE: LoginForm ahora maneja los títulos
-        return <LoginForm navigateTo={navigateTo} />; 
+        return <LoginForm navigateTo={navigateTo} />;
       case 'forgot':
         return <ForgotPasswordPage navigateTo={navigateTo} />;
       case 'verify':
-        return <VerifyCodePage navigateTo={navigateTo} />;
+        return <VerifyCodePage navigateTo={navigateTo} email={viewProps.email} />; // ← PASAR EMAIL
       case 'reset':
-        return <ResetPasswordPage navigateTo={navigateTo} />;
+        return <ResetPasswordPage navigateTo={navigateTo} email={viewProps.email} code={viewProps.code} />; // ← PASAR EMAIL Y CÓDIGO
       default:
         return <LoginForm navigateTo={navigateTo} />;
     }
@@ -52,13 +54,12 @@ switch (currentView) {
     top: 0,
     left: 0,
     zIndex: 0,
-    // Añadimos un overlay semioscuro para que la tarjeta resalte
     backgroundColor: 'rgba(138, 138, 138, 0.4)',
     backgroundBlendMode: 'overlay',
   };
 
   // Estilo del centrado
-const centerStyle = { 
+  const centerStyle = { 
     minHeight: "100vh", 
     minWidth: "100vw", 
     display: "flex", 
@@ -108,8 +109,6 @@ const centerStyle = {
       <div style={centerStyle}>
         <div style={cardStyle}>
           
-
-          
           {/* Título de Acceso (Común a todas las vistas) */}
           <div style={titleContainerStyle}>
             {/* Logo centrado y pequeño */}
@@ -124,7 +123,6 @@ const centerStyle = {
               }}
             />
             <h1 style={h1Style}>Acceso a Inventario</h1>
-
           </div>
           
           {/* Renderiza el formulario seleccionado (Login, Forgot, Verify, Reset) */}

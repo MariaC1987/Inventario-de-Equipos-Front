@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { useAuth } from '../../contexts/AuthContext.jsx'; 
-import { Loader2, Eye, EyeOff } from 'lucide-react'; 
+//import { useAuth } from '../../contexts/AuthContext.jsx'; 
+import { Eye, EyeOff } from 'lucide-react'; 
+import apiService from '../../services/apiService';
 
 const LoginForm = ({ navigateTo }) => { 
     const [username, setUsername] = useState('');
@@ -9,7 +10,7 @@ const LoginForm = ({ navigateTo }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const { login } = useAuth(); 
+    //const { login } = useAuth(); 
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -17,10 +18,18 @@ const LoginForm = ({ navigateTo }) => {
         setIsLoading(true);
 
         try {
-            // Simulación de login
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            // LLAMADA REAL AL BACKEND
+            await apiService.login(username, password);
+            
+            // Si el login es exitoso, puedes redirigir al dashboard
+            // window.location.href = '/dashboard';
+            
+            // Por ahora mostramos mensaje de éxito
+            setError(''); // Limpiar cualquier error anterior
+            // Aquí podrías agregar: navigateTo('dashboard') cuando lo tengas
+            
         } catch (err) {
-            setError(err.message || 'Error al iniciar sesión. Verifica tus credenciales.');
+            setError(err.response?.data?.message || 'Error al iniciar sesión. Verifica tus credenciales.');
         } finally {
             setIsLoading(false);
         }
@@ -163,13 +172,24 @@ const LoginForm = ({ navigateTo }) => {
                     border: "none",
                     marginBottom: "0.7rem",
                     cursor: "pointer",
-                    transition: "background 0.2s"
+                    transition: "background 0.2s",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center"
                 }}
                 disabled={isLoading}
             >
                 {isLoading ? (
                     <>
-                        <Loader2 style={{ marginRight: "0.5rem", verticalAlign: "middle" }} className="animate-spin" size={20} />
+                        <div style={{ 
+                            marginRight: "0.5rem", 
+                            width: "20px", 
+                            height: "20px", 
+                            border: "2px solid transparent",
+                            borderTop: "2px solid currentColor",
+                            borderRadius: "50%",
+                            animation: "spin 1s linear infinite"
+                        }}></div>
                         Validando...
                     </>
                 ) : (

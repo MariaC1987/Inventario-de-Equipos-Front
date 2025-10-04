@@ -1,13 +1,13 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
-import { AuthProvider } from './contexts/AuthContext' // <-- Agrega esta línea
+// import { AuthProvider } from './contexts/AuthContext' // ← COMENTA ESTA LÍNEA
+import './index.css'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <AuthProvider> {/* <-- Envuelve aquí */}
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    {/* <AuthProvider> */} {/* ← COMENTA ESTA LÍNEA */}
       <App />
-    </AuthProvider>
-  </StrictMode>,
+    {/* </AuthProvider> */} {/* ← COMENTA ESTA LÍNEA */}
+  </React.StrictMode>,
 )

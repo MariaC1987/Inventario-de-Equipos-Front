@@ -1,9 +1,10 @@
 import React, { useRef, useState } from 'react';
-// Asegúrate de importar tus íconos de Lucide
-import { Loader2, AlertTriangle, Check } from 'lucide-react'; 
+import apiService from '../../services/apiService';
 
-const VerifyCodePage = ({ navigateTo, location }) => {
-    const initialEmail = location?.state?.email || ''; 
+const VerifyCodePage = ({ navigateTo, email }) => {
+    console.log('📧 VerifyCodePage - Email recibido:', email);
+    
+    const initialEmail = email || '';
     const [code, setCode] = useState(['', '', '', '', '', '']);
     const [isLoading, setIsLoading] = useState(false);
     const [isResending, setIsResending] = useState(false);
@@ -12,20 +13,17 @@ const VerifyCodePage = ({ navigateTo, location }) => {
     const inputsRef = useRef([]);
 
     const handleChange = (e, idx) => {
-        // Asegura que solo se ingresen números y solo un dígito
         const value = e.target.value.replace(/[^0-9]/g, '').slice(0, 1);
         const newCode = [...code];
         newCode[idx] = value;
         setCode(newCode);
 
-        // Mover el foco al siguiente input si se digitó un número
         if (value && idx < 5) {
             inputsRef.current[idx + 1].focus();
         }
     };
 
     const handleKeyDown = (e, idx) => {
-        // Mover el foco al input anterior con Backspace si el campo está vacío
         if (e.key === 'Backspace' && !code[idx] && idx > 0) {
             inputsRef.current[idx - 1].focus();
         }
@@ -45,24 +43,21 @@ const VerifyCodePage = ({ navigateTo, location }) => {
         }
 
         try {
-            // Simulación de verificación 
-            await new Promise(resolve => setTimeout(resolve, 1000));
+            await apiService.verificarCodigo(initialEmail, codeValue);
             
-            // 1. Quitar el estado de carga primero (ESTO ES VITAL para el error de DOM)
-            setIsLoading(false); 
-
-            // 2. Mostrar el mensaje de éxito.
+            setIsLoading(false);
             setMessage('¡Código verificado correctamente! Redireccionando...');
             
-            // 3. Después de un retraso, navegamos. El componente estará estable.
             setTimeout(() => {
-                navigateTo && navigateTo('reset', { email: initialEmail, code: codeValue });
+                navigateTo && navigateTo('reset', { 
+                    email: initialEmail, 
+                    code: codeValue 
+                });
             }, 1000);
             
         } catch (err) {
-            // En caso de error, mostramos el error y quitamos la carga.
-            setError(err.message || 'Código inválido o expirado. Intenta de nuevo.');
-            setIsLoading(false); 
+            setError(err.response?.data?.message || 'Código inválido o expirado. Intenta de nuevo.');
+            setIsLoading(false);
         }
     };
 
@@ -74,64 +69,21 @@ const VerifyCodePage = ({ navigateTo, location }) => {
         setIsResending(true);
         
         try {
-            // Simulación de reenvío
-            await new Promise(resolve => setTimeout(resolve, 1500));
+            await apiService.recuperarContrasena(initialEmail);
             setMessage('¡Nuevo código reenviado al correo!');
         } catch (err) {
-            setError('Error al reenviar el código. Intente de nuevo más tarde.');
+            setError(err.response?.data?.message || 'Error al reenviar el código. Intente de nuevo más tarde.');
         } finally {
             setIsResending(false);
-            setTimeout(() => setMessage(''), 3000); 
+            setTimeout(() => setMessage(''), 3000);
         }
     };
 
     const clubGreen = '#006633';
 
-    // Estilo del botón (con display: flex para estabilidad)
-    const buttonStyle = {
-        width: "100%",
-        backgroundColor: clubGreen,
-        color: "#fff",
-        padding: "0.7rem",
-        borderRadius: "7px",
-        fontWeight: "bold",
-        fontSize: "1.1rem",
-        border: "none",
-        marginBottom: "0.7rem",
-        cursor: "pointer",
-        transition: "background 0.2s",
-        display: "flex", 
-        alignItems: "center",
-        justifyContent: "center",
-        opacity: (isLoading || isResending) ? 0.7 : 1,
-        pointerEvents: (isLoading || isResending) ? 'none' : 'auto'
-    };
-
-    const linkStyle = {
-        background: "none",
-        border: "none",
-        fontWeight: 500,
-        fontSize: "1rem",
-        textDecoration: "underline",
-        cursor: "pointer",
-        padding: 0
-    };
-
-    // Estilos de mensajes
-    const messageBaseStyle = {
-        padding: "0.5rem",
-        borderRadius: "8px",
-        textAlign: "center",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        fontSize: "0.95rem"
-    };
-    
     return (
         <form onSubmit={handleSubmit} style={{ width: "100%", marginTop: "1.5rem" }}>
             
-            {/* Título y Descripción */}
             <div style={{ textAlign: "center", marginBottom: "1.2rem" }}>
                 <h2 style={{ fontSize: "1.3rem", fontWeight: "bold", color: "#222", margin: 0 }}>
                     Verificación de Código
@@ -141,7 +93,6 @@ const VerifyCodePage = ({ navigateTo, location }) => {
                 </p>
             </div>
 
-            {/* Inputs de código */}
             <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginBottom: "1.2rem" }}>
                 {code.map((digit, idx) => (
                     <input
@@ -169,47 +120,72 @@ const VerifyCodePage = ({ navigateTo, location }) => {
                 ))}
             </div>
 
-            {/* Contenedor ESTABLE para Error o Mensaje (CLAVE DE LA SOLUCIÓN) */}
-            <div style={{ 
-                minHeight: '3.5rem', // Mantiene un espacio constante en el DOM
-                marginBottom: (error || message) ? '1rem' : '0' 
-            }}>
-                {/* Error */}
+            <div style={{ minHeight: '3.5rem', marginBottom: (error || message) ? '1rem' : '0' }}>
                 {error && (
                     <div style={{
-                        ...messageBaseStyle,
+                        padding: "0.5rem",
+                        borderRadius: "8px",
+                        textAlign: "center",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "0.95rem",
                         color: "#b91c1c",
                         background: "#fee2e2",
                         border: "1px solid #fecaca",
                     }}>
-                        <AlertTriangle style={{ marginRight: "0.5rem" }} size={20} />
-                        {error}
+                        ❌ {error}
                     </div>
                 )}
                 
-                {/* Mensaje de Éxito */}
                 {message && !error && (
                     <div style={{
-                        ...messageBaseStyle,
+                        padding: "0.5rem",
+                        borderRadius: "8px",
+                        textAlign: "center",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "0.95rem",
                         color: "#166534",
                         background: "#dcfce7",
                         border: "1px solid #bbf7d0",
                     }}>
-                        <Check style={{ marginRight: "0.5rem" }} size={20} />
-                        {message}
+                        ✅ {message}
                     </div>
                 )}
             </div>
 
-            {/* Botón ENVIAR */}
             <button
                 type="submit"
-                style={buttonStyle}
+                style={{
+                    width: "100%",
+                    backgroundColor: clubGreen,
+                    color: "#fff",
+                    padding: "0.7rem",
+                    borderRadius: "7px",
+                    fontWeight: "bold",
+                    fontSize: "1.1rem",
+                    border: "none",
+                    marginBottom: "0.7rem",
+                    cursor: "pointer",
+                    display: "flex", 
+                    alignItems: "center",
+                    justifyContent: "center"
+                }}
                 disabled={isLoading || isResending}
             >
                 {isLoading ? (
                     <>
-                        <Loader2 style={{ marginRight: "0.5rem", verticalAlign: "middle" }} className="animate-spin" size={20} />
+                        <div style={{ 
+                            marginRight: "0.5rem", 
+                            width: "20px", 
+                            height: "20px", 
+                            border: "2px solid transparent",
+                            borderTop: "2px solid currentColor",
+                            borderRadius: "50%",
+                            animation: "spin 1s linear infinite"
+                        }}></div>
                         Validando...
                     </>
                 ) : (
@@ -217,33 +193,55 @@ const VerifyCodePage = ({ navigateTo, location }) => {
                 )}
             </button>
             
-            {/* Enlace para reenviar código */}
             <div style={{ textAlign: "center", marginBottom: '1rem' }}>
                 <button
                     type="button"
                     onClick={handleResend}
-                    style={{...linkStyle, color: clubGreen, textDecoration: 'none' }} 
+                    style={{
+                        background: "none",
+                        border: "none",
+                        fontWeight: 500,
+                        fontSize: "1rem",
+                        textDecoration: "underline",
+                        cursor: "pointer",
+                        padding: 0,
+                        color: clubGreen
+                    }} 
                     disabled={isLoading || isResending}
                 >
                     {isResending ? (
-                        <span style={{ display: "flex", alignItems: "center", justifyContent: "center", textDecoration: 'none' }}>
-                            <Loader2 className="animate-spin" size={16} style={{ marginRight: "0.5rem" }} />
+                        <span style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+                            <div style={{ 
+                                marginRight: "0.5rem", 
+                                width: "16px", 
+                                height: "16px", 
+                                border: "2px solid transparent",
+                                borderTop: "2px solid currentColor",
+                                borderRadius: "50%",
+                                animation: "spin 1s linear infinite"
+                            }}></div>
                             Reenviando código...
                         </span>
                     ) : (
-                        <span style={{ textDecoration: 'underline' }}>
-                            No te ha llegado ningún código? Dale aquí para volver a enviarlo!
-                        </span>
+                        'No te ha llegado ningún código? Dale aquí para volver a enviarlo!'
                     )}
                 </button>
             </div>
             
-            {/* Enlace para volver */}
             <div style={{ textAlign: "center" }}>
                 <button
                     type="button"
                     onClick={() => navigateTo && navigateTo('forgot')}
-                    style={{...linkStyle, color: '#666', textDecoration: 'underline' }} 
+                    style={{
+                        background: "none",
+                        border: "none",
+                        fontWeight: 500,
+                        fontSize: "1rem",
+                        textDecoration: "underline",
+                        cursor: "pointer",
+                        padding: 0,
+                        color: '#666'
+                    }} 
                     disabled={isLoading || isResending}
                 >
                     Volver a colocar correo
