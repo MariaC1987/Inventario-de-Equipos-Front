@@ -28,11 +28,10 @@ const ForgotPasswordPage = ({ navigateTo }) => {
                 setMessage('Código enviado. Revisa tu correo electrónico.');
                 console.log('🔄 ForgotPasswordPage - Navegando a verify con email:', email);
                 
-                setTimeout(() => {
-                    if (isMounted.current && navigateTo) {
-                        navigateTo('verify', { email });
-                    }
-                }, 1000);
+                // ✅ NAVEGACIÓN INMEDIATA - Sin setTimeout
+                if (navigateTo) {
+                    navigateTo('verify', { email });
+                }
             }
         } catch (err) {
             if (isMounted.current) {
@@ -119,8 +118,6 @@ const ForgotPasswordPage = ({ navigateTo }) => {
                     }}
                 />
             </div>
-
-
 
             <button
                 type="submit"

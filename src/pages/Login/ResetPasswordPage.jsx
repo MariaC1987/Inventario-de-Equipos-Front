@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react'; // ✅ Agregar useRef y useEffect
 import { Lock, Check, AlertTriangle } from 'lucide-react';
 import apiService from "../../services/apiService";
 
@@ -8,6 +8,12 @@ const ResetPasswordPage = ({ navigateTo, email, code }) => {
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const isMounted = useRef(true); // ✅ Agregar isMounted ref
+
+    useEffect(() => {
+        isMounted.current = true;
+        return () => { isMounted.current = false; }; // ✅ Cleanup
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -31,14 +37,22 @@ const ResetPasswordPage = ({ navigateTo, email, code }) => {
             // LLAMADA REAL AL BACKEND
             await apiService.restablecerContrasena(email, newPassword);
             
-            setMessage('¡Contraseña cambiada con éxito! Redirigiendo...');
-            setTimeout(() => {
-                navigateTo && navigateTo('login');
-            }, 2000);
+            if (isMounted.current) {
+                setMessage('¡Contraseña cambiada con éxito!');
+                
+                // ✅ NAVEGACIÓN INMEDIATA - Sin setTimeout
+                if (navigateTo) {
+                    navigateTo('login');
+                }
+            }
         } catch (err) {
-            setError(err.response?.data?.message || 'Error al restablecer la contraseña. Vuelve a intentar la verificación.');
+            if (isMounted.current) {
+                setError(err.response?.data?.message || 'Error al restablecer la contraseña. Vuelve a intentar la verificación.');
+            }
         } finally {
-            setIsLoading(false);
+            if (isMounted.current) {
+                setIsLoading(false);
+            }
         }
     };
 
@@ -199,7 +213,7 @@ const ResetPasswordPage = ({ navigateTo, email, code }) => {
                     style={{
                         background: "none",
                         border: "none",
-                        color: clubGreen,
+                        color: "#fff",
                         fontWeight: 500,
                         fontSize: "1rem",
                         textDecoration: "underline",

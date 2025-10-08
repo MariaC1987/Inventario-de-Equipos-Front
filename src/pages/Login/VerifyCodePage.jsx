@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import apiService from '../../services/apiService';
 
 const VerifyCodePage = ({ navigateTo, email }) => {
@@ -11,6 +11,12 @@ const VerifyCodePage = ({ navigateTo, email }) => {
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
     const inputsRef = useRef([]);
+    const isMounted = useRef(true);
+
+    useEffect(() => {
+        isMounted.current = true;
+        return () => { isMounted.current = false; };
+    }, []);
 
     const handleChange = (e, idx) => {
         const value = e.target.value.replace(/[^0-9]/g, '').slice(0, 1);
@@ -45,19 +51,23 @@ const VerifyCodePage = ({ navigateTo, email }) => {
         try {
             await apiService.verificarCodigo(initialEmail, codeValue);
             
-            setIsLoading(false);
-            setMessage('¡Código verificado correctamente! Redireccionando...');
-            
-            setTimeout(() => {
-                navigateTo && navigateTo('reset', { 
-                    email: initialEmail, 
-                    code: codeValue 
-                });
-            }, 1000);
-            
+            if (isMounted.current) {
+                setIsLoading(false);
+                setMessage('¡Código verificado correctamente!');
+                
+                // ✅ NAVEGACIÓN INMEDIATA - Sin setTimeout
+                if (navigateTo) {
+                    navigateTo('reset', { 
+                        email: initialEmail, 
+                        code: codeValue 
+                    });
+                }
+            }
         } catch (err) {
-            setError(err.response?.data?.message || 'Código inválido o expirado. Intenta de nuevo.');
-            setIsLoading(false);
+            if (isMounted.current) {
+                setError(err.response?.data?.message || 'Código inválido o expirado. Intenta de nuevo.');
+                setIsLoading(false);
+            }
         }
     };
 
@@ -70,12 +80,17 @@ const VerifyCodePage = ({ navigateTo, email }) => {
         
         try {
             await apiService.recuperarContrasena(initialEmail);
-            setMessage('¡Nuevo código reenviado al correo!');
+            if (isMounted.current) {
+                setMessage('¡Nuevo código reenviado al correo!');
+            }
         } catch (err) {
-            setError(err.response?.data?.message || 'Error al reenviar el código. Intente de nuevo más tarde.');
+            if (isMounted.current) {
+                setError(err.response?.data?.message || 'Error al reenviar el código. Intente de nuevo más tarde.');
+            }
         } finally {
-            setIsResending(false);
-            setTimeout(() => setMessage(''), 3000);
+            if (isMounted.current) {
+                setIsResending(false);
+            }
         }
     };
 
@@ -92,6 +107,9 @@ const VerifyCodePage = ({ navigateTo, email }) => {
                     Se le ha enviado un código de recuperación, digite el código aquí.
                 </p>
             </div>
+
+
+
 
             <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginBottom: "1.2rem" }}>
                 {code.map((digit, idx) => (
@@ -112,6 +130,7 @@ const VerifyCodePage = ({ navigateTo, email }) => {
                             border: "2px solid #ccc",
                             borderRadius: "8px",
                             background: "#fff",
+                             color: "#000000b9", // ✅ AGREGAR ESTA LÍNIA - Texto negro
                             outline: "none",
                             boxSizing: "border-box"
                         }}
@@ -119,7 +138,6 @@ const VerifyCodePage = ({ navigateTo, email }) => {
                     />
                 ))}
             </div>
-
             <div style={{ minHeight: '3.5rem', marginBottom: (error || message) ? '1rem' : '0' }}>
                 {error && (
                     <div style={{
@@ -205,7 +223,7 @@ const VerifyCodePage = ({ navigateTo, email }) => {
                         textDecoration: "underline",
                         cursor: "pointer",
                         padding: 0,
-                        color: clubGreen
+                        color: "#fdfdfdff"
                     }} 
                     disabled={isLoading || isResending}
                 >
@@ -240,7 +258,7 @@ const VerifyCodePage = ({ navigateTo, email }) => {
                         textDecoration: "underline",
                         cursor: "pointer",
                         padding: 0,
-                        color: '#666'
+                        color: "#fff"
                     }} 
                     disabled={isLoading || isResending}
                 >
