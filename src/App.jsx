@@ -1,55 +1,79 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 
-// Componentes de Utilidad y Seguridad
-// import ProtectedRoute from './components/common/ProtectedRoute'; // ← COMENTA
+// Componentes de seguridad
+import ProtectedRoute from './components/common/ProtectedRoute';
+import ErrorBoundary from './components/common/ErrorBoundary';
 
-// Páginas Públicas (Autenticación y Recuperación)
+// Páginas públicas
 import LoginPage from './pages/Login/LoginPage';
 
-// Imágenes
-import backgroundImage from "./assets/images/FSeccionLogo.png";
+// Páginas protegidas
+import DashboardPage from './pages/Dashboard/DashboardPage';
+import EquiposPage from './pages/Equipos/EquiposPage';
+import EquiposPendientesPage from './pages/Equipos/EquiposPendientesPage';
+import RegistroRapidoPage from './pages/Registro/RegistroRapidoPage';
+import RegistroCompletoPage from './pages/Registro/RegistroCompletoPage';
+import ImprimirActaPage from './pages/Impresion/ImprimirActaPage';
 
-// Componente Layout
-const DashboardLayout = ({ children }) => (
-    <div className="flex flex-col h-screen overflow-hidden bg-gray-100 font-sans">
-        {children}
-    </div>
-);
+const AppRoutes = () => {
+    const { isAuthenticated, loading } = useAuth();
 
-// Páginas (simplificadas)
-const DashboardPage = () => <DashboardLayout><h1>Bienvenido al Dashboard</h1></DashboardLayout>;
+    if (loading) return <div style={{ padding: "2rem" }}>Iniciando sesión...</div>;
 
-/**
- * Componente principal que define todas las rutas de la aplicación.
- */
+    return (
+        <Routes>
+            {/* Ruta pública para login */}
+            <Route path="/login" element={<LoginPage />} />
+
+            {/* Rutas protegidas */}
+            <Route element={<ProtectedRoute />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/equipos" element={<EquiposPage />} />
+                <Route path="/equipos-pendientes" element={<EquiposPendientesPage />} />
+                <Route path="/registro-rapido" element={<RegistroRapidoPage />} />
+                <Route path="/registro-completo" element={<RegistroCompletoPage />} />
+                <Route path="/imprimir-acta" element={<ImprimirActaPage />} />
+            </Route>
+
+            {/* Redirección por defecto */}
+            <Route path="*" element={
+                isAuthenticated ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />
+            } />
+        </Routes>
+    );
+};
+
 const App = () => {
     return (
-        <BrowserRouter>
-            <Routes>
-                {/* SOLO RUTAS PÚBLICAS TEMPORALMENTE */}
-                <Route path="/" element={<LoginPage />} />
-                <Route path="/login" element={<LoginPage />} />
-                
-                {/* COMENTA TODAS LAS RUTAS PROTEGIDAS TEMPORALMENTE */}
-                {/*
-                <Route element={<ProtectedRoute />}>
-                    <Route path="/dashboard" element={<DashboardPage />} />
-                    <Route path="/equipos" element={<EquiposPage />} />
-                    <Route path="/registro-rapido" element={<RegistroRapidoPage />} />
-                    <Route path="/registro-completo" element={<RegistroCompletoPage />} />
-                    <Route path="/imprimir-acta" element={<ImprimirActaPage />} />
-                </Route>
-                */}
-                
-                {/* Ruta simple de prueba */}
-                <Route path="/dashboard" element={<DashboardPage />} />
-                
-                {/* Ruta de Fallback */}
-                <Route path="*" element={<h1>404 - Página No Encontrada</h1>} />
+        <>
+            {/* ✅ CSS Global inline para la animación */}
+            <style>
+                {`
+                    @keyframes spin {
+                        0% { transform: rotate(0deg); }
+                        100% { transform: rotate(360deg); }
+                    }
+                `}
+            </style>
+            
 
-            </Routes>
-        </BrowserRouter>
+        <ErrorBoundary>
+            <AuthProvider>
+                <BrowserRouter>
+                    <AppRoutes />
+                </BrowserRouter>
+            </AuthProvider>
+        </ErrorBoundary>
+
+
+            <AuthProvider>
+                <BrowserRouter>
+                    <AppRoutes />
+                </BrowserRouter>
+            </AuthProvider>
+        </>
     );
 };
 

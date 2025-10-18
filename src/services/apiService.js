@@ -35,8 +35,13 @@ const login = async (username, password) => {
     const response = await axios.post(API_URL + '/auth/login', { username, password });
     
     if (response.data.access_token) {
-        // Almacenamos el token recibido del backend
-        localStorage.setItem('user', JSON.stringify({ token: response.data.access_token }));
+        // ✅ MEJORADO: Guardar tanto token como datos del usuario
+        const userData = {
+            token: response.data.access_token,
+            user: response.data.user // ← Asumiendo que tu backend devuelve datos del usuario
+        };
+        localStorage.setItem('user', JSON.stringify(userData));
+        console.log('✅ Token guardado en localStorage');
     }
     return response.data;
 };
@@ -54,6 +59,12 @@ const verificarCodigo = async (email, code) => {
 // POST /api/auth/restablecer-contrasena
 const restablecerContrasena = async (email, new_password) => {
     return await axios.post(API_URL + '/auth/restablecer-contrasena', { email, new_password });
+};
+
+// ✅ NUEVA: GET /api/auth/usuario-por-email
+const obtenerUsuarioPorEmail = async (email) => {
+    const response = await axios.get(API_URL + `/auth/usuario-por-email?email=${email}`);
+    return response.data;
 };
 
 // Cierre de sesión (simple eliminación del token local)
@@ -153,7 +164,24 @@ const downloadActaPdf = async (datosActa) => {
 
 
 // ----------------------------------------------------------------------
-// --- D. Exportación Única ---------------------------------------------
+// --- D. EQUIPOS PENDIENTES --------------------------------------------
+// ----------------------------------------------------------------------
+
+// GET /api/equipos-pendientes/estadisticas
+const obtenerEstadisticasPendientes = async () => {
+    const response = await axios.get(API_URL + '/equipos-pendientes/estadisticas');
+    return response.data;
+};
+
+// GET /api/equipos-pendientes
+const obtenerEquiposPendientes = async () => {
+    const response = await axios.get(API_URL + '/equipos-pendientes');
+    return response.data;
+};
+
+
+// ----------------------------------------------------------------------
+// --- E. Exportación Única ---------------------------------------------
 // ----------------------------------------------------------------------
 
 const apiService = {
@@ -162,6 +190,7 @@ const apiService = {
     recuperarContrasena,
     verificarCodigo,
     restablecerContrasena,
+    obtenerUsuarioPorEmail, // ✅ NUEVA FUNCIÓN AGREGADA
     logout,
     
     // Equipos
@@ -173,6 +202,10 @@ const apiService = {
     registrarBaja,
     subirImagen,
     
+    // Equipos Pendientes
+    obtenerEstadisticasPendientes,
+    obtenerEquiposPendientes,
+
     // Impresión
     downloadActaPdf
 };

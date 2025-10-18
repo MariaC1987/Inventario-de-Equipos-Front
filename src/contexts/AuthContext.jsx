@@ -1,7 +1,4 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { getAuth, signInAnonymously, onAuthStateChanged } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
-import app from '../firebase';
 
 // 1. Crear el contexto
 const AuthContext = createContext();
@@ -17,111 +14,50 @@ export const useAuth = () => {
 
 // 3. Proveedor del Contexto
 export const AuthProvider = ({ children }) => {
-    const [currentUser, setCurrentUser] = useState(null);
-    const [userId, setUserId] = useState(null);
-    const [db, setDb] = useState(null);
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [userData, setUserData] = useState(null);
     const [loading, setLoading] = useState(true);
 
+    // ✅ NUEVO: Verificar autenticación al cargar la app
     useEffect(() => {
-        if (!app) {
-            console.error("Firebase App no está inicializado.");
-            setLoading(false);
-            return;
-        }
-
-        const auth = getAuth(app);
-        setDb(getFirestore(app));
-
-        const unsubscribe = onAuthStateChanged(auth, (user) => {
-            if (user) {
-                setCurrentUser(user);
-                setUserId(user.uid);
-            } else {
-                handleAnonymousLogin(auth);
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+        if (token && user) {
+            try {
+                setIsAuthenticated(true);
+                setUserData(JSON.parse(user));
+            } catch {
+                setIsAuthenticated(false);
+                setUserData(null);
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
             }
-            setLoading(false);
-        });
-
-        return () => unsubscribe();
+        } else {
+            setIsAuthenticated(false);
+            setUserData(null);
+        }
+        setLoading(false); // SIEMPRE poner loading en false al terminar
     }, []);
 
-    const handleAnonymousLogin = async (auth) => {
-        try {
-            const userCredential = await signInAnonymously(auth);
-            const user = userCredential.user;
-            setCurrentUser(user);
-            setUserId(user.uid);
-            console.log("Login anónimo exitoso. UID:", user.uid);
-        } catch (error) {
-            console.error("Error en login anónimo:", error);
-            setLoading(false);
-        }
+    // ✅ NUEVA FUNCIÓN: Login real con backend
+    const login = (user, token) => {
+        localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(user));
+        setIsAuthenticated(true);
+        setUserData(user);
     };
 
+    // ✅ NUEVA FUNCIÓN: Logout real
     const logout = () => {
-        const auth = getAuth(app);
-        return auth.signOut();
-    };
-
-    const value = {
-        currentUser,
-        userId,
-        db,
-        loading, // ← CONSISTENTE: 'loading' no 'isLoading'
-        logout,
-    };
-
-    // ESTILOS EN LÍNEA - SIN TAILWIND
-    const spinnerContainerStyle = {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        minHeight: '100vh',
-        backgroundColor: '#f9fafb'
-    };
-
-    const svgStyle = {
-        animation: 'spin 1s linear infinite',
-        height: '32px',
-        width: '32px',
-        color: '#15803d'
-    };
-
-    const textStyle = {
-        marginLeft: '12px',
-        fontSize: '18px',
-        fontWeight: '500',
-        color: '#374151'
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setIsAuthenticated(false);
+        setUserData(null);
     };
 
     return (
-        <AuthContext.Provider value={value}>
-            {!loading && children}
-            {loading && (
-                <div style={spinnerContainerStyle}>
-                    <svg 
-                        style={svgStyle}
-                        xmlns="http://www.w3.org/2000/svg" 
-                        fill="none" 
-                        viewBox="0 0 24 24"
-                    >
-                        <circle 
-                            style={{ opacity: 0.25 }}
-                            cx="12" 
-                            cy="12" 
-                            r="10" 
-                            stroke="currentColor" 
-                            strokeWidth="4"
-                        ></circle>
-                        <path 
-                            style={{ opacity: 0.75 }}
-                            fill="currentColor" 
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                        ></path>
-                    </svg>
-                    <span style={textStyle}>Iniciando sesión...</span>
-                </div>
-            )}
+        <AuthContext.Provider value={{ isAuthenticated, userData, loading, login, logout }}>
+            {children}
         </AuthContext.Provider>
     );
 };

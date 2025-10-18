@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-//import { useAuth } from '../../contexts/AuthContext.jsx'; 
+import { useAuth } from '../../contexts/AuthContext.jsx';
+import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react'; 
 import apiService from '../../services/apiService';
 
@@ -10,32 +11,66 @@ const LoginForm = ({ navigateTo }) => {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
 
-    //const { login } = useAuth(); 
+    const { login } = useAuth();
+    const navigate = useNavigate();
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setError('');
-        setIsLoading(true);
+//-------------------------------------------------------------------------------
 
-        try {
-            // LLAMADA REAL AL BACKEND
-            await apiService.login(username, password);
+// En tu handleSubmit del LoginForm, agrega más debugging:
+const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setIsLoading(true);
+
+    try {
+        console.log('🔐 Intentando login con:', { username, password });
+        
+        const response = await apiService.login(username, password);
+        
+        console.log('✅ Respuesta del login:', response);
+        
+        // ✅ VERIFICAR: ¿Tu backend devuelve user y token?
+        if (response.access_token) {
+            const userData = {
+                token: response.access_token,
+                user: response.user || { username: username } // Fallback si no hay user en response
+            };
+            localStorage.setItem('user', JSON.stringify(userData));
             
-            // Si el login es exitoso, puedes redirigir al dashboard
-            // window.location.href = '/dashboard';
-            
-            // Por ahora mostramos mensaje de éxito
-            setError(''); // Limpiar cualquier error anterior
-            // Aquí podrías agregar: navigateTo('dashboard') cuando lo tengas
-            
-        } catch (err) {
-            setError(err.response?.data?.message || 'Error al iniciar sesión. Verifica tus credenciales.');
-        } finally {
-            setIsLoading(false);
+            console.log('✅ Login exitoso - Redirigiendo...');
+            navigate('/dashboard');
+        } else {
+            // ❌ Si no viene access_token, hay un problema
+            setError('Error en la respuesta del servidor');
+            setPassword('');
         }
-    };
+        
+    } catch (err) {
+        console.error('❌ Error completo:', err);
+        console.error('❌ Respuesta del error:', err.response);
+        
+        setError(err.response?.data?.error || 'Error al iniciar sesión. Verifica tus credenciales.');
+        setPassword('');
+    } finally {
+        setIsLoading(false);
+    }
+};
+
+//-------------------------------------------------------------------------------
+
 
     const clubGreen = '#006633';
+
+    // ✅ CORRECCIÓN: Estilos CSS en variables para la animación
+    const spinnerStyle = {
+        marginRight: "0.5rem", 
+        width: "20px", 
+        height: "20px", 
+        border: "2px solid transparent",
+        borderTop: "2px solid currentColor",
+        borderRadius: "50%",
+        animation: "spin 1s linear infinite"
+    };
 
     return (
         <form onSubmit={handleSubmit} style={{ width: "100%", marginTop: "1.5rem" }}>
@@ -62,7 +97,7 @@ const LoginForm = ({ navigateTo }) => {
                     borderRadius: "8px",
                     marginBottom: "1rem"
                 }}>
-                    {error}
+                    ❌ {error}
                 </div>
             )}
             {/* Usuario */}
@@ -175,21 +210,14 @@ const LoginForm = ({ navigateTo }) => {
                     transition: "background 0.2s",
                     display: "flex",
                     alignItems: "center",
-                    justifyContent: "center"
+                    justifyContent: "center",
+                    opacity: isLoading ? 0.7 : 1
                 }}
                 disabled={isLoading}
             >
                 {isLoading ? (
                     <>
-                        <div style={{ 
-                            marginRight: "0.5rem", 
-                            width: "20px", 
-                            height: "20px", 
-                            border: "2px solid transparent",
-                            borderTop: "2px solid currentColor",
-                            borderRadius: "50%",
-                            animation: "spin 1s linear infinite"
-                        }}></div>
+                        <div style={spinnerStyle}></div>
                         Validando...
                     </>
                 ) : (
