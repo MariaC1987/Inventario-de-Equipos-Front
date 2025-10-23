@@ -11,6 +11,11 @@ const DashboardPage = () => {
     const [equiposPendientes, setEquiposPendientes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    
+    // ✅ NUEVOS ESTADOS PARA EL MODAL
+    const [modalAbierto, setModalAbierto] = useState(false);
+    const [equipoSeleccionado, setEquipoSeleccionado] = useState(null);
+    const [modoModal, setModoModal] = useState(''); // 'ver' o 'gestionar'
 
     // ✅ MANTENER TODAS TUS FUNCIONES EXISTENTES
     const calcularEstadisticasDesdeEquipos = (equipos) => {
@@ -55,7 +60,7 @@ const DashboardPage = () => {
                 tipo_equipo: 'Lector de código',
                 serie: 'SN-001',
                 placa: 'PL-001',
-                responsable: 'Juan Pérez',
+                responsable: 'Freddy Fazbear',
                 ubicacion: 'Bodega A',
                 observaciones: 'Le hace falta asignar ubicación, Le hace falta información reciente',
                 novedad: 'PENDIENTE'
@@ -64,18 +69,18 @@ const DashboardPage = () => {
                 tipo_equipo: 'Monitor', 
                 serie: 'SN-002',
                 placa: 'PL-002',
-                responsable: 'María García',
+                responsable: 'Poppy Playtime Inc.',
                 ubicacion: 'Oficina 1',
-                observaciones: 'Le falta instalar el Zeva y las impresoras para aceitar, No está funcionando correctamente',
+                observaciones: 'Le falta instalar el Zeva y las impresoras para aceitar',
                 novedad: 'PENDIENTE'
             },
             {
                 tipo_equipo: 'Impresora',
                 serie: 'SN-003',
                 placa: 'PL-003',
-                responsable: 'Carlos López',
+                responsable: 'Undertale',
                 ubicacion: 'Área de producción',
-                observaciones: 'No está funcionando correctamente',
+                observaciones: 'No está funcionando correctamente, necesita mantenimiento urgente',
                 novedad: 'PENDIENTE'
             },
             {
@@ -84,7 +89,16 @@ const DashboardPage = () => {
                 placa: 'PL-004',
                 responsable: '',
                 ubicacion: '',
-                observaciones: 'No está funcionando correctamente',
+                observaciones: 'Equipo obsoleto, requiere baja y reemplazo',
+                novedad: 'PENDIENTE'
+            },
+            {
+                tipo_equipo: 'Tablet',
+                serie: 'SN-005',
+                placa: 'PL-005', 
+                responsable: 'Bendy and the Ink Machine',
+                ubicacion: 'Almacén B',
+                observaciones: 'Requiere configuración de software especializado',
                 novedad: 'PENDIENTE'
             }
         ];
@@ -97,32 +111,37 @@ const DashboardPage = () => {
         const novedadLower = (novedad || '').toLowerCase();
         const tipoLower = (tipoEquipo || '').toLowerCase();
 
-        if (novedadLower.includes('revisar') || novedadLower === 'pendiente') {
-            return 'Pendiente por REVISAR';
-        }
-        
-        if (obsLower.includes('revisar') || obsLower.includes('asignar') || obsLower.includes('información') || obsLower.includes('faltante')) {
-            return 'Pendiente por REVISAR';
-        } else if (obsLower.includes('instalar') || obsLower.includes('zeva') || obsLower.includes('impresora') || obsLower.includes('configurar')) {
+        // ✅ PRIORIZAR LAS OBSERVACIONES SOBRE LA NOVEDAD
+        if (obsLower.includes('instalar') || obsLower.includes('zeva')) {
             return 'Pendiente por INSTALAR';
         } else if (obsLower.includes('mantenimiento') || obsLower.includes('funcionando') || obsLower.includes('reparar') || obsLower.includes('correctamente')) {
             return 'Pendiente por MANTENIMIENTO';
         } else if (obsLower.includes('baja') || obsLower.includes('reemplazo') || obsLower.includes('sustituir')) {
             return 'Pendiente por BAJA/REEMPLAZO';
+        } else if (obsLower.includes('revisar') || obsLower.includes('asignar') || obsLower.includes('información') || obsLower.includes('faltante')) {
+            return 'Pendiente por REVISAR';
         }
-        
-        switch(tipoLower) {
-            case 'lector_codigo':
-            case 'lector de codigo':
-                return 'Pendiente por REVISAR';
-            case 'monitor':
-                return 'Pendiente por INSTALAR';
-            case 'impresora':
-            case 'radio':
-            case 'tablet':
-                return 'Pendiente por MANTENIMIENTO';
-            default:
-                return 'Pendiente por BAJA/REEMPLAZO';
+    
+        // ✅ SI NO HAY OBSERVACIONES ESPECÍFICAS, USAR LA NOVEDAD
+        else if (novedadLower.includes('revisar') || novedadLower === 'pendiente') {
+            return 'Pendiente por REVISAR';
+        }
+    
+        // ✅ FALLBACK AL TIPO DE EQUIPO
+        else {
+            switch(tipoLower) {
+                case 'lector_codigo':
+                case 'lector de codigo':
+                    return 'Pendiente por REVISAR';
+                case 'monitor':
+                    return 'Pendiente por INSTALAR';
+                case 'impresora':
+                case 'radio':
+                case 'tablet':
+                    return 'Pendiente por MANTENIMIENTO';
+                default:
+                    return 'Pendiente por REVISAR';
+            }
         }
     };
 
@@ -134,6 +153,25 @@ const DashboardPage = () => {
             case 'Pendiente por BAJA/REEMPLAZO': return '#ef4444';
             default: return '#6b7280';
         }
+    };
+
+    // ✅ FUNCIONES PARA EL MODAL
+    const abrirModalVer = (equipo) => {
+        setEquipoSeleccionado(equipo);
+        setModoModal('ver');
+        setModalAbierto(true);
+    };
+
+    const abrirModalGestionar = (equipo) => {
+        setEquipoSeleccionado(equipo);
+        setModoModal('gestionar');
+        setModalAbierto(true);
+    };
+
+    const cerrarModal = () => {
+        setModalAbierto(false);
+        setEquipoSeleccionado(null);
+        setModoModal('');
     };
 
     // ✅ useEffect PARA CARGAR DATOS (MANTENER IGUAL)
@@ -433,9 +471,20 @@ const DashboardPage = () => {
                                                 </div>
                                             )}
 
+                                            {/* ✅ BOTONES ACTUALIZADOS */}
                                             <div className="equipo-actions">
-                                                <button className="btn-editar">Editar</button>
-                                                <button className="btn-completar">Completar</button>
+                                                <button 
+                                                    className="btn-ver" 
+                                                    onClick={() => abrirModalVer(equipo)}
+                                                >
+                                                    👁️ Ver Detalles
+                                                </button>
+                                                <button 
+                                                    className="btn-gestionar"
+                                                    onClick={() => abrirModalGestionar(equipo)}
+                                                >
+                                                    ✏️ Gestionar
+                                                </button>
                                             </div>
                                         </div>
                                     );
@@ -445,6 +494,124 @@ const DashboardPage = () => {
                     </section>
                 </div>
             </div>
+
+            {/* ✅ MODAL EMERGENTE - AL FINAL DEL COMPONENTE */}
+            {modalAbierto && equipoSeleccionado && (
+                <div className="modal-overlay" onClick={cerrarModal}>
+                    <div className="modal-contenido" onClick={(e) => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <h2>
+                                {modoModal === 'ver' ? 'Información del Equipo' : 'Gestionar Equipo'}
+                            </h2>
+                            <button className="modal-cerrar" onClick={cerrarModal}>✕</button>
+                        </div>
+
+                        <div className="modal-body">
+                            {modoModal === 'ver' ? (
+                                // ✅ VISTA DE INFORMACIÓN (como tu boceto)
+                                <div className="vista-informacion">
+                                    <h3>{equipoSeleccionado.tipo_equipo}</h3>
+                                    
+                                    <div className="informacion-grid">
+                                        <div className="columna-vista">
+                                            <h4>Vista de Información</h4>
+                                            <div className="info-item">
+                                                <strong>Tipo de Equipo:</strong>
+                                                <span>{equipoSeleccionado.tipo_equipo}</span>
+                                            </div>
+                                            <div className="info-item">
+                                                <strong>Número de Serie:</strong>
+                                                <span>{equipoSeleccionado.serie}</span>
+                                            </div>
+                                            <div className="info-item">
+                                                <strong>Placa:</strong>
+                                                <span>{equipoSeleccionado.placa}</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <div className="columna-editor">
+                                            <h4>Información Completa</h4>
+                                            <div className="info-item">
+                                                <strong>Responsable:</strong>
+                                                <span>{equipoSeleccionado.responsable || 'No asignado'}</span>
+                                            </div>
+                                            <div className="info-item">
+                                                <strong>Ubicación:</strong>
+                                                <span>{equipoSeleccionado.ubicacion || 'No asignada'}</span>
+                                            </div>
+                                            <div className="info-item">
+                                                <strong>Observaciones:</strong>
+                                                <span>{equipoSeleccionado.observaciones || 'Ninguna'}</span>
+                                            </div>
+                                            <div className="info-item">
+                                                <strong>Estado:</strong>
+                                                <span className={`estado ${equipoSeleccionado.novedad?.toLowerCase()}`}>
+                                                    {equipoSeleccionado.novedad}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : (
+                                // ✅ VISTA DE GESTIÓN (formulario para editar)
+                                <div className="vista-gestion">
+                                    <h3>Editar Información - {equipoSeleccionado.tipo_equipo}</h3>
+                                    
+                                    <form className="formulario-gestion">
+                                        <div className="form-group">
+                                            <label>Responsable:</label>
+                                            <input 
+                                                type="text" 
+                                                defaultValue={equipoSeleccionado.responsable}
+                                                placeholder="Nombre del responsable"
+                                            />
+                                        </div>
+                                        
+                                        <div className="form-group">
+                                            <label>Ubicación:</label>
+                                            <input 
+                                                type="text" 
+                                                defaultValue={equipoSeleccionado.ubicacion}
+                                                placeholder="Ubicación del equipo"
+                                            />
+                                        </div>
+                                        
+                                        <div className="form-group">
+                                            <label>Observaciones:</label>
+                                            <textarea 
+                                                defaultValue={equipoSeleccionado.observaciones}
+                                                placeholder="Observaciones adicionales..."
+                                                rows="3"
+                                            />
+                                        </div>
+                                        
+                                        <div className="form-group">
+                                            <label>Estado:</label>
+                                            <select defaultValue={equipoSeleccionado.novedad}>
+                                                <option value="PENDIENTE">Pendiente</option>
+                                                <option value="COMPLETADO">Completado</option>
+                                                <option value="EN_PROCESO">En Proceso</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div className="form-actions">
+                                            <button type="button" className="btn-cancelar" onClick={cerrarModal}>
+                                                Cancelar
+                                            </button>
+                                            <button type="submit" className="btn-guardar">
+                                                💾 Guardar Cambios
+                                            </button>
+                                            <button type="button" className="btn-completar-definitivo">
+                                                ✅ Marcar como Completado
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
