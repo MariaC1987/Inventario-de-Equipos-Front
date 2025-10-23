@@ -16,43 +16,59 @@ const LoginForm = ({ navigateTo }) => {
 
 //-------------------------------------------------------------------------------
 
-// En tu handleSubmit del LoginForm, agrega más debugging:
+// En LoginForm.jsx - CORRIGE el handleSubmit
 const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    if (isLoading) return;
+    
     setError('');
     setIsLoading(true);
 
+    // ✅ DECLARAR response fuera del try para que esté disponible en finally
+    let response;
+    
     try {
         console.log('🔐 Intentando login con:', { username, password });
         
-        const response = await apiService.login(username, password);
+        response = await apiService.login(username, password); // ✅ Ahora está declarado
         
         console.log('✅ Respuesta del login:', response);
         
-        // ✅ VERIFICAR: ¿Tu backend devuelve user y token?
         if (response.access_token) {
             const userData = {
                 token: response.access_token,
-                user: response.user || { username: username } // Fallback si no hay user en response
+                user: response.user || { username: username }
             };
+            
             localStorage.setItem('user', JSON.stringify(userData));
             
-            console.log('✅ Login exitoso - Redirigiendo...');
-            navigate('/dashboard');
+            console.log('✅ Login exitoso - Actualizando contexto...');
+            
+            // ✅ Actualizar el contexto de autenticación
+            if (login) {
+                await login(userData);
+            }
+            
+            console.log('✅ Contexto actualizado - Redirigiendo...');
+            
+            // ✅ Redirigir con replace
+            navigate('/dashboard', { replace: true });
+            
         } else {
-            // ❌ Si no viene access_token, hay un problema
             setError('Error en la respuesta del servidor');
             setPassword('');
         }
         
     } catch (err) {
         console.error('❌ Error completo:', err);
-        console.error('❌ Respuesta del error:', err.response);
-        
         setError(err.response?.data?.error || 'Error al iniciar sesión. Verifica tus credenciales.');
         setPassword('');
     } finally {
-        setIsLoading(false);
+        // ✅ CORREGIDO: Solo establecer loading=false si NO hubo login exitoso
+        if (!response?.access_token) {
+            setIsLoading(false);
+        }
     }
 };
 
@@ -112,7 +128,6 @@ const handleSubmit = async (e) => {
                     Usuario
                 </label>
                 <input
-                    id="username"
                     type="text"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
@@ -135,7 +150,7 @@ const handleSubmit = async (e) => {
             </div>
             {/* Contraseña */}
             <div style={{ marginBottom: "1.2rem" }}>
-                <label htmlFor="password" style={{
+                <label style={{
                     display: "block",
                     fontWeight: "bold",
                     fontSize: "1rem",
@@ -146,7 +161,6 @@ const handleSubmit = async (e) => {
                 </label>
                 <div style={{ position: "relative" }}>
                     <input
-                        id="password"
                         type={showPassword ? 'text' : 'password'}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}

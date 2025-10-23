@@ -169,14 +169,116 @@ const downloadActaPdf = async (datosActa) => {
 
 // GET /api/equipos-pendientes/estadisticas
 const obtenerEstadisticasPendientes = async () => {
-    const response = await axios.get(API_URL + '/equipos-pendientes/estadisticas');
-    return response.data;
+    try {
+        console.log('🔍 Obteniendo estadísticas de equipos pendientes...');
+        
+        const token = getAuthToken();
+        console.log('🔐 Token disponible:', token ? 'Sí' : 'No');
+        
+        const response = await axios.get(API_URL + '/equipos-pendientes/estadisticas');
+        
+        console.log('✅ Estadísticas obtenidas exitosamente');
+        return response.data;
+        
+    } catch (error) {
+        console.error('❌ Error detallado en obtenerEstadisticasPendientes:', {
+            message: error.message,
+            status: error.response?.status,
+            data: error.response?.data,
+            url: error.config?.url
+        });
+        throw error;
+    }
 };
 
-// GET /api/equipos-pendientes
+// GET /api/equipos-pendientes - ✅ CORREGIDA
 const obtenerEquiposPendientes = async () => {
+  try {
+    console.log('🔍 Obteniendo equipos pendientes...');
+    
+    // Debug del token
+    const token = getAuthToken();
+    console.log('🔐 Token disponible:', token ? 'Sí' : 'No');
+    
     const response = await axios.get(API_URL + '/equipos-pendientes');
+    
+    console.log('✅ Equipos pendientes obtenidos:', response.data);
     return response.data;
+    
+  } catch (error) {
+    console.log('🚨🚨🚨 ERROR 422 DETALLADO 🚨🚨🚨');
+    console.log('📡 URL:', error.config?.url);
+    console.log('🔧 Método:', error.config?.method);
+    console.log('📊 Status:', error.response?.status);
+    console.log('📝 Mensaje del servidor:', error.response?.data);
+    console.log('🔑 Headers enviados:', error.config?.headers);
+    console.log('💬 Error completo:', error);
+    
+    // Lanzar el error para que DashboardPage pueda manejarlo
+    throw error;
+  }
+};
+
+// ✅ NUEVA: Función para obtener equipos pendientes con filtros opcionales
+const obtenerEquiposPendientesFiltrados = async (filtros = {}) => {
+  try {
+    console.log('🔍 Obteniendo equipos pendientes filtrados...', filtros);
+    
+    const params = new URLSearchParams();
+    
+    // Agregar filtros si existen
+    if (filtros.tipo_equipo) params.append('tipo_equipo', filtros.tipo_equipo);
+    if (filtros.responsable) params.append('responsable', filtros.responsable);
+    if (filtros.ubicacion) params.append('ubicacion', filtros.ubicacion);
+    if (filtros.estado) params.append('estado', filtros.estado);
+    
+    const url = params.toString() 
+      ? `${API_URL}/equipos-pendientes?${params.toString()}`
+      : `${API_URL}/equipos-pendientes`;
+    
+    const response = await axios.get(url);
+    
+    console.log('✅ Equipos pendientes filtrados obtenidos:', response.data);
+    return response.data;
+  } catch (error) {
+    console.error('❌ Error obteniendo equipos pendientes filtrados:', error);
+    throw error;
+  }
+};
+
+// ✅ NUEVA: Función para actualizar equipo pendiente
+const actualizarEquipoPendiente = async (serie, datosActualizados) => {
+  try {
+    console.log('🔄 Actualizando equipo pendiente:', serie, datosActualizados);
+    
+    const response = await axios.put(
+      `${API_URL}/equipos-pendientes/${serie}`, 
+      datosActualizados
+    );
+    
+    console.log('✅ Equipo pendiente actualizado exitosamente');
+    return response.data;
+  } catch (error) {
+    console.error('❌ Error actualizando equipo pendiente:', error);
+    throw error;
+  }
+};
+
+// ✅ NUEVA: Función para marcar equipo como completado
+const marcarEquipoCompletado = async (serie) => {
+  try {
+    console.log('✅ Marcando equipo como completado:', serie);
+    
+    const response = await axios.patch(
+      `${API_URL}/equipos-pendientes/${serie}/completar`
+    );
+    
+    console.log('✅ Equipo marcado como completado exitosamente');
+    return response.data;
+  } catch (error) {
+    console.error('❌ Error marcando equipo como completado:', error);
+    throw error;
+  }
 };
 
 
@@ -190,7 +292,7 @@ const apiService = {
     recuperarContrasena,
     verificarCodigo,
     restablecerContrasena,
-    obtenerUsuarioPorEmail, // ✅ NUEVA FUNCIÓN AGREGADA
+    obtenerUsuarioPorEmail,
     logout,
     
     // Equipos
@@ -205,9 +307,15 @@ const apiService = {
     // Equipos Pendientes
     obtenerEstadisticasPendientes,
     obtenerEquiposPendientes,
+    obtenerEquiposPendientesFiltrados, // ✅ NUEVA
+    actualizarEquipoPendiente, // ✅ NUEVA
+    marcarEquipoCompletado, // ✅ NUEVA
 
     // Impresión
-    downloadActaPdf
+    downloadActaPdf,
+
+    // Utilidades
+    getAuthToken // ✅ NUEVA: Para usar en componentes si es necesario
 };
 
 export default apiService;

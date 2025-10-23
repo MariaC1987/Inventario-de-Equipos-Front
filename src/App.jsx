@@ -17,10 +17,34 @@ import RegistroRapidoPage from './pages/Registro/RegistroRapidoPage';
 import RegistroCompletoPage from './pages/Registro/RegistroCompletoPage';
 import ImprimirActaPage from './pages/Impresion/ImprimirActaPage';
 
-const AppRoutes = () => {
+// ✅ MOVER AppRoutes DENTRO del componente para que useAuth funcione
+const AppContent = () => {
     const { isAuthenticated, loading } = useAuth();
 
-    if (loading) return <div style={{ padding: "2rem" }}>Iniciando sesión...</div>;
+    if (loading) {
+        return (
+            <div style={{ 
+                padding: "2rem", 
+                textAlign: "center",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                height: "100vh"
+            }}>
+                <div style={{
+                    width: "40px", 
+                    height: "40px", 
+                    border: "4px solid #f3f3f3",
+                    borderTop: "4px solid #006633",
+                    borderRadius: "50%",
+                    animation: "spin 1s linear infinite",
+                    marginBottom: "1rem"
+                }}></div>
+                <p>Iniciando sesión...</p>
+            </div>
+        );
+    }
 
     return (
         <Routes>
@@ -39,7 +63,9 @@ const AppRoutes = () => {
 
             {/* Redirección por defecto */}
             <Route path="*" element={
-                isAuthenticated ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />
+                isAuthenticated ? 
+                <Navigate to="/dashboard" replace /> : 
+                <Navigate to="/login" replace />
             } />
         </Routes>
     );
@@ -48,31 +74,23 @@ const AppRoutes = () => {
 const App = () => {
     return (
         <>
-            {/* ✅ CSS Global inline para la animación */}
             <style>
                 {`
-                    @keyframes spin {
-                        0% { transform: rotate(0deg); }
-                        100% { transform: rotate(360deg); }
-                    }
+                @keyframes spin {
+                    0% { transform: rotate(0deg); }
+                    100% { transform: rotate(360deg); }
+                }
                 `}
             </style>
             
-
-        <ErrorBoundary>
-            <AuthProvider>
-                <BrowserRouter>
-                    <AppRoutes />
-                </BrowserRouter>
-            </AuthProvider>
-        </ErrorBoundary>
-
-
-            <AuthProvider>
-                <BrowserRouter>
-                    <AppRoutes />
-                </BrowserRouter>
-            </AuthProvider>
+            <ErrorBoundary>
+                <AuthProvider>
+                    <BrowserRouter>
+                        {/* ✅ Ahora AppContent está DENTRO de AuthProvider */}
+                        <AppContent />
+                    </BrowserRouter>
+                </AuthProvider>
+            </ErrorBoundary>
         </>
     );
 };

@@ -1,9 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-// 1. Crear el contexto
 const AuthContext = createContext();
 
-// 2. Hook personalizado para usar el contexto
 export const useAuth = () => {
     const context = useContext(AuthContext);
     if (!context) {
@@ -12,51 +10,114 @@ export const useAuth = () => {
     return context;
 };
 
-// 3. Proveedor del Contexto
 export const AuthProvider = ({ children }) => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
-    const [userData, setUserData] = useState(null);
+    const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // ✅ NUEVO: Verificar autenticación al cargar la app
-    useEffect(() => {
-        const token = localStorage.getItem('token');
-        const user = localStorage.getItem('user');
-        if (token && user) {
-            try {
-                setIsAuthenticated(true);
-                setUserData(JSON.parse(user));
-            } catch {
-                setIsAuthenticated(false);
-                setUserData(null);
-                localStorage.removeItem('token');
-                localStorage.removeItem('user');
-            }
-        } else {
-            setIsAuthenticated(false);
-            setUserData(null);
-        }
-        setLoading(false); // SIEMPRE poner loading en false al terminar
-    }, []);
-
-    // ✅ NUEVA FUNCIÓN: Login real con backend
-    const login = (user, token) => {
-        localStorage.setItem('token', token);
-        localStorage.setItem('user', JSON.stringify(user));
-        setIsAuthenticated(true);
-        setUserData(user);
+    // ✅ FUNCIÓN PARA OBTENER ALMACENAMIENTO (sessionStorage)
+    const getStorage = () => {
+        return sessionStorage; // Cambiar a sessionStorage
     };
 
-    // ✅ NUEVA FUNCIÓN: Logout real
+    // ✅ VERIFICAR AUTENTICACIÓN AL CARGAR LA APP
+    useEffect(() => {
+        const checkAuth = () => {
+            try {
+                const storage = getStorage();
+                const storedUser = storage.getItem('user');
+                console.log('🔐 AuthContext - Verificando autenticación...');
+                console.log('📦 Datos en sessionStorage (user):', storedUser);
+                
+                if (storedUser) {
+                    const userData = JSON.parse(storedUser);
+                    console.log('👤 Datos de usuario parseados:', userData);
+                    
+                    if (userData.token) {
+                        setIsAuthenticated(true);
+                        setUser({
+                            ...userData.user,
+                            token: userData.token
+                        });
+                        console.log('✅ AuthContext - Usuario autenticado correctamente');
+                    } else {
+                        console.log('❌ AuthContext - No hay token en user data');
+                        setIsAuthenticated(false);
+                        setUser(null);
+                        storage.removeItem('user');
+                    }
+                } else {
+                    console.log('❌ AuthContext - No hay datos de usuario en sessionStorage');
+                    setIsAuthenticated(false);
+                    setUser(null);
+                }
+            } catch (error) {
+                console.error('❌ AuthContext - Error cargando autenticación:', error);
+                const storage = getStorage();
+                storage.removeItem('user');
+                setIsAuthenticated(false);
+                setUser(null);
+            } finally {
+                setLoading(false);
+                console.log('🏁 AuthContext - Carga completada, loading:', false);
+            }
+        };
+
+        checkAuth();
+    }, []);
+
+    // ✅ LOGIN
+    const login = (userData) => {
+        console.log('✅ AuthContext - Login llamado con:', userData);
+        
+        const storage = getStorage();
+        
+        // ✅ Guardar en sessionStorage
+        storage.setItem('user', JSON.stringify(userData));
+        
+        // ✅ Actualizar estado
+        setIsAuthenticated(true);
+        setUser({
+            ...userData.user,
+            token: userData.token
+        });
+        
+        console.log('✅ AuthContext - Login exitoso, usuario establecido:', userData.user);
+        
+        return Promise.resolve();
+    };
+
+    // ✅ LOGOUT
     const logout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        console.log('🚪 AuthContext - Cerrando sesión...');
+        
+        const storage = getStorage();
+        storage.removeItem('user');
         setIsAuthenticated(false);
-        setUserData(null);
+        setUser(null);
+        
+        console.log('✅ AuthContext - Sesión cerrada correctamente');
+        
+        // Redirigir al login
+        window.location.href = '/login';
+    };
+
+    // ✅ OBTENER TOKEN
+    const getToken = () => {
+        return user?.token || null;
+    };
+
+    const value = {
+        isAuthenticated,
+        user,
+        loading,
+        login,
+        logout,
+        getToken
     };
 
     return (
-        <AuthContext.Provider value={{ isAuthenticated, userData, loading, login, logout }}>
+        <AuthContext.Provider value={value}>
             {children}
         </AuthContext.Provider>
     );
