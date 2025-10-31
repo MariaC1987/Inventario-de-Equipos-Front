@@ -1,0 +1,95 @@
+/* DashboardLayout.css */
+/* ===== VARIABLES DE COLOR ===== */
+:root {
+  --green-yellow: #B4BF5E;
+  --dark-vanilla: #CED9A7;
+  --olive-drab: #728C14;
+  --forest-green: #0D4014;
+  --vampire-black: #06090D;
+  --white: #FFFFFF;
+  --light-gray: #F8FAFC;
+  --medium-gray: #E2E8F0;
+  --dark-gray: #4A5568;
+}
+
+/* ===== DASHBOARD LAYOUT CONTAINER ===== */
+.dashboard-layout-container {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: var(--white);
+  font-family: 'Arial', sans-serif;
+  overflow: hidden;
+}
+
+/* ===== MAIN CONTENT ===== */
+.dashboard-main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ===== CONTENT AREA ===== */
+.dashboard-content-area {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--light-gray);
+  min-height: 0;
+  height: 100vh; /* Toda la altura disponible */
+}
+
+.dashboard-content-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  height: 100%;
+}
+
+/* ===== SCROLLBAR PERSONALIZADO ===== */
+.dashboard-content-area::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dashboard-content-area::-webkit-scrollbar-track {
+  background: var(--light-gray);
+  border-radius: 4px;
+}
+
+.dashboard-content-area::-webkit-scrollbar-thumb {
+  background: var(--green-yellow);
+  border-radius: 4px;
+}
+
+.dashboard-content-area::-webkit-scrollbar-thumb:hover {
+  background: var(--olive-drab);
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 768px) {
+  .dashboard-layout-container {
+    flex-direction: column;
+    height: 100vh;
+  }
+  
+  .dashboard-main-content {
+    flex: 1;
+    height: auto;
+  }
+  
+  .dashboard-content-area {
+    height: auto;
+    min-height: 0;
+    padding: 15px;
+    height: calc(100vh - 80px); /* Ajuste para móvil */
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-content-area {
+    padding: 10px;
+  }
+}

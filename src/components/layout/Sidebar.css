@@ -1,0 +1,207 @@
+/* ===== VARIABLES DE COLOR ===== */
+:root {
+  --green-yellow: #B4BF5E;
+  --dark-vanilla: #CED9A7;
+  --olive-drab: #728C14;
+  --forest-green: #0D4014;
+  --vampire-black: #06090D;
+  --white: #FFFFFF;
+  --light-gray: #F8FAFC;
+  --medium-gray: #E2E8F0;
+  --dark-gray: #4A5568;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 280px;
+  min-width: 280px;
+  background: var(--forest-green);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 4px 0 20px rgba(6, 9, 13, 0.1);
+  z-index: 100;
+  height: 100vh; /* ✅ Altura fija de toda la ventana */
+  position: relative; /* ✅ Para posicionamiento interno */
+  overflow: hidden; /* ✅ Evitar overflow del sidebar */
+}
+
+.sidebar-header {
+  text-align: center;
+  padding: 30px 20px 20px;
+  background: var(--forest-green);
+  color: var(--white);
+  flex-shrink: 0; /* ✅ Evitar que se encoja */
+  border-bottom: 2px solid var(--olive-drab);
+}
+
+.sidebar-logo {
+  width: 240px;
+  height: 120px;
+  margin-bottom: 25px;
+  border-radius: 25px;
+  background: var(--forest-green);
+  padding: 8px;
+  object-fit: contain;
+}
+
+.sidebar-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: var(--white);
+  text-shadow: 1px 1px 2px rgba(6, 9, 13, 0.3);
+}
+
+.sidebar-nav {
+  flex: 1; /* ✅ Ocupa el espacio disponible */
+  padding: 20px;
+  overflow-y: auto; /* ✅ Scroll interno solo si es necesario */
+  overflow-x: hidden;
+  min-height: 0; /* ✅ Permitir que se encoja */
+}
+
+.sidebar-nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-item {
+  margin-bottom: 8px;
+}
+
+.nav-item button {
+  width: 100%;
+  padding: 14px 16px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: all 0.3s ease;
+  color: var(--light-gray);
+  font-weight: 500;
+}
+
+.nav-item button:hover {
+  background: var(--green-yellow);
+  color: var(--forest-green);
+  transform: translateX(8px);
+  box-shadow: 0 4px 12px rgba(180, 191, 94, 0.3);
+}
+
+.nav-item.active button {
+  background: var(--olive-drab);
+  color: var(--white);
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(114, 140, 20, 0.3);
+}
+
+.sidebar-footer {
+  margin-top: auto; /* ✅ Empujar al fondo */
+  padding: 20px;
+  border-top: 2px solid var(--medium-gray);
+  background: var(--forest-green);
+  flex-shrink: 0; /* ✅ Evitar que se encoja */
+}
+
+.user-info-sidebar {
+  text-align: center;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: var(--white);
+  border-radius: 10px;
+  border: 2px solid var(--dark-vanilla);
+}
+
+.user-info-sidebar strong {
+  display: block;
+  color: var(--forest-green);
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+.user-email {
+  color: var(--dark-gray);
+  font-size: 12px;
+}
+
+.sidebar-footer button {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-change-user {
+  background: var(--dark-vanilla);
+  color: var(--forest-green);
+}
+
+.btn-change-user:hover {
+  background: var(--green-yellow);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(180, 191, 94, 0.3);
+}
+
+.btn-logout {
+  background: var(--vampire-black);
+  color: var(--white);
+}
+
+.btn-logout:hover {
+  background: #2D3748;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(6, 9, 13, 0.3);
+}
+
+/* Scrollbar personalizado para el sidebar */
+.sidebar-nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: var(--dark-vanilla);
+  border-radius: 3px;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background: var(--green-yellow);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    height: auto; /* ✅ En móvil, altura automática */
+    max-height: 70vh;
+  }
+  
+  .sidebar-logo {
+    width: 200px;
+    height: 100px;
+  }
+  
+  .sidebar-header h2 {
+    font-size: 1.1rem;
+  }
+  
+  .nav-item button {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+}

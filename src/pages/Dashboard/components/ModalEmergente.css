@@ -1,0 +1,70 @@
+/* ModalEmergente.css */
+.modal-overlay-estatico {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(6, 9, 13, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 20px;
+  backdrop-filter: blur(5px);
+}
+
+.modal-contenido-estatico {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(6, 9, 13, 0.3);
+  width: 95vw;
+  max-width: 1000px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header-estatico {
+  background: linear-gradient(135deg, var(--forest-green) 0%, var(--olive-drab) 100%);
+  color: white;
+  padding: 20px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.modal-header-estatico h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: white;
+}
+
+.modal-cerrar-estatico {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.modal-cerrar-estatico:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.modal-body-estatico {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+}
