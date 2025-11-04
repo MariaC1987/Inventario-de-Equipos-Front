@@ -1,0 +1,346 @@
+/* src/pages/Dashboard/components/ModalAgregarEquipo.css */
+.modal-overlay-agregar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(6, 9, 13, 0.8); /* --vampire-black con opacidad */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+}
+
+.modal-contenido-agregar {
+  background: #FFFFFF;
+  border-radius: 12px;
+  width: 95%;
+  max-width: 900px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 30px rgba(6, 9, 13, 0.3);
+  border: 2px solid #728C14;
+}
+
+.modal-header-agregar {
+  padding: 20px;
+  border-bottom: 2px solid #E2E8F0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #0D4014 0%, #728C14 100%);
+  color: #FFFFFF;
+  border-radius: 10px 10px 0 0;
+  flex-shrink: 0;
+}
+
+.modal-header-agregar h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.modal-cerrar-agregar {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  font-size: 1.3rem;
+  cursor: pointer;
+  color: #FFFFFF;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: background 0.3s ease;
+}
+
+.modal-cerrar-agregar:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.modal-body-agregar {
+  padding: 0;
+  overflow-y: auto;
+  flex-grow: 1;
+}
+
+.form-agregar-equipo {
+  padding: 20px;
+}
+
+/* Selector de Tipo */
+.selector-tipo-agregar {
+  margin-bottom: 20px;
+  padding: 15px;
+  background: #F8FAFC;
+  border-radius: 8px;
+  border-left: 4px solid #728C14;
+}
+
+.selector-tipo-agregar label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #0D4014;
+}
+
+.select-tipo-agregar {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid #E2E8F0;
+  border-radius: 6px;
+  font-size: 1rem;
+  background: #FFFFFF;
+  color: #06090D;
+}
+
+.select-tipo-agregar:focus {
+  outline: none;
+  border-color: #B4BF5E;
+  box-shadow: 0 0 0 3px rgba(180, 191, 94, 0.2);
+}
+
+/* Estado del Equipo */
+.estado-equipo-agregar {
+  margin-bottom: 25px;
+  padding: 15px;
+  background: #F8FAFC;
+  border-radius: 8px;
+  border-left: 4px solid #B4BF5E;
+}
+
+.estado-equipo-agregar label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #0D4014;
+}
+
+.select-estado-agregar {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid #E2E8F0;
+  border-radius: 6px;
+  font-size: 1rem;
+  background: #FFFFFF;
+  color: #06090D;
+}
+
+.select-estado-agregar:focus {
+  outline: none;
+  border-color: #B4BF5E;
+  box-shadow: 0 0 0 3px rgba(180, 191, 94, 0.2);
+}
+
+/* Secciones */
+.secciones-agregar {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.seccion-agregar {
+  background: #F8FAFC;
+  border-radius: 10px;
+  padding: 20px;
+  border: 1px solid #E2E8F0;
+}
+
+.titulo-seccion-agregar {
+  margin: 0 0 15px 0;
+  color: #0D4014;
+  font-size: 1.2rem;
+  border-bottom: 2px solid #728C14;
+  padding-bottom: 8px;
+}
+
+.campos-seccion-agregar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 15px;
+}
+
+.campo-agregar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.campo-textarea-agregar {
+  grid-column: 1 / -1;
+}
+
+.etiqueta-agregar {
+  font-weight: 600;
+  color: #0D4014;
+  font-size: 0.9rem;
+}
+
+.requerido {
+  color: #e74c3c; /* Rojo para campos requeridos */
+}
+
+.input-agregar {
+  padding: 10px 12px;
+  border: 2px solid #E2E8F0;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  background: #FFFFFF;
+  color: #06090D;
+}
+
+.input-agregar:focus {
+  outline: none;
+  border-color: #B4BF5E;
+  box-shadow: 0 0 0 3px rgba(180, 191, 94, 0.2);
+}
+
+.textarea-agregar {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* File Upload */
+.file-upload-container-agregar {
+  margin-top: 5px;
+}
+
+.image-preview-agregar {
+  position: relative;
+  display: inline-block;
+}
+
+.preview-image-agregar {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid #E2E8F0;
+}
+
+.remove-image-btn-agregar {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.file-upload-area-agregar {
+  border: 2px dashed #E2E8F0;
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  transition: border-color 0.3s ease;
+  background: #F8FAFC;
+}
+
+.file-upload-area-agregar:hover {
+  border-color: #728C14;
+}
+
+.file-input-agregar {
+  display: none;
+}
+
+.file-upload-label-agregar {
+  display: block;
+  cursor: pointer;
+  color: #728C14;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.file-upload-label-agregar:hover {
+  color: #0D4014;
+}
+
+/* Botones */
+.botones-accion-agregar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #E2E8F0;
+}
+
+.btn-cancelar-agregar {
+  padding: 12px 25px;
+  background: #4A5568;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.3s ease;
+}
+
+.btn-cancelar-agregar:hover {
+  background: #06090D;
+}
+
+.btn-guardar-agregar {
+  padding: 12px 25px;
+  background: linear-gradient(135deg, #728C14, #0D4014);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-guardar-agregar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(114, 140, 20, 0.3);
+  background: linear-gradient(135deg, #B4BF5E, #728C14);
+}
+
+/* Estados en los selects */
+.select-estado-agregar option[value="PENDIENTE"] {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.select-estado-agregar option[value="ACTIVO"] {
+  background-color: #d1edff;
+  color: #0c5460;
+}
+
+.select-estado-agregar option[value="MANTENIMIENTO"] {
+  background-color: #e2e3e5;
+  color: #383d41;
+}
+
+.select-estado-agregar option[value="BAJA/REEMPLAZO"] {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .modal-contenido-agregar {
+    width: 98%;
+    margin: 10px;
+  }
+  
+  .campos-seccion-agregar {
+    grid-template-columns: 1fr;
+  }
+  
+  .botones-accion-agregar {
+    flex-direction: column;
+  }
+  
+  .modal-header-agregar h2 {
+    font-size: 1.2rem;
+  }
+}
