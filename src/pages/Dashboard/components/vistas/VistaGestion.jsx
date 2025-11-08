@@ -56,7 +56,7 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
               value={valor}
               onChange={(e) => handleInputChange(campo.nombre, e.target.value)}
               placeholder={`Ingrese ${campo.etiqueta.toLowerCase()}...`}
-              rows="4" // ✅ Aumentado de 3 a 4 filas
+              rows="4"
               className="input-editable textarea-large"
             />
           );
@@ -105,7 +105,7 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
             />
           );
 
-        case 'file': // ✅ NUEVO: Manejo de archivos
+        case 'file':
           return (
             <div className="file-upload-container">
               {imagenPreview ? (
@@ -162,14 +162,11 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
     );
   };
 
+  // ✅ CORRECCIÓN: MOSTRAR TODAS LAS SECCIONES, INCLUSO SI ESTÁN VACÍAS
   const renderSeccion = (seccion, index) => {
-    const camposConValor = seccion.campos.filter(campo => {
-      const valor = formData[campo.nombre];
-      return valor || valor === 0 || valor === false || valor === '';
-    });
-
-    if (camposConValor.length === 0) return null;
-
+    // ELIMINAMOS el filtro que ocultaba secciones vacías
+    // Mostramos TODAS las secciones sin importar si tienen valores o no
+    
     return (
       <div key={index} className="seccion-gestion">
         <h3 className="titulo-seccion-gestion">{seccion.titulo}</h3>
@@ -212,7 +209,7 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
         </div>
       </div>
 
-      {/* SECCIONES DINÁMICAS EDITABLES */}
+      {/* SECCIONES DINÁMICAS EDITABLES - AHORA MUESTRA TODAS */}
       <div className="secciones-informacion-mejoradas">
         {estructura.secciones.map(renderSeccion)}
       </div>

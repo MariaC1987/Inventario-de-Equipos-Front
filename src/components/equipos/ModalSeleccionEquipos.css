@@ -1,0 +1,386 @@
+.modal-seleccion-equipos {
+  background: white;
+  border-radius: 12px;
+  width: 95%;
+  max-width: 1200px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header {
+  padding: 20px 25px;
+  border-bottom: 2px solid #E2E8F0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #0D4014 0%, #1a5c23 100%);
+  border-radius: 12px 12px 0 0;
+}
+
+.modal-header h2 {
+  margin: 0;
+  color: white;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.3s ease;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.modal-body {
+  padding: 25px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.estadisticas-rapidas {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 15px 30px;
+  background: #f8fafc;
+  border-radius: 10px;
+  border: 2px solid #E2E8F0;
+}
+
+.stat-number {
+  display: block;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #0D4014;
+  margin-bottom: 5px;
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  color: #4A5568;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.pregunta-confirmacion {
+  text-align: center;
+  margin-bottom: 25px;
+  padding: 15px;
+  background: #f0f4f8;
+  border-radius: 8px;
+  border-left: 4px solid #B4BF5E;
+}
+
+.pregunta-confirmacion p {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #0D4014;
+}
+
+.seleccion-rapida {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.btn-seleccionar-todos {
+  background: #3498db;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.btn-seleccionar-todos:hover {
+  background: #2980b9;
+  transform: translateY(-2px);
+}
+
+.lista-equipos-container h3 {
+  color: #0D4014;
+  margin-bottom: 15px;
+  font-size: 1.3rem;
+  text-align: center;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #E2E8F0;
+}
+
+.tabla-equipos {
+  max-height: 400px;
+  overflow-y: auto;
+  border: 2px solid #E2E8F0;
+  border-radius: 8px;
+  background: white;
+}
+
+.tabla-equipos table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.tabla-equipos th {
+  background: #f8fafc;
+  padding: 12px 8px;
+  text-align: left;
+  font-weight: 700;
+  color: #0D4014;
+  border-bottom: 2px solid #E2E8F0;
+  position: sticky;
+  top: 0;
+  background: #f8fafc;
+}
+
+.tabla-equipos td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #E2E8F0;
+  color: #2D3748;
+}
+
+.tabla-equipos tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla-equipos tr:hover {
+  background: #EBF8FF;
+}
+
+.col-checkbox {
+  width: 50px;
+  text-align: center;
+}
+
+.col-checkbox input {
+  transform: scale(1.2);
+}
+
+.fila-pendiente {
+  background: #FFF9E6 !important;
+}
+
+.fila-pendiente:hover {
+  background: #FFF4D4 !important;
+}
+
+.ubicacion-pendiente {
+  color: #EF4444 !important;
+  font-weight: 700;
+}
+
+.responsable-pendiente {
+  color: #DC2626 !important;
+  font-weight: 700;
+}
+
+.modal-footer {
+  padding: 20px 25px;
+  border-top: 2px solid #E2E8F0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  background: #f8fafc;
+  border-radius: 0 0 12px 12px;
+}
+
+.btn-cancelar {
+  background: #95a5a6;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.btn-cancelar:hover {
+  background: #7f8c8d;
+  transform: translateY(-2px);
+}
+
+.btn-confirmar {
+  background: #27ae60;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.btn-confirmar:disabled {
+  background: #bdc3c7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-confirmar:not(:disabled):hover {
+  background: #219a52;
+  transform: translateY(-2px);
+}
+
+/* Búsqueda rápida */
+.busqueda-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  color: #333 !important; /* Texto oscuro */
+}
+
+.tipo-busqueda {
+  display: flex;
+  gap: 15px;
+  color: #333 !important; /* Texto oscuro */
+}
+
+.tipo-busqueda label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.info-busqueda {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.info-busqueda p {
+  margin: 0;
+  color: #4A5568;
+  font-size: 0.9rem;
+}
+
+.contador-seleccionados {
+  background: #e3f2fd;
+  padding: 5px 10px;
+  border-radius: 15px;
+  font-weight: 600;
+  color: #1976d2;
+}
+
+.serial-destacado {
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+  color: #0D4014;
+}
+
+.fila-seleccionada {
+  background: #e8f5e8 !important;
+  border-left: 4px solid #27ae60;
+}
+
+.no-resultados {
+  text-align: center;
+  padding: 30px !important;
+  color: #7f8c8d;
+  font-style: italic;
+}
+
+/* Añade esto al final de tu archivo CSS */
+
+/* SOLUCIÓN PARA EL TEXTO BLANCO */
+.input-busqueda {
+  width: 100%;
+  padding: 12px 15px;
+  border: 2px solid #3498db;
+  border-radius: 8px;
+  font-size: 1rem;
+  color: #333 !important; /* Forzar color oscuro */
+  background-color: white;
+  margin-bottom: 10px;
+}
+
+.input-busqueda::placeholder {
+  color: #7f8c8d;
+}
+
+.input-busqueda:focus {
+  outline: none;
+  border-color: #2980b9;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+}
+
+/* Asegurar que los textos sean visibles */
+.busqueda-rapida h3 {
+  color: #333 !important;
+  margin: 0;
+}
+
+.tipo-busqueda label {
+  color: #333 !important;
+}
+
+/* Estilos para el modal overlay si no los tienes */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+/* En ModalSeleccionEquipos.css */
+.fila-seleccionable {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.fila-seleccionable:hover {
+  background-color: #f0f8ff !important;
+}
+
+.columna-foto {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.foto-existe {
+  color: #27ae60;
+  background: #e8f5e8;
+  padding: 4px 8px;
+  border-radius: 12px;
+  display: inline-block;
+}
+
+.foto-falta {
+  color: #e74c3c;
+  background: #fde8e8;
+  padding: 4px 8px;
+  border-radius: 12px;
+  display: inline-block;
+}

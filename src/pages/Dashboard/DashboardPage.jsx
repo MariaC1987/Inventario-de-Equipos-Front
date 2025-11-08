@@ -245,9 +245,11 @@ const DashboardPage = () => {
         }
     };
 
-    // ✅ FUNCIÓN PARA CALCULAR ESTADÍSTICAS
+    // ✅ FUNCIÓN MEJORADA PARA CALCULAR ESTADÍSTICAS (MÁS ROBUSTA)
     const calcularEstadisticasDesdeEquipos = (equipos) => {
-        if (!equipos || equipos.length === 0) {
+        // ✅ Asegurar que equipos sea siempre un array
+        if (!equipos || !Array.isArray(equipos)) {
+            console.warn('⚠️ equipos no es array en calcularEstadisticas:', equipos);
             return {
                 con_responsable: 0,
                 sin_responsable: 0,
@@ -259,23 +261,38 @@ const DashboardPage = () => {
             };
         }
 
-        const conResponsable = equipos.filter(e => 
+        if (equipos.length === 0) {
+            return {
+                con_responsable: 0,
+                sin_responsable: 0,
+                con_ubicacion: 0,
+                sin_ubicacion: 0,
+                completas: 0,
+                incompletas: 0,
+                total: 0
+            };
+        }
+
+        // ✅ Filtrar solo elementos válidos
+        const equiposValidos = equipos.filter(equipo => equipo && typeof equipo === 'object');
+        
+        const conResponsable = equiposValidos.filter(e => 
             (e.nombre_responsable && e.nombre_responsable.trim() !== '') || 
             (e.responsable && e.responsable.trim() !== '')
         ).length;
-        const sinResponsable = equipos.length - conResponsable;
+        const sinResponsable = equiposValidos.length - conResponsable;
         
-        const conUbicacion = equipos.filter(e => 
+        const conUbicacion = equiposValidos.filter(e => 
             (e.ubicacion_general && e.ubicacion_general.trim() !== '') || 
             (e.ubicacion && e.ubicacion.trim() !== '')
         ).length;
-        const sinUbicacion = equipos.length - conUbicacion;
+        const sinUbicacion = equiposValidos.length - conUbicacion;
         
-        const completas = equipos.filter(e => 
+        const completas = equiposValidos.filter(e => 
             ((e.nombre_responsable && e.nombre_responsable.trim() !== '') || (e.responsable && e.responsable.trim() !== '')) && 
             ((e.ubicacion_general && e.ubicacion_general.trim() !== '') || (e.ubicacion && e.ubicacion.trim() !== ''))
         ).length;
-        const incompletas = equipos.length - completas;
+        const incompletas = equiposValidos.length - completas;
 
         return {
             con_responsable: conResponsable,
@@ -284,80 +301,97 @@ const DashboardPage = () => {
             sin_ubicacion: sinUbicacion,
             completas: completas,
             incompletas: incompletas,
-            total: equipos.length
+            total: equiposValidos.length
         };
     };
 
+
+
     // ✅ DATOS DE EJEMPLO ACTUALIZADOS
     const generarDatosEjemplo = () => {
-        return [
-            {
-                tipo_equipo: 'LECTOR_CODIGOS',
-                marca: 'Zebra',
-                modelo: 'DS8178',
-                serie: 'SN-001',
-                placa: 'PL-001',
-                nombre_responsable: 'Freddy Fazbear',
-                ubicacion_general: 'Bodega A',
-                ubicacion_especifica: 'Estante 1',
-                observaciones: 'Le hace falta asignar ubicación, Le hace falta información reciente',
-                novedad: 'PENDIENTE',
-                estado: 'ACTIVO',
-                verificado_por_activos: 'SI'
-            },
-            {
-                tipo_equipo: 'PC',
-                nombre_equipo: 'PC-OFICINA-01',
-                marca: 'Dell',
-                modelo: 'Optiplex 7070',
-                serie: 'SN-002',
-                placa: 'PL-002',
-                nombre_responsable: 'Poppy Playtime Inc.',
-                ubicacion_general: 'Oficina 1',
-                ram: '16GB',
-                disco_duro: '512GB SSD',
-                sistema_operativo: 'Windows 10',
-                observaciones: 'Le falta instalar el Zeva y las impresoras para aceitar',
-                novedad: 'PENDIENTE'
-            },
-            {
-                tipo_equipo: 'IMPRESORA',
-                marca: 'HP',
-                modelo: 'LaserJet Pro',
-                serie: 'SN-003',
-                placa: 'PL-003',
-                nombre_responsable: 'Undertale',
-                ubicacion_general: 'Área de producción',
-                ubicacion_especifica: 'Mesa de impresión',
-                observaciones: 'No está funcionando correctamente, necesita mantenimiento urgente',
-                novedad: 'PENDIENTE',
-                estado: 'EN REPARACIÓN'
-            },
-            {
-                tipo_equipo: 'RADIO',
-                marca: 'Motorola',
-                modelo: 'CP200',
-                serie: 'SN-004', 
-                placa: 'PL-004',
-                observaciones: 'Equipo obsoleto, requiere baja y reemplazo',
-                novedad: 'PENDIENTE',
-                estado: 'BAJA/REEMPLAZO'
-            },
-            {
-                tipo_equipo: 'TABLET',
-                marca: 'Samsung',
-                modelo: 'Galaxy Tab A',
-                serie: 'SN-005',
-                placa: 'PL-005', 
-                nombre_responsable: 'Bendy and the Ink Machine',
-                ubicacion_general: 'Almacén B',
-                ubicacion_especifica: 'Gaveta de tablets',
-                observaciones: 'Requiere configuración de software especializado',
-                novedad: 'PENDIENTE',
-                estado: 'CONFIGURACIÓN'
-            }
-        ];
-    };
+    return [
+        {
+            tipo_equipo: 'LECTOR_CODIGOS',
+            marca: 'Zebra',
+            modelo: 'DS8178',
+            serie: 'SN-001',
+            placa: 'PL-001',
+            nombre_responsable: 'Freddy Fazbear',
+            ubicacion_general: 'Bodega A',
+            ubicacion_especifica: 'Estante 1',
+            observaciones: 'Le hace falta asignar ubicación, Le hace falta información reciente',
+            novedad: 'PENDIENTE',
+            estado: 'ACTIVO',
+            verificado_por_activos: 'SI'
+        },
+        {
+            tipo_equipo: 'PC',
+            nombre_equipo: 'PC-OFICINA-01',
+            marca: 'Dell',
+            modelo: 'Optiplex 7070',
+            serie: 'SN-002',
+            placa: 'PL-002',
+            nombre_responsable: 'Poppy Playtime Inc.',
+            ubicacion_general: 'Oficina 1',
+            ram: '16GB',
+            disco_duro: '512GB SSD',
+            sistema_operativo: 'Windows 10',
+            observaciones: 'Le falta instalar el Zeva y las impresoras para aceitar',
+            novedad: 'PENDIENTE'
+        },
+        {
+            tipo_equipo: 'IMPRESORA',
+            marca: 'HP',
+            modelo: 'LaserJet Pro',
+            serie: 'SN-003',
+            placa: 'PL-003',
+            nombre_responsable: 'Undertale',
+            ubicacion_general: 'Área de producción',
+            ubicacion_especifica: 'Mesa de impresión',
+            observaciones: 'No está funcionando correctamente, necesita mantenimiento urgente',
+            novedad: 'PENDIENTE',
+            estado: 'EN REPARACIÓN'
+        },
+        {
+            tipo_equipo: 'RADIO',
+            marca: 'Motorola',
+            modelo: 'CP200',
+            serie: 'SN-004', 
+            placa: 'PL-004',
+            observaciones: 'Equipo obsoleto, requiere baja y reemplazo',
+            novedad: 'PENDIENTE',
+            estado: 'BAJA/REEMPLAZO'
+        },
+        {
+            tipo_equipo: 'TABLET',
+            marca: 'Samsung',
+            modelo: 'Galaxy Tab A',
+            serie: 'SN-005',
+            placa: 'PL-005', 
+            nombre_responsable: 'Bendy and the Ink Machine',
+            ubicacion_general: 'Almacén B',
+            ubicacion_especifica: 'Gaveta de tablets',
+            observaciones: 'Requiere configuración de software especializado',
+            novedad: 'PENDIENTE',
+            estado: 'CONFIGURACIÓN'
+        },
+        {
+            tipo_equipo: 'Monitor',
+            marca: 'Samsung',
+            modelo: 'Galaxy Tab A',
+            serie: 'SN-006',
+            placa: 'PL-006', 
+            nombre_responsable: 'Bendy and the Ink Machine',
+            ubicacion_general: 'Almacén B',
+            ubicacion_especifica: 'Gaveta de tablets',
+            observaciones: 'Requiere configuración de software especializado',
+            novedad: 'PENDIENTE',
+            estado: 'CONFIGURACIÓN'
+        }
+    ];
+};
+
+
 
     // ✅ FUNCIONES PARA EL MODAL
     const abrirModalVer = (equipo) => {
@@ -419,55 +453,89 @@ const DashboardPage = () => {
         }
     };
 
-    // ✅ useEffect PARA CARGAR DATOS
+
+
+    // ✅ useEffect MEJORADO PARA CARGAR DATOS
     useEffect(() => {
         const cargarDatos = async () => {
             if (authLoading) {
-                console.log('⏳ Dashboard - Esperando autenticación...');
-                return;
+            console.log('⏳ Dashboard - Esperando autenticación...');
+            return;
             }
 
-            if (!isAuthenticated) {
-                console.log('❌ Dashboard - Usuario no autenticado');
-                setError('Usuario no autenticado');
-                setLoading(false);
-                return;
-            }
+        if (!isAuthenticated) {
+            console.log('❌ Dashboard - Usuario no autenticado');
+            setError('Usuario no autenticado');
+            setLoading(false);
+            return;
+        }
 
+        try {
+            setLoading(true);
+            setError('');
+            
+            console.log('🔄 Dashboard - Cargando datos...');
+
+            let equiposCargados = [];
+            let usandoEjemplos = false;
+            
             try {
-                setLoading(true);
-                setError('');
+                // ✅ INTENTAR CARGAR DATOS REALES
+                const response = await apiService.obtenerEquiposPendientes();
                 
-                console.log('🔄 Dashboard - Cargando datos...');
-
-                let equiposCargados = [];
-                
-                try {
-                    const equipos = await apiService.obtenerEquiposPendientes();
-                    equiposCargados = equipos;
-                    console.log('✅ Equipos pendientes cargados:', equipos.length);
-                    
-                } catch (equiposError) {
-                    console.error('❌ Error cargando equipos reales:', equiposError);
-                    equiposCargados = generarDatosEjemplo();
-                    setError('No se pudieron cargar los datos reales. Mostrando datos de ejemplo.');
+                // Verificar si la respuesta es válida
+                if (Array.isArray(response) && response.length > 0) {
+                    equiposCargados = response;
+                    console.log('✅ Equipos pendientes REALES cargados:', equiposCargados.length);
+                } else {
+                    // Si no hay datos o array vacío, usar ejemplos
+                    throw new Error('No hay datos reales disponibles');
                 }
                 
-                setEquiposPendientes(equiposCargados);
-                const statsCalculadas = calcularEstadisticasDesdeEquipos(equiposCargados);
-                setEstadisticas(statsCalculadas);
-                console.log('✅ Estadísticas calculadas:', statsCalculadas);
-                
-            } catch (err) {
-                console.error('❌ Error general cargando dashboard:', err);
-                setError('Error al cargar el dashboard: ' + (err.message || 'Error desconocido'));
-            } finally {
-                setLoading(false);
+            } catch (equiposError) {
+                console.error('❌ Error cargando equipos reales:', equiposError);
+                // ✅ USAR EJEMPLOS CUANDO HAY ERROR
+                equiposCargados = generarDatosEjemplo();
+                usandoEjemplos = true;
+                setError('No se pudieron cargar los datos reales. Mostrando datos de ejemplo.');
+                console.log('📋 Usando datos de ejemplo:', equiposCargados.length);
             }
-        };
+            
+            // ✅ Asegurar que siempre sea un array
+            if (!Array.isArray(equiposCargados)) {
+                console.warn('⚠️ equiposCargados no es array, usando ejemplos');
+                equiposCargados = generarDatosEjemplo();
+                usandoEjemplos = true;
+            }
 
-        cargarDatos();
-    }, [user, isAuthenticated, authLoading, getToken]);
+            // ✅ Si después de todo no hay equipos, usar ejemplos
+            if (equiposCargados.length === 0 && !usandoEjemplos) {
+                console.log('📋 Array vacío, usando datos de ejemplo');
+                equiposCargados = generarDatosEjemplo();
+                usandoEjemplos = true;
+                setError('No hay equipos pendientes. Mostrando datos de ejemplo.');
+            }
+            
+            setEquiposPendientes(equiposCargados);
+            const statsCalculadas = calcularEstadisticasDesdeEquipos(equiposCargados);
+            setEstadisticas(statsCalculadas);
+            console.log('✅ Estadísticas calculadas:', statsCalculadas);
+            
+        } catch (err) {
+            console.error('❌ Error general cargando dashboard:', err);
+            // ✅ EN CASO DE ERROR GENERAL, USAR EJEMPLOS
+            const equiposEjemplo = generarDatosEjemplo();
+            setEquiposPendientes(equiposEjemplo);
+            setEstadisticas(calcularEstadisticasDesdeEquipos(equiposEjemplo));
+            setError('Error al cargar el dashboard. Mostrando datos de ejemplo.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    cargarDatos();
+}, [user, isAuthenticated, authLoading, getToken]);
+
 
     // ✅ MANTENER LOS MISMOS ESTADOS DE CARGA
     if (authLoading) {
