@@ -1,6 +1,35 @@
 import React, { useState, useEffect } from 'react';
 import './ModalSeleccionEquipos.css';
 
+// ✅ FUNCIÓN CORREGIDA - MÁS FLEXIBLE Y CON MEJOR DEBUG
+const tieneImagenValida = (fotoUrl) => {
+    if (!fotoUrl) return false;
+    if (typeof fotoUrl !== 'string') return false;
+    
+    // Limpiar y normalizar la URL
+    const urlLimpia = fotoUrl.trim().toLowerCase();
+    
+    if (urlLimpia === 'null' || urlLimpia === 'undefined' || urlLimpia === '' || urlLimpia === 'sin imagen') {
+        return false;
+    }
+    
+    // ✅ PATRONES MÁS FLEXIBLES PARA DETECTAR IMÁGENES
+    const patronesImagen = [
+        /\.(jpg|jpeg|png|gif|webp|svg|bmp|tiff)(\?.*)?$/i, // Extensiones de imagen
+        /^\/static\/images\//i, // Rutas estáticas
+        /^\/uploads\//i, // Rutas de uploads
+        /^http.*\.(jpg|jpeg|png|gif|webp|svg|bmp|tiff)(\?.*)?$/i, // URLs con extensiones
+        /^blob:/, // URLs blob
+        /^data:image\//, // Data URLs
+        /\/images\//, // Cualquier ruta que contenga /images/
+        /\/fotos\//, // Cualquier ruta que contenga /fotos/
+        /\/uploads\// // Cualquier ruta que contenga /uploads/
+    ];
+    
+    return patronesImagen.some(patron => patron.test(fotoUrl));
+};
+
+// ✅ COMPONENTE MEJORADO CON MEJOR VISUALIZACIÓN
 const ModalSeleccionEquipos = ({ isOpen, onClose, equipos, onConfirm }) => {
   const [equiposSeleccionados, setEquiposSeleccionados] = useState([]);
   const [busqueda, setBusqueda] = useState('');
@@ -8,18 +37,35 @@ const ModalSeleccionEquipos = ({ isOpen, onClose, equipos, onConfirm }) => {
 
   useEffect(() => {
     if (isOpen) {
-      // ✅ CORRECCIÓN: Inicializar sin seleccionar ninguno
-      setEquiposSeleccionados(
-        equipos.map(equipo => ({ 
-          ...equipo, 
-          seleccionado: false 
-        }))
-      );
+      // ✅ INICIALIZAR CON DEBUG MEJORADO
+      const equiposIniciales = equipos.map(equipo => ({ 
+        ...equipo, 
+        seleccionado: false
+      }));
+      
+      setEquiposSeleccionados(equiposIniciales);
       setBusqueda('');
+      
+      // ✅ DEBUG DETALLADO DE IMÁGENES
+      console.log('🔍 DEBUG DETALLADO DE IMÁGENES EN EQUIPOS:');
+      equipos.forEach((equipo, index) => {
+        const tieneImagen = tieneImagenValida(equipo.foto_url);
+        console.log(`   Equipo ${index + 1}:`, {
+          serie: equipo.serie,
+          foto_url: equipo.foto_url,
+          tieneImagen: tieneImagen,
+          tipo: typeof equipo.foto_url
+        });
+      });
+      
+      const equiposConImagen = equipos.filter(equipo => tieneImagenValida(equipo.foto_url));
+      console.log('📊 RESUMEN FINAL:');
+      console.log('   - Total equipos:', equipos.length);
+      console.log('   - Equipos con imagen:', equiposConImagen.length);
+      console.log('   - Equipos sin imagen:', equipos.length - equiposConImagen.length);
     }
   }, [isOpen, equipos]);
 
-  // ✅ CORRECCIÓN: Filtrar correctamente
   const equiposFiltrados = busqueda 
     ? equiposSeleccionados.filter(equipo => {
         const termino = busqueda.toLowerCase();
@@ -31,7 +77,6 @@ const ModalSeleccionEquipos = ({ isOpen, onClose, equipos, onConfirm }) => {
       })
     : equiposSeleccionados;
 
-  // ✅ CORRECCIÓN: Mejorar toggle de equipo
   const toggleEquipo = (equipoId) => {
     setEquiposSeleccionados(prev => 
       prev.map(equipo => 
@@ -42,9 +87,7 @@ const ModalSeleccionEquipos = ({ isOpen, onClose, equipos, onConfirm }) => {
     );
   };
 
-  // ✅ NUEVA FUNCIÓN: Seleccionar por fila
   const handleFilaClick = (equipoId, event) => {
-    // Evitar que se active cuando se hace click en el checkbox
     if (event.target.type !== 'checkbox') {
       toggleEquipo(equipoId);
     }
@@ -52,13 +95,15 @@ const ModalSeleccionEquipos = ({ isOpen, onClose, equipos, onConfirm }) => {
 
   const toggleTodos = () => {
     const todosSeleccionados = equiposFiltrados.every(eq => eq.seleccionado);
-    const nuevosSeleccionados = todosSeleccionados ? [] : equiposFiltrados.map(eq => eq.id);
     
     setEquiposSeleccionados(prev =>
-      prev.map(equipo => ({
-        ...equipo,
-        seleccionado: nuevosSeleccionados.includes(equipo.id)
-      }))
+      prev.map(equipo => {
+        const estaEnFiltrados = equiposFiltrados.some(eq => eq.id === equipo.id);
+        return {
+          ...equipo,
+          seleccionado: estaEnFiltrados ? !todosSeleccionados : equipo.seleccionado
+        };
+      })
     );
   };
 
@@ -72,7 +117,15 @@ const ModalSeleccionEquipos = ({ isOpen, onClose, equipos, onConfirm }) => {
       return;
     }
     
-    console.log('✅ Equipos confirmados:', equiposParaImprimir);
+    // ✅ DEBUG FINAL DE SELECCIÓN
+    console.log('✅ EQUIPOS SELECCIONADOS PARA IMPRIMIR:');
+    equiposParaImprimir.forEach((equipo, index) => {
+      console.log(`   ${index + 1}. ${equipo.serie} - Imagen: ${tieneImagenValida(equipo.foto_url) ? '✅' : '❌'} - URL: ${equipo.foto_url}`);
+    });
+    
+    const conImagen = equiposParaImprimir.filter(eq => tieneImagenValida(eq.foto_url)).length;
+    console.log(`📊 RESUMEN: ${conImagen} con imagen, ${equiposParaImprimir.length - conImagen} sin imagen`);
+    
     onConfirm(equiposParaImprimir);
   };
 
@@ -130,8 +183,15 @@ const ModalSeleccionEquipos = ({ isOpen, onClose, equipos, onConfirm }) => {
             </div>
           </div>
 
+          {/* Información Mejorada */}
           <div className="pregunta-confirmacion">
-            <p>Selecciona los equipos que necesitas para imprimir el Acta</p>
+            <p>
+              💡 <strong>Selecciona manualmente los equipos que deseas imprimir</strong>
+            </p>
+            <p className="info-subtitulo">
+              <span className="foto-existe-ejemplo">✅ Con foto</span> | 
+              <span className="foto-falta-ejemplo"> ❌ Sin foto</span>
+            </p>
           </div>
 
           <div className="seleccion-rapida">
@@ -174,50 +234,58 @@ const ModalSeleccionEquipos = ({ isOpen, onClose, equipos, onConfirm }) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {equiposFiltrados.map((equipo) => (
-                    <tr 
-                      key={equipo.id} 
-                      className={`fila-seleccionable ${
-                        equipo.seleccionado ? 'fila-seleccionada' : ''
-                      } ${
-                        (!equipo.nombre_responsable || equipo.nombre_responsable === 'PENDIENTE RESPONSABLE') ? 'fila-pendiente' : ''
-                      }`}
-                      onClick={(e) => handleFilaClick(equipo.id, e)}
-                    >
-                      <td className="col-checkbox" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="checkbox"
-                          checked={equipo.seleccionado}
-                          onChange={() => toggleEquipo(equipo.id)}
-                        />
-                      </td>
-                      <td className="serial-destacado">{equipo.serie || 'N/A'}</td>
-                      <td>{equipo.placa || 'N/A'}</td>
-                      <td>
-                        <strong>{equipo.marca} {equipo.modelo}</strong>
-                        <br />
-                        <small>{equipo.tipo_equipo}</small>
-                      </td>
-                      <td className={(!equipo.ubicacion_general && !equipo.ubicacion) ? 'ubicacion-pendiente' : ''}>
-                        {equipo.ubicacion_general || equipo.ubicacion || 'SIN UBICACION'}
-                      </td>
-                      <td className={(!equipo.nombre_responsable || equipo.nombre_responsable === 'PENDIENTE RESPONSABLE') ? 'responsable-pendiente' : ''}>
-                        {equipo.nombre_responsable || 'PENDIENTE RESPONSABLE'}
-                      </td>
-                      <td className="columna-foto">
-                        {equipo.foto_url ? (
-                          <span className="foto-existe">✅ Con foto</span>
-                        ) : (
-                          <span className="foto-falta">❌ Sin foto</span>
-                        )}
-                      </td>
-                      <td>
-                        <span className={`badge-estado ${equipo.estado?.toLowerCase() || 'activo'}`}>
-                          {equipo.estado || 'ACTIVO'}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                  {equiposFiltrados.map((equipo) => {
+                    const imagenValida = tieneImagenValida(equipo.foto_url);
+                    
+                    return (
+                      <tr 
+                        key={equipo.id} 
+                        className={`fila-seleccionable ${
+                          equipo.seleccionado ? 'fila-seleccionada' : ''
+                        } ${
+                          (!equipo.nombre_responsable || equipo.nombre_responsable === 'PENDIENTE RESPONSABLE') ? 'fila-pendiente' : ''
+                        }`}
+                        onClick={(e) => handleFilaClick(equipo.id, e)}
+                      >
+                        <td className="col-checkbox" onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={equipo.seleccionado}
+                            onChange={() => toggleEquipo(equipo.id)}
+                          />
+                        </td>
+                        <td className="serial-destacado">{equipo.serie || 'N/A'}</td>
+                        <td>{equipo.placa || 'N/A'}</td>
+                        <td>
+                          <strong>{equipo.marca} {equipo.modelo}</strong>
+                          <br />
+                          <small>{equipo.tipo_equipo}</small>
+                        </td>
+                        <td className={(!equipo.ubicacion_general && !equipo.ubicacion) ? 'ubicacion-pendiente' : ''}>
+                          {equipo.ubicacion_general || equipo.ubicacion || 'SIN UBICACION'}
+                        </td>
+                        <td className={(!equipo.nombre_responsable || equipo.nombre_responsable === 'PENDIENTE RESPONSABLE') ? 'responsable-pendiente' : ''}>
+                          {equipo.nombre_responsable || 'PENDIENTE RESPONSABLE'}
+                        </td>
+                        <td className="columna-foto">
+                          {imagenValida ? (
+                            <span className="foto-existe" title={equipo.foto_url}>
+                              ✅ Con foto
+                            </span>
+                          ) : (
+                            <span className="foto-falta" title={equipo.foto_url || 'No tiene imagen'}>
+                              ❌ Sin foto
+                            </span>
+                          )}
+                        </td>
+                        <td>
+                          <span className={`badge-estado ${equipo.estado?.toLowerCase() || 'activo'}`}>
+                            {equipo.estado || 'ACTIVO'}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                   
                   {equiposFiltrados.length === 0 && (
                     <tr>

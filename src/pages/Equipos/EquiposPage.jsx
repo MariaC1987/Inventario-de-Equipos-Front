@@ -1,4 +1,3 @@
-// src/pages/Equipos/EquiposPage.jsx
 import React, { useState, useEffect, useRef } from 'react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import apiService from '../../services/apiService';
@@ -31,7 +30,7 @@ const EquiposPage = () => {
     const [equipoEditando, setEquipoEditando] = useState(null);
     const [modalAgregarAbierto, setModalAgregarAbierto] = useState(false);
 
-    // ✅ NUEVOS ESTADOS PARA IMPRESIÓN
+    // ✅ NUEVOS ESTADOS PARA IMPRESIÓN - CORREGIDOS
     const [showModalSeleccion, setShowModalSeleccion] = useState(false);
     const [showModalOpciones, setShowModalOpciones] = useState(false);
     const [showModalSubirFotos, setShowModalSubirFotos] = useState(false);
@@ -123,12 +122,17 @@ const EquiposPage = () => {
       );
     };
 
-    // ✅ FUNCIONES PARA EL MODAL DE EDICIÓN - SOLUCIÓN 1
+    // ✅ FUNCIONES PARA EL MODAL DE EDICIÓN
     const handleViewEquipo = (itemId, itemData) => {
         console.log('Ver equipo:', itemId, itemData);
     };
 
-
+    // ✅ AGREGA ESTA FUNCIÓN FALTANTE
+    const handlePrintEquipo = (itemId, itemData) => {
+        console.log('🚩 Dar de baja equipo:', itemId, itemData);
+        // Aquí va la lógica para dar de baja el equipo
+        alert(`Función "Dar de baja" para equipo: ${itemData.serie}`);
+    };  
 
     const handleEditEquipo = (itemId, itemData) => {
     console.log('🔄 Abriendo modal para editar equipo');
@@ -192,32 +196,34 @@ const EquiposPage = () => {
     setModalAbierto(true);
 };
 
-
-
-
-    const handlePrintEquipo = (itemId, itemData) => {
-        console.log('Imprimir acta:', itemId, itemData);
-    };
-
     const handleCerrarModal = () => {
         setModalAbierto(false);
         setEquipoEditando(null);
     };
 
+    
+
+    // ✅ CORREGIDA: Función para guardar equipo con persistencia
     const handleGuardarEquipo = (equipoActualizado) => {
-        console.log('Equipo actualizado:', equipoActualizado);
+        console.log('💾 Guardando equipo actualizado:', equipoActualizado);
         
-        setEquipos(prevEquipos => 
-            prevEquipos.map(equipo => 
+        setEquipos(prevEquipos => {
+            const nuevosEquipos = prevEquipos.map(equipo => 
                 equipo.id === equipoActualizado.id ? equipoActualizado : equipo
-            )
-        );
+            );
+            
+            // ✅ GUARDAR EN localStorage PARA PERSISTENCIA
+            console.log('💾 Guardando en localStorage...');
+            localStorage.setItem('equipos_actualizados', JSON.stringify(nuevosEquipos));
+            
+            return nuevosEquipos;
+        });
         
         handleCerrarModal();
-        alert('Equipo actualizado correctamente');
+        alert('✅ Equipo actualizado correctamente - Los cambios se mantendrán al recargar');
     };
 
-    // ✅ FUNCIONES PARA EL MODAL DE AGREGAR
+    // ✅ CORREGIDA: Función para agregar equipo con persistencia
     const handleAgregarEquipo = (nuevoEquipo) => {
         console.log('🆕 NUEVO EQUIPO RECIBIDO:', nuevoEquipo);
         console.log('📍 Ubicación del nuevo equipo:', nuevoEquipo.ubicacion_general);
@@ -225,140 +231,117 @@ const EquiposPage = () => {
         setEquipos(prev => {
             const nuevosEquipos = [...prev, nuevoEquipo];
             console.log('📊 Total de equipos después de agregar:', nuevosEquipos.length);
+            
+            // ✅ GUARDAR EN localStorage
+            localStorage.setItem('equipos_actualizados', JSON.stringify(nuevosEquipos));
+            
             return nuevosEquipos;
         });
 
         setModalAgregarAbierto(false);
-        alert('Equipo agregado correctamente');
+        alert('✅ Equipo agregado correctamente - Los cambios se mantendrán al recargar');
     };
 
-    // ✅ NUEVAS FUNCIONES MEJORADAS PARA IMPRESIÓN
-    const handleImprimirClick = () => {
-        if (equiposFiltrados.length === 0) {
-            alert('No hay equipos para imprimir con los filtros actuales');
-            return;
-        }
-        setShowModalSeleccion(true);
+    // ✅ NUEVA FUNCIÓN: Validación robusta de imágenes
+    const tieneImagenValida = (fotoUrl) => {
+        if (!fotoUrl) return false;
+        if (typeof fotoUrl !== 'string') return false;
+        if (fotoUrl === 'null' || fotoUrl === 'undefined' || fotoUrl === '') return false;
+        
+        // Verificar si es una URL válida (relativa o absoluta)
+        const urlPattern = /\.(jpg|jpeg|png|gif|webp|svg)(\?.*)?$/i;
+        const esUrlValida = urlPattern.test(fotoUrl) || fotoUrl.startsWith('/') || fotoUrl.startsWith('http') || fotoUrl.startsWith('blob:');
+        
+        console.log(`🔍 Validando imagen: "${fotoUrl}" -> ${esUrlValida}`);
+        return esUrlValida;
     };
 
-
-
-    const handleConfirmarSeleccion = (equiposParaImprimir) => {
-    console.log('📋 Equipos seleccionados:', equiposParaImprimir);
-    setEquiposSeleccionados(equiposParaImprimir);
-    setShowModalSeleccion(false);
-    
-    // ✅ CORRECCIÓN: Validar mejor si tiene foto
-    const equiposSinImagen = equiposParaImprimir.filter(equipo => {
-        const tieneFoto = equipo.foto_url && 
-                         equipo.foto_url !== '' && 
-                         equipo.foto_url !== 'null' && 
-                         equipo.foto_url !== null &&
-                         equipo.foto_url !== undefined;
-        return !tieneFoto;
-    });
-    
-    console.log('📸 Equipos sin imagen:', equiposSinImagen.length);
-    console.log('📸 Equipos con imagen:', equiposParaImprimir.length - equiposSinImagen.length);
-    
-    if (equiposSinImagen.length > 0) {
-        setEquiposParaSubirFotos(equiposSinImagen);
-        setShowModalOpciones(true);
-    } else {
-        // Todos tienen imagen, imprimir directamente
-        handleImprimirConImagenes();
-    }
-};
-
-
-
-    const handleImprimirConImagenes = async () => {
+    // ✅ CORREGIDA: Función mejorada para subir fotos con persistencia
+    const handleFotosSubidas = async (fotosSubidas) => {
         try {
-            // Primero mostrar modal para subir fotos
-            const equiposSinFoto = equiposSeleccionados.filter(equipo => !equipo.foto_url);
-            if (equiposSinFoto.length > 0) {
-                setEquiposParaSubirFotos(equiposSinFoto);
-                setShowModalSubirFotos(true);
-                setShowModalOpciones(false);
-            } else {
-                // Si todos tienen foto, imprimir directamente
-                await imprimirActaFinal(true);
+            console.log('🔄 Procesando fotos subidas:', fotosSubidas);
+
+            if (!fotosSubidas || fotosSubidas.length === 0) {
+                console.log('⚠️ No hay fotos subidas, continuando sin imágenes');
+                await imprimirActaFinalConEquipos(equiposSeleccionados, false);
+                return;
             }
+
+            // ✅ ACTUALIZAR AMBOS ESTADOS DE FORMA SINCRONIZADA
+            const equiposActualizados = equiposSeleccionados.map(equipo => {
+                const fotoSubida = fotosSubidas.find(foto => foto.equipoId === equipo.id);
+                if (fotoSubida && fotoSubida.url) {
+                    console.log(`✅ Actualizando foto para equipo ${equipo.id}:`, fotoSubida.url);
+                    return {
+                        ...equipo,
+                        foto_url: fotoSubida.url,
+                        fecha_actualizacion_foto: new Date().toISOString()
+                    };
+                }
+                return equipo;
+            });
+
+            console.log('📋 Equipos actualizados:', equiposActualizados);
+            
+            // ✅ ACTUALIZAR ESTADO PRINCIPAL Y localStorage
+            setEquipos(prevEquipos => {
+                const nuevosEquipos = prevEquipos.map(equipo => {
+                    const equipoActualizado = equiposActualizados.find(e => e.id === equipo.id);
+                    return equipoActualizado || equipo;
+                });
+                
+                // ✅ GUARDAR EN localStorage
+                localStorage.setItem('equipos_actualizados', JSON.stringify(nuevosEquipos));
+                
+                return nuevosEquipos;
+            });
+
+            // ✅ ACTUALIZAR EQUIPOS SELECCIONADOS
+            setEquiposSeleccionados(equiposActualizados);
+            
+            // ✅ CERRAR modal de subir fotos
+            setShowModalSubirFotos(false);
+            
+            console.log('✅ Fotos actualizadas, mostrando formulario del responsable...');
+            
+            // ✅ CORREGIDO: Ahora mostramos el formulario del responsable después de subir fotos
+            setShowModalOpciones(true);
+            
         } catch (error) {
-            console.error('❌ Error procesando fotos subidas:', error);
-            alert('Error al procesar las fotos subidas');
+            console.error('❌ Error procesando fotos:', error);
+            alert('Error al procesar las fotos: ' + error.message);
         }
     };
 
-    const handleImprimirSinImagenes = async () => {
-        try {
-            await imprimirActaFinal(false);
-            setShowModalOpciones(false);
-        } catch (error) {
-            console.error('❌ Error imprimiendo acta sin imágenes:', error);
-            alert('❌ Error al generar el acta: ' + (error.message || 'Intente nuevamente'));
-        }
-    };
-
-
-
-    // ✅ CORRECCIÓN: Función mejorada para manejar fotos subidas
-const handleFotosSubidas = async (fotosSubidas) => {
-  try {
-    console.log('🔄 Procesando fotos subidas:', fotosSubidas);
-
-    // ✅ ACTUALIZAR EQUIPOS SELECCIONADOS con las nuevas URLs
-    const equiposActualizados = equiposSeleccionados.map(equipo => {
-      const fotoSubida = fotosSubidas.find(foto => 
-        foto.equipoId === equipo.id
-      );
-      
-      if (fotoSubida) {
-        console.log(`✅ Actualizando foto para equipo ${equipo.id}`);
-        return {
-          ...equipo,
-          foto_url: fotoSubida.url,
-          // En una implementación real, guardarías esto en tu base de datos
-          fecha_actualizacion_foto: new Date().toISOString()
-        };
-      }
-      return equipo;
-    });
-
-    // ✅ ACTUALIZAR ESTADO PRINCIPAL
-    setEquipos(prevEquipos => 
-      prevEquipos.map(equipo => {
-        const equipoActualizado = equiposActualizados.find(e => e.id === equipo.id);
-        return equipoActualizado || equipo;
-      })
-    );
-
-    // ✅ ACTUALIZAR EQUIPOS SELECCIONADOS
-    setEquiposSeleccionados(equiposActualizados);
-    
-    console.log('✅ Fotos procesadas correctamente');
-    
-    // ✅ CONTINUAR CON LA IMPRESIÓN
-    await imprimirActaFinal(true);
-    
-  } catch (error) {
-    console.error('❌ Error procesando fotos:', error);
-    alert('Error al procesar las fotos: ' + error.message);
-  }
-};
-
-
-
-    // ✅ FUNCIÓN MEJORADA PARA IMPRIMIR ACTA
-    const imprimirActaFinal = async (conImagenes = false) => {
+    // ✅ NUEVA FUNCIÓN: Imprimir acta con equipos específicos (sin depender del estado)
+    const imprimirActaFinalConEquipos = async (equiposParaImprimir, conImagenes = true) => {
         try {
             setIsGenerandoActa(true);
             
-            console.log('🖨️ Generando acta con configuración:', {
-                totalEquipos: equiposSeleccionados.length,
+            // ✅ USAR los equipos pasados como parámetro, no el estado
+            console.log('🖨️ Generando acta con equipos proporcionados:', {
+                totalEquipos: equiposParaImprimir.length,
                 conImagenes,
-                equiposConImagen: equiposSeleccionados.filter(e => e.foto_url).length
+                equiposConImagen: equiposParaImprimir.filter(e => tieneImagenValida(e.foto_url)).length
             });
+
+            // ✅ PREPARAR DATOS MEJORADOS PARA EL BACKEND
+            const equiposParaPDF = equiposParaImprimir.map(equipo => {
+                return {
+                    ...equipo,
+                    // Campos críticos que apiService necesita
+                    placa: equipo.placa || equipo.placa_2014 || equipo.placa_homologa || `PLACA-${equipo.serie || 'TEMP'}`,
+                    descripcion: `${equipo.tipo_equipo || 'EQUIPO'} ${equipo.marca || ''} ${equipo.modelo || ''}`.trim(),
+                    marca: equipo.marca || 'MARCA NO ESPECIFICADA',
+                    modelo: equipo.modelo || 'MODELO NO ESPECIFICADO',
+                    serie: equipo.serie || `SERIE-${equipo.id || 'TEMP'}`,
+                    estado: equipo.estado || 'BUENO',
+                    // Mantener la foto URL original para el PDF
+                    foto_url: conImagenes ? equipo.foto_url : null
+                };
+            });
+
+            console.log('✅ Equipos preparados para PDF:', equiposParaPDF);
 
             // Preparar datos para el backend
             const opcionesImpresion = {
@@ -370,23 +353,28 @@ const handleFotosSubidas = async (fotosSubidas) => {
                 extension: '101',
                 ubicacion: 'SEDE PRINCIPAL',
                 observaciones: conImagenes 
-                    ? `Acta generada el ${new Date().toLocaleDateString()}. Incluye ${equiposSeleccionados.filter(e => e.foto_url).length} equipos con imágenes.` 
+                    ? `Acta generada el ${new Date().toLocaleDateString()}. Incluye ${equiposParaImprimir.filter(e => tieneImagenValida(e.foto_url)).length} equipos con imágenes.` 
                     : `Acta generada el ${new Date().toLocaleDateString()}. Sin imágenes adjuntas.`
             };
 
-            await apiService.imprimirActaEquipos(equiposSeleccionados, opcionesImpresion);
+            // ✅ LLAMAR AL SERVICIO CON LOS EQUIPOS PREPARADOS
+            await apiService.imprimirActaEquipos(equiposParaPDF, opcionesImpresion);
             
             alert(`✅ Acta generada exitosamente ${conImagenes ? 'con imágenes' : 'sin imágenes'}`);
             
             // Limpiar estados después de imprimir
             setEquiposSeleccionados([]);
             setShowModalOpciones(false);
+            setShowModalSubirFotos(false);
             
         } catch (error) {
             console.error('❌ Error imprimiendo acta final:', error);
             let mensajeError = '❌ Error al generar el acta: ';
             
-            if (error.message.includes('timeout')) {
+            if (error.message.includes('No hay equipos seleccionados')) {
+                mensajeError += 'No se detectaron equipos seleccionados. ';
+                mensajeError += 'Por favor, seleccione los equipos nuevamente.';
+            } else if (error.message.includes('timeout')) {
                 mensajeError += 'El servidor está tardando demasiado en responder. ';
             } else if (error.message.includes('Network Error')) {
                 mensajeError += 'Error de conexión. Verifique su internet. ';
@@ -401,6 +389,20 @@ const handleFotosSubidas = async (fotosSubidas) => {
         }
     };
 
+    // ✅ FUNCIÓN MEJORADA PARA IMPRIMIR ACTA (mantener por compatibilidad)
+    const imprimirActaFinal = async (conImagenes = true) => {
+        await imprimirActaFinalConEquipos(equiposSeleccionados, conImagenes);
+    };
+
+    // ✅ NUEVAS FUNCIONES MEJORADAS PARA IMPRESIÓN
+    const handleImprimirClick = () => {
+        if (equiposFiltrados.length === 0) {
+            alert('No hay equipos para imprimir con los filtros actuales');
+            return;
+        }
+        setShowModalSeleccion(true);
+    };
+
     // ✅ NUEVA FUNCIÓN PARA CANCELAR PROCESO DE IMPRESIÓN
     const handleCancelarImpresion = () => {
         setEquiposSeleccionados([]);
@@ -410,21 +412,126 @@ const handleFotosSubidas = async (fotosSubidas) => {
         setIsGenerandoActa(false);
     };
 
-    // Obtener todos los equipos
+    // ✅ SOLUCIÓN DEFINITIVA: Usar callback de React para asegurar actualización
+    const handleConfirmarSeleccion = (equiposSeleccionadosModal) => {
+    console.log('🔴🔴🔴 DEBUG handleConfirmarSeleccion INICIADO');
+    console.log('🔴 Equipos recibidos:', equiposSeleccionadosModal);
+    
+    if (!equiposSeleccionadosModal || equiposSeleccionadosModal.length === 0) {
+        alert('Por favor selecciona al menos un equipo para imprimir');
+        return;
+    }
+
+    // Verificar si hay equipos sin imagen
+    const equiposSinImagen = equiposSeleccionadosModal.filter(equipo => 
+        !equipo.foto_url || 
+        equipo.foto_url === '' || 
+        equipo.foto_url === 'null' || 
+        equipo.foto_url === null
+    );
+
+    console.log('🔴 Total equipos:', equiposSeleccionadosModal.length);
+    console.log('🔴 Equipos sin imagen:', equiposSinImagen.length);
+    console.log('🔴 Todos tienen imagen?', equiposSinImagen.length === 0);
+
+    setEquiposSeleccionados(equiposSeleccionadosModal);
+    setShowModalSeleccion(false);
+    
+    // ✅ CORREGIDO: Si hay equipos sin imagen, mostrar modal de opciones
+    if (equiposSinImagen.length > 0) {
+        console.log('🔴 MOSTRANDO ModalOpciones (hay equipos sin imagen)');
+        setShowModalOpciones(true);
+    } else {
+        // ✅ CORREGIDO: Si todos tienen imagen, mostrar FORMULARIO primero
+        console.log('🔴 MOSTRANDO ModalOpciones en MODO FORMULARIO DIRECTO');
+        
+        setEquiposSeleccionados(equiposSeleccionadosModal);
+        setShowModalSeleccion(false);
+        
+        // ✅ FORZAR que se muestre el formulario
+        setTimeout(() => {
+            console.log('🔴 Abriendo ModalOpciones con modoFormularioDirecto=true');
+            setShowModalOpciones(true);
+        }, 100);
+    }
+};
+
+    // ✅ FUNCIONES CORREGIDAS PARA LOS BOTONES DEL MODAL DE OPCIONES
+    const handleImprimirConImagenes = () => {
+        console.log('📸 Usuario eligió AGREGAR FOTOS faltantes');
+        
+        // Filtrar solo los equipos que NO tienen imagen
+        const equiposSinFoto = equiposSeleccionados.filter(equipo => 
+            !equipo.foto_url || 
+            equipo.foto_url === '' || 
+            equipo.foto_url === 'null' || 
+            equipo.foto_url === null
+        );
+        
+        console.log('📋 Equipos que necesitan foto:', equiposSinFoto);
+        
+        // Cerrar modal de opciones
+        setShowModalOpciones(false);
+        
+        // Mostrar modal para SUBIR FOTOS
+        setEquiposParaSubirFotos(equiposSinFoto);
+        setShowModalSubirFotos(true);
+    };
+
+    const handleImprimirSinImagenes = () => {
+        console.log('🖨️ Usuario eligió imprimir SIN IMÁGENES');
+        
+        // Cerrar modal de opciones
+        setShowModalOpciones(false);
+        
+        // ✅ CORRECCIÓN: Usar la nueva función que recibe equipos directamente
+        imprimirActaFinalConEquipos(equiposSeleccionados, false);
+    };
+
+    // ✅ BONUS: Función para limpiar datos (útil para pruebas)
+    const limpiarDatosGuardados = () => {
+        if (confirm('¿Estás seguro de que quieres limpiar todos los datos guardados? Esto eliminará todas las actualizaciones que hayas hecho.')) {
+            localStorage.removeItem('equipos_actualizados');
+            alert('Datos limpiados. La página se recargará.');
+            window.location.reload();
+        }
+    };
+
+    // ✅ CORREGIDO: Obtener todos los equipos con persistencia
     useEffect(() => {
         const cargarEquipos = async () => {
             try {
                 setLoading(true);
+                
+                // ✅ PRIMERO: Intentar cargar desde localStorage (si existe)
+                const equiposGuardados = localStorage.getItem('equipos_actualizados');
+                if (equiposGuardados) {
+                    console.log('📂 Cargando equipos desde localStorage');
+                    const equiposParseados = JSON.parse(equiposGuardados);
+                    setEquipos(equiposParseados);
+                    setLoading(false);
+                    return;
+                }
+                
+                // ✅ SEGUNDO: Si no hay en localStorage, cargar del servidor
                 const todosLosEquipos = await apiService.obtenerTodosLosEquipos();
-                setEquipos(todosLosEquipos);
                 if (todosLosEquipos.length === 0) {
                     setError('No se pudieron cargar los equipos del servidor. Mostrando datos de ejemplo.');
-                    setEquipos(generarDatosEjemplo());
+                    const datosEjemplo = generarDatosEjemplo();
+                    setEquipos(datosEjemplo);
+                    // Guardar los datos de ejemplo en localStorage
+                    localStorage.setItem('equipos_actualizados', JSON.stringify(datosEjemplo));
+                } else {
+                    setEquipos(todosLosEquipos);
+                    // Guardar los datos del servidor en localStorage
+                    localStorage.setItem('equipos_actualizados', JSON.stringify(todosLosEquipos));
                 }
             } catch (err) {
                 console.error('Error cargando equipos:', err);
                 setError('Error al cargar los equipos. Mostrando datos de ejemplo.');
-                setEquipos(generarDatosEjemplo());
+                const datosEjemplo = generarDatosEjemplo();
+                setEquipos(datosEjemplo);
+                localStorage.setItem('equipos_actualizados', JSON.stringify(datosEjemplo));
             } finally {
                 setLoading(false);
             }
@@ -565,110 +672,105 @@ const handleFotosSubidas = async (fotosSubidas) => {
     };
 
     // ✅ CORRECCIÓN: Función para generar datos de ejemplo COMPLETOS
-const generarDatosEjemplo = () => {
-    return [
-        {
-            id: 1,
-            tipo_equipo: 'RADIO',
-            area_dependiente: 'ALMACEN GENERAL',
-            ubicacion_general: 'SIN UBICACION',
-            nombre_responsable: 'Elmo Muppet Plaza Sésamo',
-            serie: 'QP63153642280159',
-            marca: 'LENOVO',
-            modelo: 'THINKVISION 20T',
-            // ✅ AGREGAR CAMPOS DE PLACA QUE FALTABAN
-            placa: 'PLACA-001',
-            placa_2014: 'PL2014-001', 
-            placa_homologa: 'PLH-001',
-            estado: 'ACTIVO',
-            verificado_por_activos: 'SI',
-            observaciones: 'Equipo en buen estado, requiere mantenimiento preventivo',
-            novedad: 'PENDIENTE',
-            foto_url: null
-        },
-        {
-            id: 2,
-            tipo_equipo: 'UPS',
-            area_dependiente: 'ALMACEN GENERAL', 
-            ubicacion_general: 'COCINA - OFICINA CALIDAD ALIMENTARIA',
-            nombre_responsable: 'Elmo Muppet Plaza Sésamo',
-            serie: 'QP63153642280159',
-            marca: 'LENOVO',
-            modelo: 'THINKVISION 20T',
-            // ✅ AGREGAR CAMPOS DE PLACA QUE FALTABAN
-            placa: 'PLACA-002',
-            placa_2014: 'PL2014-002',
-            placa_homologa: 'PLH-002',
-            estado: 'ACTIVO',
-            verificado_por_activos: 'SI',
-            observaciones: 'Funcionando correctamente',
-            novedad: 'ACTIVO',
-            foto_url: null
-        },
-        {
-            id: 3,
-            tipo_equipo: 'DECODIFICADOR',
-            area_dependiente: 'ALMACEN GENERAL',
-            ubicacion_general: 'COCINA - OFICINA CALIDAD ALIMENTARIA',
-            nombre_responsable: 'PENDIENTE RESPONSABLE',
-            serie: 'QP63153642280159', 
-            marca: 'LENOVO',
-            modelo: 'THINKVISION 20T',
-            // ✅ AGREGAR CAMPOS DE PLACA QUE FALTABAN
-            placa: 'PLACA-003',
-            placa_2014: 'PL2014-003',
-            placa_homologa: 'PLH-003',
-            estado: 'PENDIENTE',
-            verificado_por_activos: 'NO',
-            observaciones: 'Falta asignar responsable y ubicación definitiva',
-            novedad: 'PENDIENTE',
-            foto_url: null
-        },
-        {
-            id: 4,
-            tipo_equipo: 'PC',
-            area_dependiente: 'OFICINA SISTEMAS',
-            ubicacion_general: 'OFICINA PRINCIPAL',
-            nombre_responsable: 'Admin Sistemas',
-            serie: 'SN-PC-001',
-            marca: 'DELL',
-            modelo: 'OPTIPLEX 7070',
-            // ✅ AGREGAR CAMPOS DE PLACA QUE FALTABAN
-            placa: 'PLACA-004',
-            placa_2014: 'PL2014-004',
-            placa_homologa: 'PLH-004',
-            ip: '192.168.1.100',
-            sistema_operativo: 'Windows 10',
-            ram: '16GB',
-            disco_duro: '512GB SSD',
-            estado: 'ACTIVO',
-            antivirus: 'SI',
-            software_zeus: 'SI',
-            observaciones: 'Equipo de trabajo para administración de sistemas',
-            novedad: 'ACTIVO',
-            foto_url: null
-        },
-        ...Array.from({ length: 15 }, (_, i) => ({
-            id: i + 5,
-            tipo_equipo: 'MONITOR',
-            area_dependiente: `AREA ${i + 1}`,
-            ubicacion_general: i % 3 === 0 ? 'SIN UBICACION' : `UBICACION ${i + 1}`,
-            nombre_responsable: i % 4 === 0 ? 'PENDIENTE RESPONSABLE' : `RESPONSABLE ${i + 1}`,
-            serie: `SERIE-${i + 1000}`,
-            marca: i % 2 === 0 ? 'LENOVO' : 'DELL',
-            modelo: `MODELO-${i + 1}`,
-            // ✅ AGREGAR CAMPOS DE PLACA QUE FALTABAN
-            placa: `PLACA-${i + 1000}`,
-            placa_2014: `PL2014-${i + 1000}`,
-            placa_homologa: `PLH-${i + 1000}`,
-            estado: i % 5 === 0 ? 'PENDIENTE' : 'ACTIVO',
-            verificado_por_activos: i % 3 === 0 ? 'NO' : 'SI',
-            observaciones: i % 3 === 0 ? 'Requiere verificación de estado' : 'Equipo operativo',
-            novedad: i % 5 === 0 ? 'PENDIENTE' : 'ACTIVO',
-            foto_url: i % 4 === 0 ? '/static/images/equipo.jpg' : null // Algunos con imagen
-        }))
-    ];
-};
+    const generarDatosEjemplo = () => {
+        return [
+            {
+                id: 1,
+                tipo_equipo: 'RADIO',
+                area_dependiente: 'ALMACEN GENERAL',
+                ubicacion_general: 'SIN UBICACION',
+                nombre_responsable: 'Elmo Muppet Plaza Sésamo',
+                serie: 'QP63153642280159',
+                marca: 'LENOVO',
+                modelo: 'THINKVISION 20T',
+                placa: 'PLACA-001',
+                placa_2014: 'PL2014-001', 
+                placa_homologa: 'PLH-001',
+                estado: 'ACTIVO',
+                verificado_por_activos: 'SI',
+                observaciones: 'Equipo en buen estado, requiere mantenimiento preventivo',
+                novedad: 'PENDIENTE',
+                foto_url: '/static/images/equipo.jpg' // ✅ IMAGEN POR DEFECTO
+            },
+            {
+                id: 2,
+                tipo_equipo: 'UPS',
+                area_dependiente: 'ALMACEN GENERAL', 
+                ubicacion_general: 'COCINA - OFICINA CALIDAD ALIMENTARIA',
+                nombre_responsable: 'Elmo Muppet Plaza Sésamo',
+                serie: 'QP63153642280159',
+                marca: 'LENOVO',
+                modelo: 'THINKVISION 20T',
+                placa: 'PLACA-002',
+                placa_2014: 'PL2014-002',
+                placa_homologa: 'PLH-002',
+                estado: 'ACTIVO',
+                verificado_por_activos: 'SI',
+                observaciones: 'Funcionando correctamente',
+                novedad: 'ACTIVO',
+                foto_url: null // ✅ SIN IMAGEN
+            },
+            {
+                id: 3,
+                tipo_equipo: 'DECODIFICADOR',
+                area_dependiente: 'ALMACEN GENERAL',
+                ubicacion_general: 'COCINA - OFICINA CALIDAD ALIMENTARIA',
+                nombre_responsable: 'PENDIENTE RESPONSABLE',
+                serie: 'QP63153642280159', 
+                marca: 'LENOVO',
+                modelo: 'THINKVISION 20T',
+                placa: 'PLACA-003',
+                placa_2014: 'PL2014-003',
+                placa_homologa: 'PLH-003',
+                estado: 'PENDIENTE',
+                verificado_por_activos: 'NO',
+                observaciones: 'Falta asignar responsable y ubicación definitiva',
+                novedad: 'PENDIENTE',
+                foto_url: null
+            },
+            {
+                id: 4,
+                tipo_equipo: 'PC',
+                area_dependiente: 'OFICINA SISTEMAS',
+                ubicacion_general: 'OFICINA PRINCIPAL',
+                nombre_responsable: 'Admin Sistemas',
+                serie: 'SN-PC-001',
+                marca: 'DELL',
+                modelo: 'OPTIPLEX 7070',
+                placa: 'PLACA-004',
+                placa_2014: 'PL2014-004',
+                placa_homologa: 'PLH-004',
+                ip: '192.168.1.100',
+                sistema_operativo: 'Windows 10',
+                ram: '16GB',
+                disco_duro: '512GB SSD',
+                estado: 'ACTIVO',
+                antivirus: 'SI',
+                software_zeus: 'SI',
+                observaciones: 'Equipo de trabajo para administración de sistemas',
+                novedad: 'ACTIVO',
+                foto_url: '/static/images/pc-default.jpg' // ✅ IMAGEN POR DEFECTO
+            },
+            ...Array.from({ length: 15 }, (_, i) => ({
+                id: i + 5,
+                tipo_equipo: 'MONITOR',
+                area_dependiente: `AREA ${i + 1}`,
+                ubicacion_general: i % 3 === 0 ? 'SIN UBICACION' : `UBICACION ${i + 1}`,
+                nombre_responsable: i % 4 === 0 ? 'PENDIENTE RESPONSABLE' : `RESPONSABLE ${i + 1}`,
+                serie: `SERIE-${i + 1000}`,
+                marca: i % 2 === 0 ? 'LENOVO' : 'DELL',
+                modelo: `MODELO-${i + 1}`,
+                placa: `PLACA-${i + 1000}`,
+                placa_2014: `PL2014-${i + 1000}`,
+                placa_homologa: `PLH-${i + 1000}`,
+                estado: i % 5 === 0 ? 'PENDIENTE' : 'ACTIVO',
+                verificado_por_activos: i % 3 === 0 ? 'NO' : 'SI',
+                observaciones: i % 3 === 0 ? 'Requiere verificación de estado' : 'Equipo operativo',
+                novedad: i % 5 === 0 ? 'PENDIENTE' : 'ACTIVO',
+                foto_url: i % 4 === 0 ? '/static/images/equipo.jpg' : null // Algunos con imagen por defecto
+            }))
+        ];
+    };
 
     // Función para exportar a Excel
     const exportarAExcel = () => {
@@ -1053,6 +1155,12 @@ const generarDatosEjemplo = () => {
                     equipos={equiposSeleccionados}
                     onImprimir={handleImprimirConImagenes}
                     onContinuarSinImagen={handleImprimirSinImagenes}
+                    modoFormularioDirecto={equiposSeleccionados.length > 0 && equiposSeleccionados.every(equipo => 
+                        equipo.foto_url && 
+                        equipo.foto_url !== '' && 
+                        equipo.foto_url !== 'null' && 
+                        equipo.foto_url !== null
+                    )} // ✅ NUEVO: Mostrar formulario directo si TODOS tienen imagen
                 />
 
                 {/* ✅ NUEVO MODAL PARA SUBIR FOTOS MEJORADO */}

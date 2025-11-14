@@ -525,3 +525,99 @@
 .opcion-radio input[type="radio"]:disabled + .opcion-content {
   opacity: 0.7;
 }
+
+
+
+
+/* ✅ ESTILOS PARA FORMULARIO DEL RESPONSABLE */
+.formulario-responsable {
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 10px;
+  color: #060606;
+}
+
+.seccion-responsable,
+.seccion-entrega {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border-left: 4px solid #0D4014;
+  
+}
+
+.seccion-responsable h3,
+.seccion-entrega h3 {
+  color: #0D4014;
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.form-group input {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #0D4014;
+  box-shadow: 0 0 0 2px rgba(13, 64, 20, 0.1);
+}
+
+.resumen-equipos-impresion {
+  background: #e8f5e8;
+  padding: 15px;
+  border-radius: 8px;
+  border-left: 4px solid #728C14;
+}
+
+.resumen-equipos-impresion h4 {
+  color: #0D4014;
+  margin-bottom: 10px;
+}
+
+.lista-equipos-resumen {
+  max-height: 150px;
+  overflow-y: auto;
+  color: #0D4014;
+}
+
+.equipo-resumen-item {
+  padding: 5px 0;
+  border-bottom: 1px solid #ddd;
+  font-size: 0.9rem;
+}
+
+.mas-equipos {
+  font-style: italic;
+  color: #666;
+  margin-top: 5px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

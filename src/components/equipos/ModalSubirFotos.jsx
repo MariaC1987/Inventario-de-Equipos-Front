@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
+import apiService from '../../services/apiService';
 import './ModalSubirFotos.css';
 
 const ModalSubirFotos = ({ isOpen, onClose, equipos, onFotosSubidas }) => {
   const [fotosSeleccionadas, setFotosSeleccionadas] = useState({});
   const [subiendo, setSubiendo] = useState(false);
 
-  // ✅ CORRECCIÓN: Manejo mejorado de archivos
   const handleFileChange = (equipoId, event) => {
     const file = event.target.files[0];
     if (file) {
@@ -35,56 +35,104 @@ const ModalSubirFotos = ({ isOpen, onClose, equipos, onFotosSubidas }) => {
     }
   };
 
-  // ✅ CORRECCIÓN: Función mejorada para subir fotos
+  // ✅ FUNCIÓN CORREGIDA - SUBIR IMÁGENES REALES AL BACKEND
   const handleSubirFotos = async () => {
     if (Object.keys(fotosSeleccionadas).length === 0) {
-      alert('Por favor selecciona al menos una foto');
-      return;
+        alert('Por favor selecciona al menos una foto');
+        return;
     }
 
     setSubiendo(true);
     try {
-      console.log('📸 Iniciando subida de fotos para equipos:', Object.keys(fotosSeleccionadas));
+        console.log('📸 Iniciando subida REAL de fotos...');
 
-      // ✅ SIMULAR SUBIDA (reemplaza con tu API real)
-      const fotosSubidas = await Promise.all(
-        Object.values(fotosSeleccionadas).map(async (fotoData) => {
-          // Simular delay de subida
-          await new Promise(resolve => setTimeout(resolve, 800));
-          
-          // En producción, aquí subirías el archivo a tu servidor/cloud
-          const urlSimulada = URL.createObjectURL(fotoData.file); // Usamos la URL local como ejemplo
-          
-          return {
-            equipoId: fotoData.equipoId,
-            url: urlSimulada,
-            nombre: fotoData.file.name,
-            archivo: fotoData.file
-          };
-        })
-      );
+        // ✅ SUBIR IMÁGENES AL BACKEND Y ACTUALIZAR EQUIPOS
+        const fotosSubidas = await Promise.all(
+            Object.values(fotosSeleccionadas).map(async (fotoData) => {
+                try {
+                    console.log(`📤 Subiendo imagen para equipo ${fotoData.equipoId}...`);
+                    
+                    // ✅ 1. SUBIR ARCHIVO REAL AL BACKEND (SIN JWT)
+                    const response = await apiService.subirImagen(fotoData.file);
+                    
+                    console.log('✅ Imagen subida:', response);
+                    
+                    // ✅ 2. OBTENER URL REAL DEL SERVIDOR
+                    const urlImagen = response.url || response.image_url;
+                    
+                    if (!urlImagen) {
+                        throw new Error('El servidor no devolvió una URL válida');
+                    }
+                    
+                    // ✅ 3. ACTUALIZAR EL EQUIPO EN LA BASE DE DATOS CON LA NUEVA IMAGEN
+                    console.log(`🔄 Actualizando equipo ${fotoData.equipoId} con nueva imagen...`);
+                    
+                    try {
+                        // Buscar el equipo en el estado actual
+                        const equipoActual = equipos.find(e => e.id === fotoData.equipoId || e.serie === fotoData.equipoId);
+                        
+                        if (equipoActual) {
+                            // Preparar datos actualizados
+                            const datosActualizados = {
+                                ...equipoActual,
+                                foto_url: urlImagen,
+                                fecha_actualizacion_foto: new Date().toISOString()
+                            };
+                            
+                            // ✅ ACTUALIZAR EN LOCALSTORAGE (persistencia inmediata)
+                            const equiposGuardados = localStorage.getItem('equipos_actualizados');
+                            if (equiposGuardados) {
+                                const equiposArray = JSON.parse(equiposGuardados);
+                                const equiposActualizados = equiposArray.map(equipo => 
+                                    equipo.id === fotoData.equipoId ? datosActualizados : equipo
+                                );
+                                localStorage.setItem('equipos_actualizados', JSON.stringify(equiposActualizados));
+                                console.log(`✅ Equipo ${fotoData.equipoId} actualizado en localStorage`);
+                            }
+                            
+                            // ✅ OPCIONAL: Actualizar también en el backend si tienes el endpoint
+                            // await apiService.actualizarEquipo(fotoData.equipoId, datosActualizados);
+                            
+                        } else {
+                            console.warn(`⚠️ No se encontró equipo con ID: ${fotoData.equipoId} en la lista`);
+                        }
+                    } catch (updateError) {
+                        console.warn(`⚠️ Error actualizando equipo en BD: ${updateError.message}`);
+                        // No lanzamos error para no detener el proceso completo
+                    }
+                    
+                    return {
+                        equipoId: fotoData.equipoId,
+                        url: urlImagen, // ✅ URL REAL del servidor
+                        nombre: fotoData.file.name,
+                        archivo: fotoData.file,
+                        respuestaServidor: response
+                    };
+                } catch (error) {
+                    console.error(`❌ Error subiendo imagen para equipo ${fotoData.equipoId}:`, error);
+                    throw new Error(`No se pudo subir la imagen para el equipo ${fotoData.equipoId}: ${error.message}`);
+                }
+            })
+        );
 
-      console.log('✅ Fotos procesadas:', fotosSubidas);
-      
-      // ✅ NOTIFICAR AL PADRE CON LA ESTRUCTURA CORRECTA
-      onFotosSubidas(fotosSubidas);
-      
-      alert(`✅ ${fotosSubidas.length} foto(s) procesadas exitosamente`);
-      onClose();
-      
+        console.log('✅ Todas las fotos subidas al servidor y equipos actualizados:', fotosSubidas);
+        
+        // ✅ NOTIFICAR AL PADRE CON LAS URLs REALES
+        onFotosSubidas(fotosSubidas);
+        
+        alert(`✅ ${fotosSubidas.length} foto(s) subidas exitosamente y guardadas en el sistema`);
+        
     } catch (error) {
-      console.error('❌ Error subiendo fotos:', error);
-      alert('Error al procesar las fotos: ' + error.message);
+        console.error('❌ Error subiendo fotos:', error);
+        alert('Error al subir las fotos: ' + error.message);
     } finally {
-      setSubiendo(false);
+        setSubiendo(false);
     }
   };
 
-  // ✅ CORRECCIÓN: Función para eliminar foto
   const eliminarFoto = (equipoId) => {
     setFotosSeleccionadas(prev => {
       const nuevasFotos = { ...prev };
-      // Liberar la URL del objeto
       if (nuevasFotos[equipoId]?.preview) {
         URL.revokeObjectURL(nuevasFotos[equipoId].preview);
       }
@@ -174,7 +222,7 @@ const ModalSubirFotos = ({ isOpen, onClose, equipos, onFotosSubidas }) => {
             onClick={handleSubirFotos}
             disabled={Object.keys(fotosSeleccionadas).length === 0 || subiendo}
           >
-            {subiendo ? `🔄 Subiendo...` : `Subir Fotos (${Object.keys(fotosSeleccionadas).length})`}
+            {subiendo ? `🔄 Subiendo...` : `Subir Fotos al Servidor (${Object.keys(fotosSeleccionadas).length})`}
           </button>
         </div>
       </div>

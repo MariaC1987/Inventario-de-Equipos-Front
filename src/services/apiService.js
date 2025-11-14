@@ -14,7 +14,10 @@ const getAuthToken = () => {
 axios.interceptors.request.use(config => {
     const token = getAuthToken();
     if (token) {
-        config.headers.Authorization = `Bearer ${token}`; 
+        config.headers.Authorization = `Bearer ${token}`;
+        console.log('🔐 Token JWT agregado a la petición:', config.url);
+    } else {
+        console.warn('⚠️ No hay token JWT disponible para:', config.url);
     }
     return config;
 }, error => {
@@ -124,12 +127,15 @@ const registrarEquipoCompleto = async (data) => {
     return response.data;
 };
 
+
+
 // ✅ ADAPTADO: PUT /api/equipos/<serie>
-const actualizarEquipo = async (serie, data) => {
-    // Estructura esperada: { "nueva_ubicacion", "responsable", "foto_url" }
-    const response = await axios.put(API_URL + `/equipos/${serie}`, data);
-    return response.data;
+const actualizarEquipo = async (serie, datosActualizados) => {
+  const response = await axios.put(API_URL + `/equipos/${serie}`, datosActualizados);
+  return response.data;
 };
+
+
 
 // ✅ ADAPTADO: DELETE /api/equipos/<serie>
 const registrarBaja = async (serie, data) => {
@@ -140,16 +146,54 @@ const registrarBaja = async (serie, data) => {
 
 // ✅ ADAPTADO: POST /api/upload-image
 const subirImagen = async (file) => {
+    console.log('📤 Subiendo imagen:', {
+        nombre: file.name,
+        tipo: file.type,
+        tamaño: file.size,
+        token: getAuthToken() ? 'PRESENTE' : 'AUSENTE'
+    });
+    
     const formData = new FormData();
     formData.append('file', file);
     
-    const response = await axios.post(API_URL + '/upload-image', formData, {
-        headers: {
-            'Content-Type': 'multipart/form-data'
+    try {
+        // ✅ CORRECCIÓN: Obtener el token manualmente y agregarlo a los headers
+        const token = getAuthToken();
+        if (!token) {
+            throw new Error('No hay token JWT disponible. Por favor, inicia sesión nuevamente.');
         }
-    });
-    return response.data;
+        
+        const response = await axios.post(API_URL + '/upload-image', formData, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+                'Authorization': `Bearer ${token}` // ✅ AGREGAR MANUALMENTE EL TOKEN
+            },
+            timeout: 30000
+        });
+        
+        console.log('✅ Respuesta del servidor:', response.data);
+        return response.data;
+        
+    } catch (error) {
+        console.error('❌ Error detallado en subirImagen:');
+        console.error('   - Status:', error.response?.status);
+        console.error('   - Data:', error.response?.data);
+        console.error('   - Headers enviados:', error.config?.headers);
+        
+        if (error.response?.status === 401) {
+            // Token expirado o inválido
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+            throw new Error('Sesión expirada. Por favor, inicia sesión nuevamente.');
+        } else if (error.response?.status === 500) {
+            throw new Error(`Error del servidor: ${error.response.data.error || 'No se pudo procesar la imagen'}`);
+        } else {
+            throw new Error(`Error subiendo imagen: ${error.message}`);
+        }
+    }
 };
+
+
 
 // ✅ NUEVA: Subir múltiples imágenes
 const subirMultiplesImagenes = async (archivos) => {
@@ -175,256 +219,259 @@ const subirMultiplesImagenes = async (archivos) => {
 // --- C. IMPRESIÓN PDF - COMPLETAMENTE ADAPTADO A TU BACKEND -----------
 // ----------------------------------------------------------------------
 
+
+
 // ✅ VERSIÓN CORREGIDA - LEE ERRORES BLOB Y MANEJA JWT
-const downloadActaPdf = async (datosActa) => {
-    try {
-        console.log('📄 Enviando datos al backend para generar PDF...');
-        
-        // ✅ VERIFICAR TOKEN ANTES DE ENVIAR
-        const token = getAuthToken();
-        console.log('🔐 Token JWT:', token ? '✅ Presente' : '❌ Faltante');
-        
-        if (!token) {
-            throw new Error('No estás autenticado. Por favor inicia sesión nuevamente.');
-        }
-
-        const response = await axios.post(
-            API_URL + '/imprimir-acta', 
-            datosActa,
-            {
-                responseType: 'blob',
-                timeout: 30000,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}` // ✅ FORZAR HEADER EXPLÍCITO
-                }
-            }
-        );
-        
-        console.log('✅ PDF recibido del backend:', {
-            status: response.status,
-            type: response.headers['content-type'],
-            size: response.data.size
-        });
-
-        // ✅ VERIFICAR QUE REALMENTE ES UN PDF
-        if (!response.data || response.data.size === 0) {
-            throw new Error('El backend devolvió un PDF vacío');
-        }
-
-        // ✅ CREAR URL PARA DESCARGAR
-        const blob = new Blob([response.data], { type: 'application/pdf' });
-        const url = window.URL.createObjectURL(blob);
-        
-        // ✅ CREAR ENLACE DE DESCARGA
-        const link = document.createElement('a');
-        link.href = url;
-        
-        // ✅ NOMBRE DEL ARCHIVO CON FECHA
-        const fecha = new Date().toISOString().split('T')[0];
-        link.download = `acta_asignacion_${fecha}.pdf`;
-        
-        // ✅ SIMULAR CLICK PARA DESCARGAR
-        document.body.appendChild(link);
-        link.click();
-        
-        // ✅ LIMPIAR
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-
-        console.log('✅ PDF generado y descargado exitosamente');
-        return { success: true };
-
-    } catch (error) {
-        console.error("❌ Error detallado al generar acta:");
-        console.error("Status:", error.response?.status);
-        console.error("Headers:", error.response?.headers);
-        
-        // ✅ CLAVE: LEER EL BLOB DEL ERROR
-        if (error.response?.data instanceof Blob) {
-            try {
-                const errorText = await error.response.data.text();
-                console.error("🔍 Error del backend (Blob):", errorText);
-                
-                let errorJson;
-                try {
-                    errorJson = JSON.parse(errorText);
-                } catch {
-                    errorJson = { error: errorText };
-                }
-                
-                console.error("🔍 Error parseado:", errorJson);
-                
-                // ✅ MANEJAR ERROR ESPECÍFICO DE JWT
-                if (errorJson.msg && errorJson.msg.includes('Subject must be a string')) {
-                    throw new Error('Error de autenticación: Token JWT inválido o expirado. Por favor cierra sesión y vuelve a iniciar.');
-                }
-                
-                if (errorJson.error) {
-                    throw new Error(`Error del servidor: ${errorJson.error}`);
-                }
-            } catch (blobError) {
-                console.error("❌ Error leyendo blob:", blobError);
-            }
-        } else {
-            console.error("Data:", error.response?.data);
-        }
-        
-        let mensajeError = "No se pudo generar el acta. ";
-        
-        if (error.response?.status === 422) {
-            // ✅ MEJORAR MENSAJE DE ERROR 422
-            if (error.message.includes('autenticación') || error.message.includes('JWT')) {
-                mensajeError = 'Error de autenticación: ' + error.message;
-            } else {
-                mensajeError += "Error de validación: Verifica que todos los campos requeridos estén completos.";
-            }
-        } else if (error.response?.status === 401) {
-            mensajeError = 'No autorizado: Tu sesión ha expirado. Por favor inicia sesión nuevamente.';
-        } else if (error.response?.status === 500) {
-            mensajeError += "Error interno del servidor.";
-        } else if (error.code === 'ECONNABORTED') {
-            mensajeError += "Tiempo de espera agotado.";
-        } else if (error.message) {
-            mensajeError += error.message;
-        } else {
-            mensajeError += "Error desconocido.";
-        }
-        
-        throw new Error(mensajeError);
-    }
-};
-
-
-// ✅ CORRECCIÓN DEFINITIVA - ESTRUCTURA IDÉNTICA A POSTMAN
 const imprimirActaEquipos = async (equiposSeleccionados, opciones = {}) => {
     try {
         console.log('🖨️ === INICIANDO GENERACIÓN DE PDF ===');
+        console.log('📋 Equipos recibidos para PDF:', equiposSeleccionados);
 
-        // ✅ VALIDACIÓN MEJORADA CON MÁS DETALLES
-        if (!equiposSeleccionados || !Array.isArray(equiposSeleccionados) || equiposSeleccionados.length === 0) {
-            throw new Error('No hay equipos seleccionados para imprimir');
-        }
+        // ✅ CONVERTIR IMÁGENES A BASE64 - VERSIÓN MEJORADA
+        const lista_activos = await Promise.all(
+            equiposSeleccionados.map(async (equipo, index) => {
+                console.log(`🔍 Procesando equipo ${index + 1}:`, {
+                    serie: equipo.serie,
+                    foto_url: equipo.foto_url,
+                    tieneImagen: equipo.foto_url && !equipo.foto_url.startsWith('blob:')
+                });
 
-        console.log('🔍 ANALIZANDO EQUIPOS RECIBIDOS:');
-        equiposSeleccionados.forEach((equipo, index) => {
-            console.log(`📦 Equipo ${index + 1}:`, {
-                serie: equipo.serie || '❌ FALTA SERIE',
-                tipo_equipo: equipo.tipo_equipo || '❌ FALTA TIPO',
-                marca: equipo.marca || '❌ FALTA MARCA', 
-                modelo: equipo.modelo || '❌ FALTA MODELO',
-                placa: equipo.placa || '❌ FALTA PLACA',
-                placa_2014: equipo.placa_2014 || 'Sin placa 2014',
-                placa_homologa: equipo.placa_homologa || 'Sin placa homologa',
-                estado: equipo.estado || 'Sin estado',
-                foto_url: equipo.foto_url || 'Sin foto'
-            });
-        });
-
-        // ✅ ESTRUCTURA MEJORADA - FORZAR CAMPOS REQUERIDOS
-        const lista_activos = equiposSeleccionados.map((equipo, index) => {
-            // ✅ CAMPOS CRÍTICOS - SI FALTAN, USAR VALORES POR DEFECTO
-            const placa = equipo.placa || equipo.placa_2014 || equipo.placa_homologa || `PLACA-TEMP-${index + 1}`;
-            const descripcion = `${equipo.tipo_equipo || 'EQUIPO'} ${equipo.marca || ''} ${equipo.modelo || ''}`.trim() || `Equipo ${index + 1}`;
-            const marca = equipo.marca || 'MARCA-GENERICA';
-            const modelo = equipo.modelo || 'MODELO-GENERICO';
-            const serie = equipo.serie || `SERIE-TEMP-${index + 1}`;
-            const estado = equipo.estado || 'BUENO';
-
-            // ✅ VERIFICAR CAMPOS CRÍTICOS
-            const camposCriticos = { placa, descripcion, marca, modelo, serie };
-            const camposFaltantes = Object.entries(camposCriticos)
-                .filter(([key, value]) => !value || value.toString().trim() === '')
-                .map(([key]) => key);
-
-            if (camposFaltantes.length > 0) {
-                console.error(`🚨 EQUIPO ${index} FALTAN CAMPOS:`, camposFaltantes);
-                console.error('   Datos del equipo:', equipo);
-            }
-
-            return {
-                placa: placa,
-                descripcion: descripcion,
-                marca: marca,
-                modelo: modelo,
-                serie: serie,
-                estado: estado,
-                foto_url: equipo.foto_url || null
-            };
-        });
-
-        console.log('✅ ESTRUCTURA FINAL PARA PDF:');
-        lista_activos.forEach((activo, index) => {
-            console.log(`   📄 Activo ${index + 1}:`, {
-                placa: activo.placa,
-                descripcion: activo.descripcion,
-                marca: activo.marca,
-                modelo: activo.modelo,
-                serie: activo.serie
-            });
-        });
-
-        // ✅ VALIDACIÓN EXTRA - VERIFICAR ESTRUCTURA EXACTA
-        console.log('🔍 VALIDANDO ESTRUCTURA FINAL:');
-        lista_activos.forEach((activo, index) => {
-            const camposRequeridos = {
-                placa: activo.placa,
-                descripcion: activo.descripcion, 
-                marca: activo.marca,
-                modelo: activo.modelo,
-                serie: activo.serie
-            };
-            
-            const problemas = Object.entries(camposRequeridos)
-                .filter(([key, value]) => !value || value.toString().trim() === '')
-                .map(([key]) => key);
+                let imagenBase64 = null;
                 
-            if (problemas.length > 0) {
-                console.error(`🚨 EQUIPO ${index} - PROBLEMAS GRAVES:`, problemas);
-                console.error('   Datos actuales:', activo);
-            } else {
-                console.log(`✅ EQUIPO ${index} - ESTRUCTURA OK`);
-            }
+                // Solo procesar si tiene imagen válida y no es blob
+                if (equipo.foto_url && !equipo.foto_url.startsWith('blob:')) {
+                    try {
+                        console.log(`🔄 Convirtiendo imagen para ${equipo.serie}...`);
+                        imagenBase64 = await convertirImagenABase64(equipo.foto_url);
+                        
+                        if (imagenBase64) {
+                            console.log(`✅ Imagen convertida para ${equipo.serie} (${imagenBase64.length} caracteres)`);
+                        } else {
+                            console.warn(`⚠️ No se pudo convertir imagen para ${equipo.serie}`);
+                        }
+                    } catch (error) {
+                        console.error(`❌ Error convirtiendo imagen para ${equipo.serie}:`, error);
+                    }
+                } else {
+                    console.log(`⏭️  Omitiendo imagen no accesible para ${equipo.serie}: ${equipo.foto_url}`);
+                }
+
+                // ✅ ESTRUCTURA MEJORADA - ENVIAR AMBAS VERSIONES
+                const activo = {
+                    placa: equipo.placa || equipo.placa_2014 || equipo.placa_homologa || `PLACA-${equipo.serie || (index + 1)}`,
+                    descripcion: `${equipo.tipo_equipo || 'EQUIPO'} ${equipo.marca || ''} ${equipo.modelo || ''}`.trim() || `Equipo ${index + 1}`,
+                    marca: equipo.marca || 'MARCA NO ESPECIFICADA',
+                    modelo: equipo.modelo || 'MODELO NO ESPECIFICADO',
+                    serie: equipo.serie || `SERIE-${equipo.id || (index + 1)}`,
+                    estado: equipo.estado || 'BUENO',
+                    foto_url: equipo.foto_url, // URL original por compatibilidad
+                    foto_base64: imagenBase64  // ✅ IMAGEN EN BASE64
+                };
+
+                console.log(`📦 Activo ${index + 1} preparado:`, {
+                    placa: activo.placa,
+                    tiene_base64: !!activo.foto_base64,
+                    base64_length: activo.foto_base64 ? activo.foto_base64.length : 0
+                });
+
+                return activo;
+            })
+        );
+
+        // ✅ CORRECCIÓN CRÍTICA: CONTAR EQUIPOS CON IMÁGENES CORRECTAMENTE
+        const equiposConImagen = lista_activos.filter(activo => 
+            activo.foto_base64 ||  // Tiene base64
+            (activo.foto_url &&    // O tiene URL válida (no blob)
+             !activo.foto_url.startsWith('blob:') &&
+             activo.foto_url !== 'null' && 
+             activo.foto_url !== 'undefined' &&
+             activo.foto_url !== '')
+        ).length;
+
+        console.log(`📊 RESUMEN FINAL: ${equiposConImagen} equipos con imagen de ${lista_activos.length} total`);
+
+        // ✅ PREPARAR DATOS PARA BACKEND
+        // ✅ PREPARAR DATOS PARA BACKEND
+const datosActa = {
+    datos_responsable: {
+        "FUNCIONARIO RESPONSABLE": opciones.responsable || "     ",
+        "CORREO ELECTRONICO": opciones.email || "      ",
+        "CEDULA": opciones.cedula || "       ",
+        "ÁREA": opciones.area || "     ",
+        "CARGO": opciones.cargo || "      ",
+        "JEFE DE ÁREA": "HERMES ARIZA",
+        "EXTENSION": opciones.extension || "N/A", 
+        "UBICACIÓN ACTIVO": opciones.ubicacion || "    "
+    },
+    datos_entrega: {
+        "DEPENDENCIA QUE REALIZA LA ENTREGA": "SISTEMAS",
+        "FUNCIONARIO QUE REALIZA LA ENTREGA": "BRAYAN MANRIQUE",
+        "JEFE DEPENDENCIA": "WILLMAR ROLONG",
+        "CARGO": "ANALISTA DE SISTEMAS"
+    },
+    lista_activos: lista_activos,
+    // ✅ CORRECCIÓN: SIEMPRE usar nuestras observaciones calculadas
+    observaciones: `Acta generada el ${new Date().toLocaleDateString()}. ` +
+                  `Incluye ${lista_activos.length} equipos (${equiposConImagen} con imágenes).`,
+    usar_base64: true,
+    total_equipos: lista_activos.length,
+    equipos_con_imagen: equiposConImagen
+};
+
+        console.log('📤 ENVIANDO AL BACKEND:', {
+            total_activos: datosActa.lista_activos.length,
+            con_imagen: datosActa.equipos_con_imagen,
+            observaciones: datosActa.observaciones
         });
 
-        // ✅ VERIFICAR QUE NO HAYA PROBLEMAS GRAVES
-        const problemasGraves = lista_activos.some(activo => 
-            !activo.placa || !activo.descripcion || !activo.marca || !activo.modelo || !activo.serie
-        );
-        
-        if (problemasGraves) {
-            throw new Error('Hay equipos con campos críticos vacíos. Revisa la consola.');
-        }
-
-        // ✅ ESTRUCTURA DEL ACTA (MANTENER IGUAL)
-        const datosActa = {
-            datos_responsable: {
-                "FUNCIONARIO RESPONSABLE": opciones.responsable || "FUNCIONARIO RESPONSABLE",
-                "CORREO ELECTRONICO": opciones.email || "funcionario@empresa.com",
-                "CEDULA": opciones.cedula || "123456789",
-                "ÁREA": opciones.area || "SISTEMAS",
-                "CARGO": opciones.cargo || "EMPLEADO",
-                "JEFE DE ÁREA": "HERMES ARIZA",
-                "EXTENSION": opciones.extension || "N/A", 
-                "UBICACIÓN ACTIVO": opciones.ubicacion || "SEDE PRINCIPAL"
-            },
-            datos_entrega: {
-                "DEPENDENCIA QUE REALIZA LA ENTREGA": "SISTEMAS",
-                "FUNCIONARIO QUE REALIZA LA ENTREGA": "ADMINISTRADOR DE SISTEMAS",
-                "JEFE DEPENDENCIA": "WILLMAR ROLONG",
-                "CARGO": "ANALISTA DE SISTEMAS"
-            },
-            lista_activos: lista_activos,
-            observaciones: opciones.observaciones || `Acta generada el ${new Date().toLocaleDateString()} - ${equiposSeleccionados.length} equipos`
-        };
-
-        console.log('📤 ENVIANDO AL BACKEND:', datosActa);
         return await downloadActaPdf(datosActa);
     } catch (error) {
         console.error('❌ Error en imprimirActaEquipos:', error);
         throw error;
     }
 };
+
+
+
+// ✅ FUNCIÓN MEJORADA: Convertir imagen a base64
+const convertirImagenABase64 = (imageUrl) => {
+    return new Promise((resolve, reject) => {
+        // Si ya es base64, retornar directamente
+        if (imageUrl.startsWith('data:image')) {
+            console.log('✅ Imagen ya está en base64, usando directamente');
+            resolve(imageUrl);
+            return;
+        }
+
+        // Si es una URL blob, no podemos convertirla
+        if (imageUrl.startsWith('blob:')) {
+            console.warn('⚠️ No se puede convertir URL blob a base64');
+            resolve(null);
+            return;
+        }
+
+        const img = new Image();
+        img.crossOrigin = 'Anonymous';
+        
+        img.onload = function() {
+            try {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                // Establecer dimensiones del canvas
+                canvas.width = img.width;
+                canvas.height = img.height;
+                
+                // Dibujar imagen en canvas
+                ctx.drawImage(img, 0, 0);
+                
+                // Convertir a base64 con compresión
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.7); // 70% calidad
+                console.log(`✅ Imagen convertida: ${img.width}x${img.height} -> ${dataUrl.length} chars`);
+                
+                resolve(dataUrl);
+            } catch (error) {
+                console.error('❌ Error en canvas:', error);
+                reject(error);
+            }
+        };
+        
+        img.onerror = function() {
+            console.error('❌ Error cargando imagen:', imageUrl);
+            reject(new Error('No se pudo cargar la imagen'));
+        };
+        
+        // Establecer src después de los event listeners
+        img.src = imageUrl;
+        
+        // Timeout por seguridad
+        setTimeout(() => {
+            if (!img.complete) {
+                console.warn('⏰ Timeout cargando imagen');
+                reject(new Error('Timeout cargando imagen'));
+            }
+        }, 10000);
+    });
+};
+
+
+
+// ✅ FUNCIÓN FALTANTE
+const downloadActaPdf = async (datosActa) => {
+    try {
+        console.log('📤 Enviando datos al backend para generar PDF...');
+        console.log('🔍 Datos enviados:', JSON.stringify(datosActa, null, 2));
+        
+        const response = await axios.post(API_URL + '/imprimir-acta', datosActa, {
+            responseType: 'blob',
+            timeout: 60000,
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        console.log('✅ Respuesta recibida del backend:', {
+            status: response.status,
+            type: response.headers['content-type'],
+            size: response.data.size
+        });
+
+        // ✅ Crear y descargar el PDF
+        const blob = new Blob([response.data], { type: 'application/pdf' });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `acta_asignacion_${new Date().getTime()}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+
+        return { success: true, message: 'PDF generado exitosamente' };
+        
+    } catch (error) {
+        console.error('❌ Error en downloadActaPdf:', error);
+        
+        // ✅ MEJOR MANEJO DE ERRORES - OBTENER DETALLES DEL ERROR 500
+        if (error.response && error.response.data instanceof Blob) {
+            try {
+                const errorText = await error.response.data.text();
+                console.error('🔍 Contenido del error (Blob):', errorText);
+                
+                // Intentar parsear como JSON
+                try {
+                    const errorData = JSON.parse(errorText);
+                    console.error('📄 Error parseado (JSON):', errorData);
+                    throw new Error(errorData.error || errorData.message || 'Error del servidor al generar PDF');
+                } catch (parseError) {
+                    // Si no es JSON, mostrar el texto plano
+                    console.error('📄 Error en texto plano:', errorText);
+                    throw new Error(`Error del servidor: ${errorText.substring(0, 200)}...`);
+                }
+            } catch (blobError) {
+                console.error('❌ Error leyendo blob de error:', blobError);
+                throw new Error('Error al generar PDF - No se pudo leer el mensaje de error');
+            }
+        } else if (error.response) {
+            // Error con respuesta del servidor
+            console.error('🚨 Error del servidor:', {
+                status: error.response.status,
+                statusText: error.response.statusText,
+                data: error.response.data
+            });
+            throw new Error(`Error del servidor (${error.response.status}): ${error.response.statusText}`);
+        } else if (error.request) {
+            // Error de red
+            console.error('🌐 Error de red:', error.request);
+            throw new Error('Error de conexión con el servidor');
+        } else {
+            // Otros errores
+            console.error('⚡ Error inesperado:', error.message);
+            throw new Error('Error inesperado: ' + error.message);
+        }
+    }
+};
+
 
 // ----------------------------------------------------------------------
 // --- D. EQUIPOS PENDIENTES --------------------------------------------
