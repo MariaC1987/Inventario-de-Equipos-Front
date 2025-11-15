@@ -13,6 +13,7 @@ import LoginPage from './pages/Login/LoginPage';
 import DashboardPage from './pages/Dashboard/DashboardPage';
 import EquiposPage from './pages/Equipos/EquiposPage';
 import EquiposPendientesPage from './pages/Equipos/EquiposPendientesPage';
+import BuscarPorUbicacionPage from './pages/Equipos/BuscarPorUbicacionPage'; // ✅ NUEVA PÁGINA
 import RegistroRapidoPage from './pages/Registro/RegistroRapidoPage';
 import RegistroCompletoPage from './pages/Registro/RegistroCompletoPage';
 import ImprimirActaPage from './pages/Impresion/ImprimirActaPage';
@@ -56,6 +57,7 @@ const AppContent = () => {
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/equipos" element={<EquiposPage />} />
                 <Route path="/equipos-pendientes" element={<EquiposPendientesPage />} />
+                <Route path="/buscar-ubicacion" element={<BuscarPorUbicacionPage />} /> {/* ✅ NUEVA RUTA */}
                 <Route path="/registro-rapido" element={<RegistroRapidoPage />} />
                 <Route path="/registro-completo" element={<RegistroCompletoPage />} />
                 <Route path="/imprimir-acta" element={<ImprimirActaPage />} />

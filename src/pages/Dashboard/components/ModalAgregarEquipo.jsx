@@ -319,21 +319,6 @@ const ModalAgregarEquipo = ({
               </select>
             </div>
 
-            {/* Estado del Equipo */}
-            <div className="estado-equipo-agregar">
-              <label>Estado del Equipo:</label>
-              <select 
-                value={formData.estado || 'PENDIENTE'}
-                onChange={(e) => handleInputChange('estado', e.target.value)}
-                className="select-estado-agregar"
-              >
-                <option value="PENDIENTE">🟡 PENDIENTE</option>
-                <option value="ACTIVO">🟢 ACTIVO</option>
-                <option value="MANTENIMIENTO">🟪 MANTENIMIENTO</option>
-                <option value="BAJA/REEMPLAZO">🔴 BAJA/REEMPLAZO</option>
-              </select>
-            </div>
-
             {/* Secciones Dinámicas */}
             {estructura && (
               <div className="secciones-agregar">

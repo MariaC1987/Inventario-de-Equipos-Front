@@ -191,23 +191,7 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
         </div>
       </div>
 
-      {/* ✅ CONTENEDOR DE ESTADO MEJORADO */}
-      <div className="contenedor-estado-gestion">
-        <div className="badge-estado-global-editable">
-          <label className="label-estado">Estado:</label>
-          <select 
-            value={formData.estado || formData.novedad || 'PENDIENTE'}
-            onChange={(e) => handleInputChange('estado', e.target.value)}
-            className="select-estado-compacto"
-          >
-            <option value="PENDIENTE">🟡 PENDIENTE</option>
-            <option value="ACTIVO">🟢 ACTIVO</option>
-            <option value="MANTENIMENTO">🟪 MANTENIMENTO</option>
-            <option value="COMPLETADO">✅ COMPLETADO</option>
-            <option value="BAJA/REEMPLAZO">🔴 BAJA/REEMPLAZO</option>
-          </select>
-        </div>
-      </div>
+      
 
       {/* SECCIONES DINÁMICAS EDITABLES - AHORA MUESTRA TODAS */}
       <div className="secciones-informacion-mejoradas">

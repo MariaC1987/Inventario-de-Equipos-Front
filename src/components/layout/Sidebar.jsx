@@ -24,44 +24,44 @@ const Sidebar = () => {
 
     return (
         <div className="sidebar">
-            {/* Sidebar Header con Logo - EXACTAMENTE COMO LO TENÍAS */}
+            {/* Sidebar Header con Logo */}
             <div className="sidebar-header">
                 <img src="/src/assets/images/logoBH.png" alt="Logo" className="sidebar-logo" />
                 <h2>Inventario de Equipos</h2>
             </div>
             
-            {/* Navigation Menu - EXACTAMENTE COMO LO TENÍAS */}
+            {/* Navigation Menu - ACTUALIZADO */}
             <nav className="sidebar-nav">
                 <ul>
                     <li className={`nav-item ${isActive('/dashboard') ? 'active' : ''}`}>
                         <button onClick={() => navigate('/dashboard')}>
-                            ⚠️ Equipos Pendientes  
+                            ⚠️ Equipos Pendientes ⚠️  
                         </button>
                     </li>
                     <li className={`nav-item ${isActive('/equipos') ? 'active' : ''}`}>
                         <button onClick={() => navigate('/equipos')}>
-                            💻 Buscar Equipos
+                            💻 Buscar Equipos 🔍
                         </button>
                     </li>
-                    <li className={`nav-item ${isActive('/registro-rapido') ? 'active' : ''}`}>
-                        <button onClick={() => navigate('/registro-rapido')}>
-                            📍 Buscar por Ubicacion 🧭
+                    <li className={`nav-item ${isActive('/buscar-ubicacion') ? 'active' : ''}`}>
+                        <button onClick={() => navigate('/buscar-ubicacion')}>
+                            📍 Buscar por Ubicación 🧭
                         </button>
                     </li>
                     <li className={`nav-item ${isActive('/registro-completo') ? 'active' : ''}`}>
                         <button onClick={() => navigate('/registro-completo')}>
-                            📝 Agregar Equipo
+                            📝 Agregar Equipo 📌
                         </button>
                     </li>
                     <li className={`nav-item ${isActive('/equipos-baja') ? 'active' : ''}`}>
                         <button onClick={() => navigate('/equipos-baja')}>
-                            📉 Equipos de Baja
+                            📉 Equipos de Baja 🔴
                         </button>
                     </li>
                 </ul>
             </nav>
 
-            {/* Sidebar Footer - EXACTAMENTE COMO LO TENÍAS */}
+            {/* Sidebar Footer */}
             <div className="sidebar-footer">
                 <div className="user-info-sidebar">
                     <strong>{user?.username || 'Usuario'}</strong>

@@ -2,29 +2,28 @@
 
 // ✅ LISTA DE UBICACIONES PREDEFINIDAS (la misma que ya tienes)
 export const ubicacionesPredeterminadas = [
-  "ADMINISTRACIÓN", "ALMACÉN REPUESTOS", "ACTIVOS FIJOS", "ALMACÉN GENERAL",
-  "ARQUITECTURA", "ASISTENTE GERENCIA", "ASISTENTE DE SUBGERENCIA", "Barbacoa",
-  "BODEGA", "BODEGA JARDÍN", "BOLOS", "BOMBAS DE AGUA", "BOMBAS PISCINA",
-  "CAFETERÍA", "CAMPO 1", "CAMPO 2", "CAMPO PRÁCTICO", "CAPILLA",
-  "CHEF ADMINISTRATIVO", "CHEF EJECTIVO", "CLUB", "COCINA", "COCINA PRINCIPAL",
-  "COMEDOR", "COMEDOR FUNCIONARIOS", "COMEDOR PRINCIPAL", "COMPRAS", "COWORKING",
-  "CUARTO BOMBAS PISCINA", "CUARTO DE TACOS RACK", "CUARTO ELÉCTRICO PARQUEADERO",
-  "CUARTO RACK ADMINISTRACIÓN", "CAFETERÍA CUARTO RACK", "CUARTO RACK COCINA",
-  "CUARTO RACK COMEDOR PRINCIPAL", "CUARTO TACOS", "CUARTO TÉCNICO ADMON",
-  "DEPORTES", "DIRECTOR DE MANTENIMIENTO", "EDIFICIO ADMINISTRATIVO", "EVENTOS",
-  "GARANTÍA", "GESTIÓN HUMANA", "GUARDERIA", "GIMNASIA", "HELADERÍA", "HÍPICA",
-  "JEFE DE CONTABILIDAD", "JEFE STEWART", "MANTENIMIENTO", "MINIMERCADO", "OFICINA",
-  "OFICINA AYB", "BAR DE OFICINA", "OFICINA DE MANTENIMIENTO", "OFICINA DE SEGURIDAD",
-  "OFICINA DEPORTES", "OFICINA FÚTBOL", "JEFE DE OFICINA MAYORDOMO", "OFICINA MAITRE",
-  "OFICINA SDE SISTEMA DE RIEGO CAMPO 1", "OFICINA SEGURIDAD", "OFICINA COSTOS",
-  "PARQUEADERO", "PASILLO VESTIER DAMAS", "PASTELERÍA", "PENDIENTE POR ASIGNAR",
-  "PORTERÍA", "PUBLICIDAD", "ESTANTE", "RAMPA", "RECEPCIÓN", "REFUGIO CAMPO 2",
-  "REFUGIO HÍPICA", "REFUGIO TENIS", "SALÓN", "SEGURIDAD", "SISTEMAS", "CALABAZA",
-  "MOTOR DE ARRANQUE", "SUBGERENCIA", "TABERNA", "TENIS", "TIENDA", "VESTUARIO",
-  "ARCHIVO", "AYB", "CARTERA", "CONTABILIDAD", "GERENCIA", "Temperatura del mar",
-  "PROYECTOS", "Stewart", "DIRECTOR DEL BAR", "OFICINA CALIDAD AMBIENTAL",
-  "OFICINA CAJA GENERAL", "RIEGO", "ADMINISTRACIÓN SEGURIDAD ARMY", "SIN UBICACIÓN",
-  "ENFERMERÍA"
+"ADMINISTRACIÓN", "ALMACÉN REPUESTOS", "ACTIVOS FIJOS", "ALMACÉN GENERAL",
+"ARQUITECTURA", "ASISTENTE GERENCIA", "ASISTENTE SUBGERENCIA", "BBQ",
+"BODEGA", "BODEGA JARDÍN", "BOLOS", "BOMBAS DE AGUA", "BOMBAS PISCINA",
+"CAFETERÍA", "CAMPO 1", "CAMPO 2", "CAMPO PRÁCTICA", "CAPILLA",
+"CHEF ADMINISTRATIVO", "CHEF EJECTIVO", "CLUB", "COCINA", "COCINA PRINCIPAL",
+"COMEDOR", "COMEDOR FUNCIONARIOS", "COMEDOR PRINCIPAL", "COMPRAS", "COWORKING",
+"CUARTO BOMBAS PISCINA", "CUARTO DE TACOS RACK", "CUARTO ELÉCTRICO PARQUEADERO",
+"CUARTO RACK ADMINISTRACIÓN", "CUARTO RACK CAFETERÍA", "CUARTO RACK COCINA",
+"CUARTO RACK COMEDOR PRINCIPAL", "CUARTO TACOS", "CUARTO TÉCNICO ADMON",
+"DEPORTES", "DIRECTOR MANTENIMIENTO", "EDIFICIO ADMINISTRATIVO", "EVENTOS",
+"GARANTÍA", "GESTIÓN HUMANA", "GUARDERÍA", "GYM", "HELADERÍA", "HÍPICA",
+"JEFE CONTABILIDAD", "JEFE STEWART", "MANTENIMIENTO", "MINIMARKET", "OFICINA",
+"OFICINA AYB", "OFICINA BAR", "OFICINA DE MANTENIMIENTO", "OFICINA DE SEGURIDAD",
+"OFICINA DEPORTES", "OFICINA FUTBOL", "OFICINA JEFE STEWARD", "OFICINA MAITRE",
+"OFICINA SDE SISTEMA DE RIEGO CAMPO 1", "OFICINA SEGURIDAD", "OFICINA COSTOS",
+"PARQUEADERO", "PASILLO VESTIER DAMAS", "PASTELERÍA", "PENDIENTE POR ASIGNAR",
+"PORTERÍA", "PUBLICIDAD", "RACK", "RAMPA", "RECEPCIÓN", "REFUGIO CAMPO 2",
+"REFUGIO HÍPICA", "REFUGIO TENIS", "SALÓN", "SEGURIDAD", "SISTEMAS", "SQUASH",
+"STARTER", "SUBGERENCIA", "TABERNA", "TENIS", "TIENDA", "VESTIER", "ARCHIVO",
+"AYB", "CARTERA", "CONTABILIDAD", "GERENCIA", "SST", "PROYECTOS", "STEWART",
+"BAR PRINCIPAL", "OFICINA CALIDAD AMBIENTAL", "OFICINA CAJA GENERAL", "IRRIGATION",
+"ADMINISTRACIÓN SEGURIDAD ARMY", "SIN UBICACIÓN", "ENFERMERÍA"
 ];
 
 export const estructurasEquipos = {
@@ -115,7 +114,7 @@ export const estructurasEquipos = {
       {
         titulo: "🔍 Estado y Mantenimiento",
         campos: [
-          { nombre: "estado", etiqueta: "Estado", tipo: "text" },
+          { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] },
           { nombre: "backup_claro", etiqueta: "Respaldo Claro", tipo: "select", opciones: ["SI", "NO"] },
           { nombre: "limpieza_temporales", etiqueta: "Verificado Limpieza Temporal", tipo: "text" },
           { nombre: "actualizacion_general", etiqueta: "Actualización General", tipo: "text" },
@@ -215,7 +214,7 @@ RADIO: {
     {
       titulo: "📝 Información Adicional",
       campos: [
-        { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
+        { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"]},
         { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
         { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
       ]
@@ -267,7 +266,7 @@ RADIOS_SEGURIDAD: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "text" }
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] }
       ]
     },
     {
@@ -341,7 +340,7 @@ IMPRESORA: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "text" },
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"]},
         { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
       ]
     },
@@ -408,7 +407,7 @@ MONITOR: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "text" },
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] },
         { nombre: "verificado_por_activos", etiqueta: "Verificado", tipo: "text" }
       ]
     },
@@ -482,7 +481,7 @@ UPS: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "text" },
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] },
         { nombre: "verificado", etiqueta: "Verificado", tipo: "text" }
       ]
     },
@@ -632,7 +631,7 @@ CAMARA: {
     {
       titulo: "📝 Información Adicional",
       campos: [
-        { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
+        { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] },
         { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
         { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
       ]
@@ -685,7 +684,7 @@ NV_DVR: {
     {
       titulo: "📝 Información Adicional",
       campos: [
-        { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
+        { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] },
         { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
         { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
       ]
@@ -940,7 +939,7 @@ TELEFONO: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "text" }
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] }
       ]
     },
     {
@@ -1020,7 +1019,7 @@ TABLET: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "text" },
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA" ] },
         { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
       ]
     },
@@ -1087,7 +1086,7 @@ LECTOR_CODIGOS: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "text" },
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA" ] },
         { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
       ]
     },

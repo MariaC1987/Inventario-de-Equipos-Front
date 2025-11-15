@@ -1048,3 +1048,39 @@
     }
 }
 
+/* agregar */
+
+/* ✅ ESTILOS PARA EL FILTRO IP */
+.filtro-ip {
+    border-left: 3px solid #007bff;
+    background-color: #f8f9fa;
+    color: #06090D;
+}
+
+/* ✅ INDICADOR PARA EQUIPOS CON IP */
+.tipo-btn.con-ip {
+    position: relative;
+}
+
+/* ✅ DESTACAR BOTONES DE EQUIPOS CON IP */
+.tipos-grid .tipo-btn[class*="PC"],
+.tipos-grid .tipo-btn[class*="LAPTOP"], 
+.tipos-grid .tipo-btn[class*="ROUTER"],
+.tipos-grid .tipo-btn[class*="SWITCH"] {
+    border-right: 3px solid #007bff;
+}
+
+/* ✅ EXPORTAR EXCEL */
+
+
+
+.btn-exportar:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.btn-exportar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}

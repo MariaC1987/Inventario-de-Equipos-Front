@@ -15,12 +15,16 @@ const EquiposPage = () => {
     const [tipoSeleccionado, setTipoSeleccionado] = useState('MONITOR');
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    
+    // ✅ ACTUALIZADO: Agregar filtro IP al estado
     const [filtros, setFiltros] = useState({
         area: '',
         ubicacion: '',
         responsable: '',
-        serie: ''
+        serie: '',
+        ip: '' // ✅ NUEVO FILTRO PARA IP
     });
+    
     const [busqueda, setBusqueda] = useState('');
     const [paginaActual, setPaginaActual] = useState(1);
     const [itemsPorPagina] = useState(10);
@@ -37,6 +41,12 @@ const EquiposPage = () => {
     const [equiposSeleccionados, setEquiposSeleccionados] = useState([]);
     const [equiposParaSubirFotos, setEquiposParaSubirFotos] = useState([]);
     const [isGenerandoActa, setIsGenerandoActa] = useState(false);
+
+    // ✅ NUEVA FUNCIÓN: Determinar si el tipo de equipo tiene campo IP
+    const tipoEquipoTieneIP = () => {
+        const tiposConIP = ['PC', 'LAPTOP', 'SERVIDOR', 'IMPRESORA', 'ROUTER_INTERNET', 'SWITCH', 'TELEFONO'];
+        return tiposConIP.includes(tipoSeleccionado);
+    };
 
     // ActionMenu
     const ActionMenu = ({ onView, onEdit, onPrint, itemId, itemData }) => {
@@ -127,10 +137,9 @@ const EquiposPage = () => {
         console.log('Ver equipo:', itemId, itemData);
     };
 
-    // ✅ AGREGA ESTA FUNCIÓN FALTANTE
+    // ✅ FUNCIÓN FALTANTE AGREGADA
     const handlePrintEquipo = (itemId, itemData) => {
         console.log('🚩 Dar de baja equipo:', itemId, itemData);
-        // Aquí va la lógica para dar de baja el equipo
         alert(`Función "Dar de baja" para equipo: ${itemData.serie}`);
     };  
 
@@ -200,8 +209,6 @@ const EquiposPage = () => {
         setModalAbierto(false);
         setEquipoEditando(null);
     };
-
-    
 
     // ✅ CORREGIDA: Función para guardar equipo con persistencia
     const handleGuardarEquipo = (equipoActualizado) => {
@@ -488,6 +495,19 @@ const EquiposPage = () => {
         imprimirActaFinalConEquipos(equiposSeleccionados, false);
     };
 
+    // ✅ ACTUALIZADA: Función para limpiar filtros (incluye IP)
+    const limpiarFiltros = () => {
+        setFiltros({
+            area: '',
+            ubicacion: '',
+            responsable: '',
+            serie: '',
+            ip: '' // ✅ LIMPIAR TAMBIÉN EL FILTRO IP
+        });
+        setBusqueda('');
+        setPaginaActual(1);
+    };
+
     // ✅ BONUS: Función para limpiar datos (útil para pruebas)
     const limpiarDatosGuardados = () => {
         if (confirm('¿Estás seguro de que quieres limpiar todos los datos guardados? Esto eliminará todas las actualizaciones que hayas hecho.')) {
@@ -605,7 +625,7 @@ const EquiposPage = () => {
         return formatearValorDinamico(valor, tipo);
     };
 
-    // Filtrar equipos por tipo seleccionado y filtros
+    // ✅ ACTUALIZADA: Filtrar equipos por tipo seleccionado y filtros (incluye IP)
     const equiposFiltrados = equipos.filter(equipo => {
         if (equipo.tipo_equipo !== tipoSeleccionado) return false;
         
@@ -618,7 +638,8 @@ const EquiposPage = () => {
                 (equipo.nombre_responsable && equipo.nombre_responsable.toLowerCase().includes(termino)) ||
                 (equipo.serie && equipo.serie.toLowerCase().includes(termino)) ||
                 (equipo.marca && equipo.marca.toLowerCase().includes(termino)) ||
-                (equipo.modelo && equipo.modelo.toLowerCase().includes(termino))
+                (equipo.modelo && equipo.modelo.toLowerCase().includes(termino)) ||
+                (equipo.ip && equipo.ip.toLowerCase().includes(termino)) // ✅ BUSCAR TAMBIÉN EN IP
             );
         }
 
@@ -627,6 +648,9 @@ const EquiposPage = () => {
         if (filtros.ubicacion && equipo.ubicacion && !equipo.ubicacion.toLowerCase().includes(filtros.ubicacion.toLowerCase())) return false;
         if (filtros.responsable && equipo.nombre_responsable && !equipo.nombre_responsable.toLowerCase().includes(filtros.responsable.toLowerCase())) return false;
         if (filtros.serie && equipo.serie && !equipo.serie.toLowerCase().includes(filtros.serie.toLowerCase())) return false;
+        
+        // ✅ NUEVO FILTRO PARA IP
+        if (filtros.ip && equipo.ip && !equipo.ip.toLowerCase().includes(filtros.ip.toLowerCase())) return false;
 
         return true;
     });
@@ -772,55 +796,251 @@ const EquiposPage = () => {
         ];
     };
 
-    // Función para exportar a Excel
-    const exportarAExcel = () => {
-        const estructura = obtenerEstructuraPorTipo(tipoSeleccionado);
-        const datosParaExportar = equiposFiltrados.map(equipo => {
-            const fila = {};
-            estructura.forEach(columna => {
-                fila[columna.label] = equipo[columna.campo] || '';
-            });
-            return fila;
-        });
-
-        if (datosParaExportar.length === 0) {
+    // ✅ FUNCIÓN MEJORADA: Exportar a Excel con formato profesional
+const exportarAExcel = async () => {
+    try {
+        // Verificar si hay datos
+        if (equiposFiltrados.length === 0) {
             alert('No hay datos para exportar');
             return;
         }
 
-        const cabeceras = Object.keys(datosParaExportar[0]).join(',');
-        const filas = datosParaExportar.map(obj => 
-            Object.values(obj).map(val => `"${val}"`).join(',')
-        ).join('\n');
+        // Importar dinámicamente para evitar problemas de carga
+        const ExcelJS = (await import('exceljs')).default;
+        const workbook = new ExcelJS.Workbook();
         
-        const csv = `${cabeceras}\n${filas}`;
-        const blob = new Blob([csv], { type: 'text/csv' });
+        // Configurar propiedades del documento
+        workbook.creator = 'Sistema de Inventario';
+        workbook.lastModifiedBy = 'Sistema';
+        workbook.created = new Date();
+        workbook.modified = new Date();
+        
+        // Crear hoja de trabajo
+        const worksheet = workbook.addWorksheet(`Equipos ${tipoSeleccionado}`);
+
+        // Obtener estructura de columnas
+        const estructura = obtenerEstructuraPorTipo(tipoSeleccionado);
+        
+        // ✅ DEFINIR ESTILOS PROFESIONALES CON TUS COLORES
+        const styles = {
+            header: {
+                fill: {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: 'FF0D4014' } // Verde oscuro de tu tema
+                },
+                font: {
+                    color: { argb: 'FFFFFFFF' },
+                    bold: true,
+                    size: 11,
+                    name: 'Arial'
+                },
+                border: {
+                    top: { style: 'thin', color: { argb: 'FF728C14' } },
+                    left: { style: 'thin', color: { argb: 'FF728C14' } },
+                    bottom: { style: 'thin', color: { argb: 'FF728C14' } },
+                    right: { style: 'thin', color: { argb: 'FF728C14' } }
+                },
+                alignment: {
+                    vertical: 'middle',
+                    horizontal: 'center'
+                }
+            },
+            normalRow: {
+                font: {
+                    size: 10,
+                    name: 'Arial'
+                },
+                border: {
+                    top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                    left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                    bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                    right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+                }
+            },
+            pendienteRow: {
+                fill: {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: 'FFFFF9E6' } // Amarillo claro para pendientes
+                },
+                font: {
+                    size: 10,
+                    name: 'Arial',
+                    color: { argb: 'FF92400E' }
+                }
+            },
+            highlight: {
+                fill: {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    fgColor: { argb: 'FFF0F4F8' } // Gris azulado claro
+                }
+            }
+        };
+
+        // ✅ CONFIGURAR ANCHO DE COLUMNAS
+        const columnWidths = {
+            'NOMBRE RESPONSABLE': 25,
+            'UBICACIÓN GENERAL': 20,
+            'SERIAL': 15,
+            'MARCA': 12,
+            'MODELO': 15,
+            'ESTADO': 12,
+            'OBSERVACIONES': 30,
+            'default': 15
+        };
+
+        // ✅ AGREGAR ENCABEZADOS
+        const headers = estructura.map(col => col.label);
+        const headerRow = worksheet.addRow(headers);
+        
+        // Aplicar estilos a los encabezados
+        headerRow.eachCell((cell, colNumber) => {
+            cell.style = styles.header;
+        });
+
+        // ✅ AGREGAR DATOS CON FORMATO CONDICIONAL
+        equiposFiltrados.forEach((equipo, rowIndex) => {
+            const rowData = estructura.map(columna => {
+                const valor = equipo[columna.campo] || '';
+                
+                // Formatear valores especiales
+                if (columna.tipo === 'boolean') {
+                    return valor === true || valor === 'SI' || valor === 'Si' || valor === 'si' ? 'SÍ' : 'NO';
+                }
+                
+                if (columna.tipo === 'fecha' && valor) {
+                    try {
+                        return new Date(valor).toLocaleDateString('es-ES');
+                    } catch {
+                        return valor;
+                    }
+                }
+                
+                return valor;
+            });
+            
+            const row = worksheet.addRow(rowData);
+            
+            // ✅ APLICAR ESTILOS CONDICIONALES
+            const esPendiente = !equipo.nombre_responsable || 
+                               equipo.nombre_responsable === 'PENDIENTE RESPONSABLE' ||
+                               (!equipo.ubicacion_general && !equipo.ubicacion);
+            
+            // Estilo base para la fila
+            row.eachCell((cell, colNumber) => {
+                cell.style = esPendiente ? { ...styles.normalRow, ...styles.pendienteRow } : styles.normalRow;
+                
+                // Resaltar filas pares
+                if (rowIndex % 2 === 0 && !esPendiente) {
+                    cell.style = { ...cell.style, ...styles.highlight };
+                }
+                
+                // Alineación específica por tipo de dato
+                const columna = estructura[colNumber - 1];
+                if (columna.tipo === 'boolean' || columna.tipo === 'estado') {
+                    cell.alignment = { vertical: 'middle', horizontal: 'center' };
+                }
+            });
+        });
+
+        // ✅ CONFIGURAR ANCHOS DE COLUMNA
+        worksheet.columns = headers.map((header, index) => {
+            const width = columnWidths[header] || columnWidths.default;
+            return { 
+                width, 
+                style: styles.normalRow 
+            };
+        });
+
+        // ✅ CONGELAR PANEL (encabezados siempre visibles)
+        worksheet.views = [
+            {
+                state: 'frozen',
+                xSplit: 0,
+                ySplit: 1,
+                activeCell: 'A2'
+            }
+        ];
+
+        // ✅ AGREGAR INFORMACIÓN ADICIONAL
+        const infoRow = worksheet.addRow([]);
+        const infoCell = worksheet.mergeCells(`A${worksheet.rowCount + 1}:${String.fromCharCode(64 + headers.length)}${worksheet.rowCount + 1}`);
+        const infoRowFinal = worksheet.addRow([]);
+        const infoCellFinal = worksheet.mergeCells(`A${worksheet.rowCount}:${String.fromCharCode(64 + headers.length)}${worksheet.rowCount}`);
+        
+        worksheet.getCell(`A${worksheet.rowCount - 1}`).value = `Reporte generado el ${new Date().toLocaleDateString('es-ES')} - Total de equipos: ${equiposFiltrados.length}`;
+        worksheet.getCell(`A${worksheet.rowCount - 1}`).font = { 
+            italic: true, 
+            size: 9, 
+            color: { argb: 'FF666666' } 
+        };
+        worksheet.getCell(`A${worksheet.rowCount - 1}`).alignment = { horizontal: 'center' };
+
+        // ✅ GENERAR Y DESCARGAR ARCHIVO
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { 
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+        });
+        
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `equipos_${tipoSeleccionado}_${new Date().toISOString().split('T')[0]}.csv`;
+        link.download = `Inventario_${tipoSeleccionado}_${new Date().toISOString().split('T')[0]}.xlsx`;
+        document.body.appendChild(link);
         link.click();
+        document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
-    };
+        
+        console.log('✅ Excel exportado exitosamente');
+        
+    } catch (error) {
+        console.error('❌ Error exportando a Excel:', error);
+        alert('Error al exportar a Excel: ' + error.message);
+        
+        // ✅ FALLBACK: Exportar como CSV si falla Excel
+        exportarComoCSV();
+    }
+};
 
-    // Función para limpiar filtros
-    const limpiarFiltros = () => {
-        setFiltros({
-            area: '',
-            ubicacion: '',
-            responsable: '',
-            serie: ''
+// ✅ FUNCIÓN DE FALLBACK: Exportar como CSV (tu función original)
+const exportarComoCSV = () => {
+    const estructura = obtenerEstructuraPorTipo(tipoSeleccionado);
+    const datosParaExportar = equiposFiltrados.map(equipo => {
+        const fila = {};
+        estructura.forEach(columna => {
+            fila[columna.label] = equipo[columna.campo] || '';
         });
-        setBusqueda('');
-        setPaginaActual(1);
-    };
+        return fila;
+    });
+
+    if (datosParaExportar.length === 0) {
+        alert('No hay datos para exportar');
+        return;
+    }
+
+    const cabeceras = Object.keys(datosParaExportar[0]).join(',');
+    const filas = datosParaExportar.map(obj => 
+        Object.values(obj).map(val => `"${val}"`).join(',')
+    ).join('\n');
+    
+    const csv = `${cabeceras}\n${filas}`;
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `equipos_${tipoSeleccionado}_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    window.URL.revokeObjectURL(url);
+};
 
     const estadisticas = calcularEstadisticas();
 
     return (
         <DashboardLayout>
             <div className="equipos-container">
-                <h1 className="equipos-title">Buscar por Equipos</h1>
+                <h1 className="equipos-title">💻 Buscar Equipos 🔍</h1>
                 <p className="equipos-subtitle">
                     Selecciona un tipo de equipo para ver el inventario detallado
                 </p>
@@ -838,13 +1058,16 @@ const EquiposPage = () => {
                             {tiposEquipos.map(tipo => (
                                 <button
                                     key={tipo}
-                                    className={`tipo-btn ${tipo === tipoSeleccionado ? 'active' : ''}`}
+                                    className={`tipo-btn ${tipo === tipoSeleccionado ? 'active' : ''} ${tipoEquipoTieneIP() && ['PC', 'LAPTOP', 'ROUTER_INTERNET', 'SWITCH'].includes(tipo) ? 'con-ip' : ''}`}
                                     onClick={() => {
                                         setTipoSeleccionado(tipo);
                                         setPaginaActual(1);
                                     }}
                                 >
                                     {tipo.replace(/_/g, ' ')}
+                                    {tipoEquipoTieneIP() && ['PC', 'LAPTOP', 'ROUTER_INTERNET', 'SWITCH'].includes(tipo) && (
+                                        <span style={{fontSize: '0.7rem', marginLeft: '5px'}}>🌐</span>
+                                    )}
                                 </button>
                             ))}
                         </div>
@@ -872,7 +1095,7 @@ const EquiposPage = () => {
                         </div>
                     </section>
 
-                    {/* Barra de Búsqueda y Filtros */}
+                    {/* ✅ ACTUALIZADA: Barra de Búsqueda y Filtros (CON FILTRO IP) */}
                     <section className="filtros-section">
                         <div className="filtros-header">
                             <h3>Filtros y Búsqueda</h3>
@@ -948,6 +1171,23 @@ const EquiposPage = () => {
                                     placeholder="Filtrar por serial..."
                                 />
                             </div>
+                            
+                            {/* ✅ NUEVO FILTRO PARA IP - SOLO SE MUESTRA PARA EQUIPOS CON IP */}
+                            {tipoEquipoTieneIP() && (
+                                <div className="filtro-group">
+                                    <label>Dirección IP:</label>
+                                    <input
+                                        type="text"
+                                        value={filtros.ip}
+                                        onChange={(e) => {
+                                            setFiltros(prev => ({ ...prev, ip: e.target.value }));
+                                            setPaginaActual(1);
+                                        }}
+                                        placeholder="Filtrar por IP..."
+                                        className="filtro-ip"
+                                    />
+                                </div>
+                            )}
                         </div>
                     </section>
 
