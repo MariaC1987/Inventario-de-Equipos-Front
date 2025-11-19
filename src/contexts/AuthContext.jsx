@@ -14,6 +14,15 @@ export const AuthProvider = ({ children }) => {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+        // ✅ Cargar estado del sidebar desde localStorage
+        try {
+            const saved = localStorage.getItem('sidebarCollapsed');
+            return saved ? JSON.parse(saved) : false;
+        } catch {
+            return false;
+        }
+    });
 
     // ✅ FUNCIÓN PARA OBTENER ALMACENAMIENTO (sessionStorage)
     const getStorage = () => {
@@ -66,6 +75,21 @@ export const AuthProvider = ({ children }) => {
         checkAuth();
     }, []);
 
+    // ✅ GUARDAR ESTADO DEL SIDEBAR EN LOCALSTORAGE CUANDO CAMBIE
+    useEffect(() => {
+        localStorage.setItem('sidebarCollapsed', JSON.stringify(sidebarCollapsed));
+    }, [sidebarCollapsed]);
+
+    // ✅ TOGGLE SIDEBAR
+    const toggleSidebar = () => {
+        setSidebarCollapsed(prev => !prev);
+    };
+
+    // ✅ SET SIDEBAR STATE
+    const setSidebarState = (collapsed) => {
+        setSidebarCollapsed(collapsed);
+    };
+
     // ✅ LOGIN
     const login = (userData) => {
         console.log('✅ AuthContext - Login llamado con:', userData);
@@ -113,7 +137,11 @@ export const AuthProvider = ({ children }) => {
         loading,
         login,
         logout,
-        getToken
+        getToken,
+        // ✅ Nuevas funciones para el sidebar
+        sidebarCollapsed,
+        toggleSidebar,
+        setSidebarCollapsed: setSidebarState
     };
 
     return (

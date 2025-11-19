@@ -1,19 +1,18 @@
 import React from 'react';
 import Sidebar from './Sidebar';
-import './DashboardLayout.css'; // Vamos a crear este archivo
+import { useAuth } from '../../contexts/AuthContext';
+import './DashboardLayout.css';
 
-/**
- * Componente de Layout principal para todas las rutas protegidas.
- * Misma estructura que DashboardPage para consistencia en toda la app.
- */
 const DashboardLayout = ({ children }) => {
+    const { sidebarCollapsed } = useAuth();
+
     return (
         <div className="dashboard-layout-container">
-            {/* Sidebar fijo */}
+            {/* Sidebar fijo - ahora usa el estado del contexto */}
             <Sidebar />
             
             {/* Main Content - Área scrollable */}
-            <div className="dashboard-main-content">
+            <div className={`dashboard-main-content ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
                 <div className="dashboard-content-area">
                     <div className="dashboard-content-wrapper">
                         {children}

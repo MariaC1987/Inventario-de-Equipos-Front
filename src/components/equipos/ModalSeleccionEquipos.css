@@ -384,3 +384,32 @@
   border-radius: 12px;
   display: inline-block;
 }
+
+
+/* ===== Scrollbars finos y con colores consistentes ===== */
+.tabla-equipos::-webkit-scrollbar,
+.modal-body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+} 
+
+.tabla-equipos::-webkit-scrollbar-track,
+.modal-body::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 10px;
+}
+
+.tabla-equipos::-webkit-scrollbar-thumb,
+.modal-body::-webkit-scrollbar-thumb {
+  background: #C1C1C1;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.tabla-equipos {
+  scrollbar-color: #C1C1C1 transparent;
+}
+.modal-body {
+  scrollbar-color: #C1C1C1 transparent;
+}
+/* ================================================ */

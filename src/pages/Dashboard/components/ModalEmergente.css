@@ -68,3 +68,23 @@
   overflow-y: auto;
   padding: 0;
 }
+
+/* ===== Scrollbars finos y con colores consistentes ===== */
+.modal-body-estatico {
+  scrollbar-color: #C1C1C1 transparent;
+}
+.modal-body-estatico::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.modal-body-estatico::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 10px;
+}
+.modal-body-estatico::-webkit-scrollbar-thumb {
+  background: #C1C1C1;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+/* ================================================ */

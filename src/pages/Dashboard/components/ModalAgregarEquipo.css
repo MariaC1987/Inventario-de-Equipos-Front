@@ -1,4 +1,4 @@
-/* src/pages/Dashboard/components/ModalAgregarEquipo.css */
+
 .modal-overlay-agregar {
   position: fixed;
   top: 0;
@@ -344,3 +344,21 @@
     font-size: 1.2rem;
   }
 }
+
+
+/* ========== BARRAS DE SCROLL PERSONALIZADAS ========== */
+.modal-body-agregar::-webkit-scrollbar {
+    width: 8px;
+}   
+.modal-body-agregar::-webkit-scrollbar-track {
+    background: #F1F1F1;
+    border-radius: 6px;
+}
+.modal-body-agregar::-webkit-scrollbar-thumb {
+    background: #C1C1C1;
+    border-radius: 6px;
+}
+.modal-body-agregar::-webkit-scrollbar-thumb:hover {
+    background: #A8A8A8;
+}
+

@@ -1,0 +1,695 @@
+import React, { useState, useEffect } from 'react';
+import DashboardLayout from '../../components/layout/DashboardLayout';
+import ModalEmergente from '../Dashboard/components/ModalEmergente';
+import './EquiposBajaPage.css';
+
+const EquiposBajaPage = () => {
+    const [equiposBaja, setEquiposBaja] = useState([]);
+    const [equiposActivos, setEquiposActivos] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [modalDetallesAbierto, setModalDetallesAbierto] = useState(false);
+    const [modalReemplazoAbierto, setModalReemplazoAbierto] = useState(false);
+    const [modalEstadoAbierto, setModalEstadoAbierto] = useState(false);
+    const [equipoViendo, setEquipoViendo] = useState(null);
+    const [equipoEditandoReemplazo, setEquipoEditandoReemplazo] = useState(null);
+    const [equipoEditandoEstado, setEquipoEditandoEstado] = useState(null);
+
+    // Cargar equipos de baja y activos
+    useEffect(() => {
+        const cargarDatos = () => {
+            try {
+                setLoading(true);
+                
+                // Cargar equipos de baja
+                const equiposBajaGuardados = localStorage.getItem('equipos_baja') || '[]';
+                const equiposBajaParseados = JSON.parse(equiposBajaGuardados);
+                setEquiposBaja(equiposBajaParseados);
+                
+                // Cargar equipos activos para el modal de reemplazo
+                const equiposActivosGuardados = localStorage.getItem('equipos_actualizados') || '[]';
+                const equiposActivosParseados = JSON.parse(equiposActivosGuardados);
+                setEquiposActivos(equiposActivosParseados);
+                
+            } catch (error) {
+                console.error('Error cargando datos:', error);
+                setEquiposBaja([]);
+                setEquiposActivos([]);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        cargarDatos();
+    }, []);
+
+    // ActionMenu MEJORADO con modal para estado
+    const ActionMenu = ({ itemId, itemData }) => {
+        const [isOpen, setIsOpen] = useState(false);
+        const menuRef = React.useRef(null);
+        const triggerRef = React.useRef(null);
+
+        const toggleMenu = (e) => {
+            e.stopPropagation();
+            setIsOpen(!isOpen);
+        };
+
+        React.useEffect(() => {
+            const handleClickOutside = (event) => {
+                if (menuRef.current && !menuRef.current.contains(event.target)) {
+                    setIsOpen(false);
+                }
+            };
+
+            document.addEventListener('mousedown', handleClickOutside);
+            return () => document.removeEventListener('mousedown', handleClickOutside);
+        }, []);
+
+        const getDropdownStyle = () => {
+            if (!triggerRef.current || !isOpen) return {};
+            
+            const rect = triggerRef.current.getBoundingClientRect();
+            const scrollY = window.scrollY || window.pageYOffset;
+            
+            return {
+                position: 'fixed',
+                top: rect.top + scrollY - 10,
+                left: Math.max(20, rect.left - 220),
+                zIndex: 99999
+            };
+        };
+
+        const handleViewDetails = () => {
+            setEquipoViendo(itemData);
+            setModalDetallesAbierto(true);
+            setIsOpen(false);
+        };
+
+        const handleAsignarReemplazo = () => {
+            setEquipoEditandoReemplazo(itemData);
+            setModalReemplazoAbierto(true);
+            setIsOpen(false);
+        };
+
+        const handleCambiarEstado = () => {
+            setEquipoEditandoEstado(itemData);
+            setModalEstadoAbierto(true);
+            setIsOpen(false);
+        };
+
+        const handleQuitarBaja = () => {
+            const confirmar = window.confirm(
+                `¿Estás seguro de que quieres restaurar este equipo?\n\n` +
+                `Equipo: ${itemData.tipo_equipo || 'N/A'}\n` +
+                `Serial: ${itemData.serie || 'N/A'}\n\n` +
+                `El equipo volverá a aparecer en las páginas principales.`
+            );
+
+            if (!confirmar) return;
+
+            try {
+                // 1. Remover de equipos_baja
+                const nuevosEquiposBaja = equiposBaja.filter(equipo => equipo.id !== itemData.id);
+                setEquiposBaja(nuevosEquiposBaja);
+                localStorage.setItem('equipos_baja', JSON.stringify(nuevosEquiposBaja));
+
+                // 2. Agregar a equipos_actualizados (sin los campos de baja)
+                const { fecha_baja, ubicacion_anterior, ubicacion_actual, equipo_reemplazo, estado_baja, motivo_baja, ...equipoRestaurado } = itemData;
+                
+                const equiposActuales = JSON.parse(localStorage.getItem('equipos_actualizados') || '[]');
+                const nuevosEquiposActivos = [...equiposActuales, equipoRestaurado];
+                localStorage.setItem('equipos_actualizados', JSON.stringify(nuevosEquiposActivos));
+
+                setIsOpen(false);
+                alert('✅ Equipo restaurado correctamente. Volverá a aparecer en las páginas principales.');
+
+            } catch (error) {
+                console.error('Error restaurando equipo:', error);
+                alert('❌ Error al restaurar el equipo.');
+            }
+        };
+
+        return (
+            <div className="action-menu-container" ref={menuRef}>
+                <button 
+                    ref={triggerRef}
+                    className={`action-menu-trigger ${isOpen ? 'active' : ''}`}
+                    onClick={toggleMenu}
+                    title="Acciones"
+                >
+                    <span className="action-dots">⋮</span>
+                </button>
+                
+                {isOpen && (
+                    <div 
+                        className="action-menu-dropdown-baja izquierda"
+                        style={getDropdownStyle()}
+                    >
+                        <button onClick={handleViewDetails} className="action-menu-item-baja">
+                            👁️ Ver Detalles
+                        </button>
+                        
+                        <button onClick={handleAsignarReemplazo} className="action-menu-item-baja">
+                            🔄 Asignar Reemplazo
+                        </button>
+                        
+                        <button onClick={handleCambiarEstado} className="action-menu-item-baja">
+                            📊 Cambiar Estado
+                        </button>
+                        
+                        <button onClick={handleQuitarBaja} className="action-menu-item-baja restaurar">
+                            ↩️ Quitar de Baja
+                        </button>
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+    // Modal para asignar reemplazo - VERSIÓN MEJORADA Y CORREGIDA
+    const ModalReemplazo = ({ isOpen, onClose, equipo, equiposDisponibles }) => {
+        const [equipoSeleccionado, setEquipoSeleccionado] = useState('');
+        const [filtroBusqueda, setFiltroBusqueda] = useState('');
+        const [filtroTipo, setFiltroTipo] = useState('');
+        const [mostrarSoloMismoTipo, setMostrarSoloMismoTipo] = useState(true);
+        
+        if (!isOpen || !equipo) return null;
+
+        // Filtrar equipos disponibles de forma inteligente
+        const equiposFiltrados = equiposDisponibles.filter(equipoDisponible => {
+            // Filtro por tipo (si está activado)
+            if (mostrarSoloMismoTipo && equipoDisponible.tipo_equipo !== equipo.tipo_equipo) {
+                return false;
+            }
+            
+            // Filtro por búsqueda
+            if (filtroBusqueda) {
+                const termino = filtroBusqueda.toLowerCase();
+                return (
+                    (equipoDisponible.serie && equipoDisponible.serie.toLowerCase().includes(termino)) ||
+                    (equipoDisponible.placa && equipoDisponible.placa.toLowerCase().includes(termino)) ||
+                    (equipoDisponible.marca && equipoDisponible.marca.toLowerCase().includes(termino)) ||
+                    (equipoDisponible.modelo && equipoDisponible.modelo.toLowerCase().includes(termino)) ||
+                    (equipoDisponible.ubicacion_general && equipoDisponible.ubicacion_general.toLowerCase().includes(termino))
+                );
+            }
+            
+            return true;
+        });
+
+        // Ordenar equipos: primero los del mismo tipo, luego por fecha (más recientes primero)
+        const equiposOrdenados = [...equiposFiltrados].sort((a, b) => {
+            // Priorizar equipos del mismo tipo
+            if (a.tipo_equipo === equipo.tipo_equipo && b.tipo_equipo !== equipo.tipo_equipo) return -1;
+            if (a.tipo_equipo !== equipo.tipo_equipo && b.tipo_equipo === equipo.tipo_equipo) return 1;
+            
+            // Luego ordenar por fecha (más recientes primero)
+            const fechaA = a.fecha_creacion ? new Date(a.fecha_creacion) : new Date(0);
+            const fechaB = b.fecha_creacion ? new Date(b.fecha_creacion) : new Date(0);
+            return fechaB - fechaA;
+        });
+
+        // Obtener tipos únicos para el filtro
+        const tiposUnicos = [...new Set(equiposDisponibles.map(e => e.tipo_equipo))].sort();
+
+        const handleGuardarReemplazo = () => {
+            if (!equipoSeleccionado) {
+                alert('Por favor selecciona un equipo reemplazante');
+                return;
+            }
+
+            const equipoSeleccionadoData = equiposDisponibles.find(e => e.serie === equipoSeleccionado);
+            
+            const equiposActualizados = equiposBaja.map(e => 
+                e.id === equipo.id ? { 
+                    ...e, 
+                    equipo_reemplazo: equipoSeleccionado,
+                    equipo_reemplazo_info: equipoSeleccionadoData // Guardar info completa del reemplazo
+                } : e
+            );
+            
+            setEquiposBaja(equiposActualizados);
+            localStorage.setItem('equipos_baja', JSON.stringify(equiposActualizados));
+            
+            onClose();
+            setEquipoSeleccionado('');
+            setFiltroBusqueda('');
+            setFiltroTipo('');
+            alert('✅ Reemplazo asignado correctamente');
+        };
+
+        // Función para obtener badge de tipo
+        const getBadgeTipo = (tipoEquipo) => {
+            const esMismoTipo = tipoEquipo === equipo.tipo_equipo;
+            return (
+                <span className={`badge-tipo ${esMismoTipo ? 'badge-tipo-coincide' : 'badge-tipo-diferente'}`}>
+                    {tipoEquipo} {esMismoTipo && '✅'}
+                </span>
+            );
+        };
+
+        // Función para formatear fecha relativa
+        const getFechaRelativa = (fechaString) => {
+            if (!fechaString) return 'Fecha no disponible';
+            
+            try {
+                const fecha = new Date(fechaString);
+                const ahora = new Date();
+                const diffTiempo = ahora - fecha;
+                const diffDias = Math.floor(diffTiempo / (1000 * 60 * 60 * 24));
+                
+                if (diffDias === 0) return '🆕 Hoy';
+                if (diffDias === 1) return 'Ayer';
+                if (diffDias < 7) return `Hace ${diffDias} días`;
+                if (diffDias < 30) return `Hace ${Math.floor(diffDias / 7)} semana${Math.floor(diffDias / 7) > 1 ? 's' : ''}`;
+                
+                return fecha.toLocaleDateString('es-ES');
+            } catch {
+                return 'Fecha no disponible';
+            }
+        };
+
+        return (
+            <div className="baja-modal-overlay" onClick={onClose}>
+                <div className="baja-modal-contenido modal-reemplazo-mejorado" onClick={(e) => e.stopPropagation()}>
+                    <div className="baja-modal-header">
+                        <h2>🔄 Asignar Equipo Reemplazante</h2>
+                        <button className="baja-modal-cerrar" onClick={onClose}>✕</button>
+                    </div>
+                    
+                    <div className="baja-modal-body">
+                        <div className="info-equipo-baja destacado">
+                            <h4>🔄 EQUIPO A REEMPLAZAR:</h4>
+                            <div className="info-grid">
+                                <div><strong>Tipo:</strong> {equipo.tipo_equipo}</div>
+                                <div><strong>Marca/Modelo:</strong> {equipo.marca} {equipo.modelo}</div>
+                                <div><strong>Serial:</strong> {equipo.serie}</div>
+                                <div><strong>Ubicación anterior:</strong> {equipo.ubicacion_anterior || equipo.ubicacion_general}</div>
+                            </div>
+                        </div>
+                        
+                        {/* Filtros de búsqueda */}
+                        <div className="filtros-reemplazo">
+                            <h4>🔍 BUSCAR EQUIPO REEMPLAZANTE</h4>
+                            
+                            <div className="filtro-principal">
+                                <input
+                                    type="text"
+                                    placeholder="🔍 Buscar por serial, placa, marca, modelo, ubicación..."
+                                    value={filtroBusqueda}
+                                    onChange={(e) => setFiltroBusqueda(e.target.value)}
+                                    className="input-busqueda-reemplazo"
+                                />
+                            </div>
+                            
+                            <div className="filtros-avanzados">
+                                <label className="checkbox-filtro">
+                                    <input
+                                        type="checkbox"
+                                        checked={mostrarSoloMismoTipo}
+                                        onChange={(e) => setMostrarSoloMismoTipo(e.target.checked)}
+                                    />
+                                    <span>Mostrar solo equipos de tipo: <strong>{equipo.tipo_equipo}</strong></span>
+                                </label>
+                                
+                                <div className="filtro-tipo">
+                                    <label>Tipo de equipo:</label>
+                                    <select 
+                                        value={filtroTipo}
+                                        onChange={(e) => setFiltroTipo(e.target.value)}
+                                        className="select-tipo-reemplazo"
+                                    >
+                                        <option value="">Todos los tipos</option>
+                                        {tiposUnicos.map(tipo => (
+                                            <option key={tipo} value={tipo}>{tipo}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Contador de resultados */}
+                        <div className="contador-resultados">
+                            {equiposOrdenados.length === 0 ? (
+                                <div className="sin-resultados">
+                                    ❌ No se encontraron equipos con los filtros actuales
+                                </div>
+                            ) : (
+                                <div className="con-resultados">
+                                    📋 Se encontraron {equiposOrdenados.length} equipo{equiposOrdenados.length !== 1 ? 's' : ''} disponible{equiposOrdenados.length !== 1 ? 's' : ''}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Lista de equipos disponibles */}
+                        <div className="lista-equipos-reemplazo">
+                            {equiposOrdenados.map(equipoDisponible => (
+                                <div 
+                                    key={equipoDisponible.id} 
+                                    className={`card-equipo-reemplazo ${
+                                        equipoSeleccionado === equipoDisponible.serie ? 'seleccionado' : ''
+                                    } ${
+                                        equipoDisponible.tipo_equipo === equipo.tipo_equipo ? 'mismo-tipo' : 'tipo-diferente'
+                                    }`}
+                                    onClick={() => setEquipoSeleccionado(equipoDisponible.serie)}
+                                >
+                                    <div className="card-header">
+                                        <div className="info-principal">
+                                            <strong>{equipoDisponible.marca} {equipoDisponible.modelo}</strong>
+                                            <span className="serial">{equipoDisponible.serie}</span>
+                                        </div>
+                                        <div className="badges">
+                                            {getBadgeTipo(equipoDisponible.tipo_equipo)}
+                                            <span className="badge-fecha">
+                                                {getFechaRelativa(equipoDisponible.fecha_creacion)}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="card-details">
+                                        <div className="detalle">
+                                            <span className="label">📍 Ubicación:</span>
+                                            <span className="valor">{equipoDisponible.ubicacion_general || 'No especificada'}</span>
+                                        </div>
+                                        <div className="detalle">
+                                            <span className="label">👤 Responsable:</span>
+                                            <span className="valor">{equipoDisponible.nombre_responsable || 'No asignado'}</span>
+                                        </div>
+                                        {equipoDisponible.placa && (
+                                            <div className="detalle">
+                                                <span className="label">🏷️ Placa:</span>
+                                                <span className="valor">{equipoDisponible.placa}</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                    
+                                    <div className="card-seleccion">
+                                        <input
+                                            type="radio"
+                                            name="equipoReemplazo"
+                                            checked={equipoSeleccionado === equipoDisponible.serie}
+                                            onChange={() => setEquipoSeleccionado(equipoDisponible.serie)}
+                                        />
+                                        <span>Seleccionar como reemplazo</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        
+                        <div className="botones-modal-reemplazo">
+                            <button onClick={onClose} className="btn-cancelar-baja">
+                                Cancelar
+                            </button>
+                            <button 
+                                onClick={handleGuardarReemplazo} 
+                                className="btn-guardar-baja"
+                                disabled={!equipoSeleccionado}
+                            >
+                                ✅ Asignar Reemplazo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
+    // Modal para Cambiar Estado - VERSIÓN CORREGIDA
+    const ModalEstado = ({ isOpen, onClose, equipo }) => {
+        const [nuevoEstado, setNuevoEstado] = useState('');
+        const [motivo, setMotivo] = useState('');
+        
+        if (!isOpen || !equipo) return null;
+
+        // Inicializar con el estado actual
+        React.useEffect(() => {
+            setNuevoEstado(equipo.estado_baja || 'Pendiente por baja');
+            setMotivo(equipo.motivo_baja || '');
+        }, [equipo]);
+
+        const handleGuardarEstado = () => {
+            if (!nuevoEstado) {
+                alert('Por favor selecciona un estado');
+                return;
+            }
+
+            if (nuevoEstado === 'Baja total' && !motivo.trim()) {
+                alert('Por favor ingresa el motivo de la baja total');
+                return;
+            }
+
+            const equiposActualizados = equiposBaja.map(e => 
+                e.id === equipo.id ? { 
+                    ...e, 
+                    estado_baja: nuevoEstado,
+                    motivo_baja: motivo
+                } : e
+            );
+            
+            setEquiposBaja(equiposActualizados);
+            localStorage.setItem('equipos_baja', JSON.stringify(equiposActualizados));
+            
+            onClose();
+            setNuevoEstado('');
+            setMotivo('');
+            alert(`✅ Estado actualizado a: ${nuevoEstado}`);
+        };
+
+        return (
+            <div className="baja-modal-overlay" onClick={onClose}>
+                <div className="baja-modal-contenido" onClick={(e) => e.stopPropagation()}>
+                    <div className="baja-modal-header">
+                        <h2>📊 Cambiar Estado de Baja</h2>
+                        <button className="baja-modal-cerrar" onClick={onClose}>✕</button>
+                    </div>
+                    
+                    <div className="baja-modal-body">
+                        <div className="info-equipo-baja">
+                            <h4>Equipo:</h4>
+                            <p><strong>Tipo:</strong> {equipo.tipo_equipo}</p>
+                            <p><strong>Marca/Modelo:</strong> {equipo.marca} {equipo.modelo}</p>
+                            <p><strong>Serial:</strong> {equipo.serie}</p>
+                            <p><strong>Estado actual:</strong> {equipo.estado_baja || 'Pendiente por baja'}</p>
+                        </div>
+                        
+                        <div className="selector-estado">
+                            <label>Nuevo estado:</label>
+                            <select 
+                                value={nuevoEstado}
+                                onChange={(e) => setNuevoEstado(e.target.value)}
+                                className="select-estado"
+                            >
+                                <option value="Pendiente por baja">⏳ Pendiente por baja</option>
+                                <option value="Baja total">✅ Baja total</option>
+                            </select>
+                        </div>
+
+                        {nuevoEstado === 'Pendiente por baja' && (
+                            <div className="campo-motivo">
+                                <label>Motivo del estado Pendiente por baja:</label>
+                                <textarea
+                                    value={motivo}
+                                    onChange={(e) => setMotivo(e.target.value)}
+                                    placeholder="Describe el motivo del estado Pendiente por baja (obligatorio)..."
+                                    rows="4"
+                                    className="textarea-motivo"
+                                />
+                                <small className="hint-motivo">
+                                    💡 Ejemplos: "Equipo obsoleto", "Daño irreparable", "Sustitución por nueva tecnología"
+                                </small>
+                            </div>
+                        )}
+                        
+                        <div className="botones-modal-estado">
+                            <button onClick={onClose} className="btn-cancelar-baja">
+                                Cancelar
+                            </button>
+                            <button 
+                                onClick={handleGuardarEstado} 
+                                className="btn-guardar-baja"
+                                disabled={nuevoEstado === 'Baja total' && !motivo.trim()}
+                            >
+                                💾 Guardar Estado
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
+    const handleCerrarModalDetalles = () => {
+        setModalDetallesAbierto(false);
+        setEquipoViendo(null);
+    };
+
+    const handleCerrarModalReemplazo = () => {
+        setModalReemplazoAbierto(false);
+        setEquipoEditandoReemplazo(null);
+    };
+
+    const handleCerrarModalEstado = () => {
+        setModalEstadoAbierto(false);
+        setEquipoEditandoEstado(null);
+    };
+
+    // Función para formatear fecha
+    const formatearFecha = (fechaString) => {
+        if (!fechaString) return 'No especificada';
+        try {
+            return new Date(fechaString).toLocaleDateString('es-ES');
+        } catch {
+            return fechaString;
+        }
+    };
+
+    // Función para obtener badge de estado
+    const getBadgeEstado = (estado) => {
+        const estados = {
+            'Pendiente por baja': { clase: 'badge-pendiente', texto: '⏳ Pendiente' },
+            'Baja total': { clase: 'badge-baja-total', texto: '✅ Baja Total' }
+        };
+        
+        const config = estados[estado] || { clase: 'badge-pendiente', texto: '⏳ Pendiente' };
+        return <span className={`badge-estado-baja ${config.clase}`}>{config.texto}</span>;
+    };
+
+    return (
+        <DashboardLayout>
+            <div className="equipos-baja-container">
+                <div className="equipos-baja-header">
+                    <h1 className="equipos-baja-title">📉 Equipos de Baja 🔴</h1>
+                    <p className="equipos-baja-subtitle">
+                        Lista de equipos que han sido dados de baja del sistema
+                    </p>
+                </div>
+
+                <div className="equipos-baja-content">
+                    {/* Estadísticas */}
+                    <section className="estadisticas-section-baja">
+                        <div className="estadisticas-grid-baja">
+                            <div className="stat-card-baja total">
+                                <div className="stat-number-baja">{equiposBaja.length}</div>
+                                <div className="stat-label-baja">Total Bajas</div>
+                            </div>
+                            <div className="stat-card-baja pendientes">
+                                <div className="stat-number-baja">
+                                    {equiposBaja.filter(e => e.estado_baja === 'Pendiente por baja').length}
+                                </div>
+                                <div className="stat-label-baja">Pendientes</div>
+                            </div>
+                            <div className="stat-card-baja completadas">
+                                <div className="stat-number-baja">
+                                    {equiposBaja.filter(e => e.estado_baja === 'Baja total').length}
+                                </div>
+                                <div className="stat-label-baja">Bajas Totales</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Lista de Equipos de Baja */}
+                    <section className="lista-equipos-baja-section">
+                        <div className="section-header-baja">
+                            <h2>HISTORIAL DE EQUIPOS DADOS DE BAJA</h2>
+                            <div className="resultados-info-baja">
+                                Mostrando {equiposBaja.length} equipos de baja
+                            </div>
+                        </div>
+                        
+                        {loading ? (
+                            <div className="loading-baja">
+                                <div className="spinner-baja"></div>
+                                <p>Cargando equipos de baja...</p>
+                            </div>
+                        ) : equiposBaja.length === 0 ? (
+                            <div className="no-equipos-baja">
+                                <div className="empty-state-baja">
+                                    <div className="empty-icon">📭</div>
+                                    <h3>No hay equipos de baja</h3>
+                                    <p>Los equipos que des de baja aparecerán aquí</p>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="tabla-container-baja">
+                                <table className="tabla-equipos-baja">
+                                    <thead>
+                                        <tr>
+                                            <th>TIPO</th>
+                                            <th>MARCA</th>
+                                            <th>MODELO</th>
+                                            <th>SERIAL</th>
+                                            <th>UBICACIÓN ANTERIOR</th>
+                                            <th>FECHA DE BAJA</th>
+                                            <th>REEMPLAZO</th>
+                                            <th>ESTADO</th>
+                                            <th className="columna-acciones-baja">ACCIONES</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {equiposBaja.map((equipo, index) => (
+                                            <tr key={index} className="fila-equipo-baja">
+                                                <td>{equipo.tipo_equipo || 'No especificado'}</td>
+                                                <td>{equipo.marca || 'No especificado'}</td>
+                                                <td>{equipo.modelo || 'No especificado'}</td>
+                                                <td>{equipo.serie || 'No especificado'}</td>
+                                                <td>{equipo.ubicacion_anterior || equipo.ubicacion_general || 'No especificada'}</td>
+                                                <td>{formatearFecha(equipo.fecha_baja)}</td>
+                                                <td>
+                                                    {equipo.equipo_reemplazo ? (
+                                                        <span className="reemplazo-asignado">✅ {equipo.equipo_reemplazo}</span>
+                                                    ) : (
+                                                        <span className="reemplazo-pendiente">❌ Sin asignar</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {getBadgeEstado(equipo.estado_baja || 'Pendiente por baja')}
+                                                    {equipo.motivo_baja && (
+                                                        <div className="motivo-tooltip">
+                                                            ℹ️
+                                                            <span className="tooltip-text">{equipo.motivo_baja}</span>
+                                                        </div>
+                                                    )}
+                                                </td>
+                                                <td className="columna-acciones-baja">
+                                                    <ActionMenu 
+                                                        itemId={equipo.id} 
+                                                        itemData={equipo}
+                                                    />
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
+                    </section>
+                </div>
+
+                {/* Modal para Ver Detalles */}
+                <ModalEmergente
+                    isOpen={modalDetallesAbierto}
+                    onClose={handleCerrarModalDetalles}
+                    equipo={equipoViendo}
+                    modo="ver"
+                    onGuardar={null}
+                />
+
+                {/* Modal para Asignar Reemplazo */}
+                <ModalReemplazo
+                    isOpen={modalReemplazoAbierto}
+                    onClose={handleCerrarModalReemplazo}
+                    equipo={equipoEditandoReemplazo}
+                    equiposDisponibles={equiposActivos}
+                />
+
+                {/* Modal para Cambiar Estado */}
+                <ModalEstado
+                    isOpen={modalEstadoAbierto}
+                    onClose={handleCerrarModalEstado}
+                    equipo={equipoEditandoEstado}
+                />
+            </div>
+        </DashboardLayout>
+    );
+};
+
+export default EquiposBajaPage;

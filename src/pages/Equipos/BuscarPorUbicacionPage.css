@@ -14,15 +14,6 @@
 }
 
 /* ===== ESTILOS PRINCIPALES ===== */
-.buscar-ubicacion-container {
-  background-color: var(--white);
-  padding: 2rem;
-  border-radius: 15px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-  border: 2px solid var(--medium-gray);
-  min-height: 100%;
-  width: 100%;
-}
 
 .buscar-ubicacion-title {
   font-size: 2.2rem;
@@ -188,7 +179,7 @@
   border-left-color: #f59e0b;
 }
 
-.stat-card.danger {
+.stat-card.responsable {
   border-left-color: #ef4444;
 }
 
@@ -208,7 +199,7 @@
   color: #f59e0b;
 }
 
-.stat-card.danger .stat-number {
+.stat-card.responsable .stat-number {
   color: #ef4444;
 }
 

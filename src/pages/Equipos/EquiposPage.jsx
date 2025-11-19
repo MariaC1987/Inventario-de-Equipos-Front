@@ -137,11 +137,73 @@ const EquiposPage = () => {
         console.log('Ver equipo:', itemId, itemData);
     };
 
+
+
+
     // ✅ FUNCIÓN FALTANTE AGREGADA
-    const handlePrintEquipo = (itemId, itemData) => {
-        console.log('🚩 Dar de baja equipo:', itemId, itemData);
-        alert(`Función "Dar de baja" para equipo: ${itemData.serie}`);
-    };  
+    // ✅ FUNCIÓN MEJORADA: Dar de baja equipo (mover a papelera)
+const handlePrintEquipo = (itemId, itemData) => {
+    console.log('🚩 Dar de baja equipo:', itemId, itemData);
+    
+    if (!itemData) {
+        alert('Error: No se pudo obtener la información del equipo');
+        return;
+    }
+
+    // Confirmar con el usuario
+    const confirmarBaja = window.confirm(
+        `¿Estás seguro de que quieres dar de baja este equipo?\n\n` +
+        `Equipo: ${itemData.tipo_equipo || 'N/A'}\n` +
+        `Serial: ${itemData.serie || 'N/A'}\n` +
+        `Responsable: ${itemData.nombre_responsable || 'N/A'}\n\n` +
+        `⚠️ El equipo se moverá a "Equipos de Baja" y dejará de aparecer en las páginas principales.`
+    );
+
+    if (!confirmarBaja) {
+        console.log('❌ Usuario canceló la baja');
+        return;
+    }
+
+    try {
+        // 1. Preparar equipo con datos de baja
+        const equipoConBaja = {
+            ...itemData,
+            fecha_baja: new Date().toISOString(),
+            ubicacion_anterior: itemData.ubicacion_general || itemData.ubicacion || 'No especificada',
+            ubicacion_actual: 'SISTEMA',
+            equipo_reemplazo: '', // El usuario puede llenarlo después
+            motivo_baja: 'Baja por sistema', // Se puede hacer un modal para capturar esto
+            estado_baja: 'Pendiente por baja' // ← ESTADO POR DEFECTO
+        };
+
+        console.log('📦 Equipo preparado para baja:', equipoConBaja);
+
+        // 2. Agregar a equipos_baja en localStorage
+        const equiposBajaExistentes = JSON.parse(localStorage.getItem('equipos_baja') || '[]');
+        const nuevosEquiposBaja = [...equiposBajaExistentes, equipoConBaja];
+        localStorage.setItem('equipos_baja', JSON.stringify(nuevosEquiposBaja));
+
+        // 3. Remover de equipos_actualizados (páginas principales)
+        const equiposActuales = JSON.parse(localStorage.getItem('equipos_actualizados') || '[]');
+        const equiposActualizados = equiposActuales.filter(equipo => 
+            equipo.id !== itemData.id && 
+            equipo.serie !== itemData.serie
+        );
+        localStorage.setItem('equipos_actualizados', JSON.stringify(equiposActualizados));
+
+        // 4. Actualizar estado local
+        setEquipos(equiposActualizados);
+
+        console.log('✅ Equipo movido a baja exitosamente');
+        alert(`✅ Equipo dado de baja correctamente\n\nEl equipo ha sido movido a "Equipos de Baja" y ya no aparecerá en las páginas principales.`);
+
+    } catch (error) {
+        console.error('❌ Error al dar de baja equipo:', error);
+        alert('❌ Error al dar de baja el equipo. Por favor, intenta nuevamente.');
+    }
+};
+
+
 
     const handleEditEquipo = (itemId, itemData) => {
     console.log('🔄 Abriendo modal para editar equipo');
@@ -695,106 +757,241 @@ const EquiposPage = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // ✅ CORRECCIÓN: Función para generar datos de ejemplo COMPLETOS
-    const generarDatosEjemplo = () => {
-        return [
-            {
-                id: 1,
-                tipo_equipo: 'RADIO',
-                area_dependiente: 'ALMACEN GENERAL',
-                ubicacion_general: 'SIN UBICACION',
-                nombre_responsable: 'Elmo Muppet Plaza Sésamo',
-                serie: 'QP63153642280159',
-                marca: 'LENOVO',
-                modelo: 'THINKVISION 20T',
-                placa: 'PLACA-001',
-                placa_2014: 'PL2014-001', 
-                placa_homologa: 'PLH-001',
-                estado: 'ACTIVO',
-                verificado_por_activos: 'SI',
-                observaciones: 'Equipo en buen estado, requiere mantenimiento preventivo',
-                novedad: 'PENDIENTE',
-                foto_url: '/static/images/equipo.jpg' // ✅ IMAGEN POR DEFECTO
-            },
-            {
-                id: 2,
-                tipo_equipo: 'UPS',
-                area_dependiente: 'ALMACEN GENERAL', 
-                ubicacion_general: 'COCINA - OFICINA CALIDAD ALIMENTARIA',
-                nombre_responsable: 'Elmo Muppet Plaza Sésamo',
-                serie: 'QP63153642280159',
-                marca: 'LENOVO',
-                modelo: 'THINKVISION 20T',
-                placa: 'PLACA-002',
-                placa_2014: 'PL2014-002',
-                placa_homologa: 'PLH-002',
-                estado: 'ACTIVO',
-                verificado_por_activos: 'SI',
-                observaciones: 'Funcionando correctamente',
-                novedad: 'ACTIVO',
-                foto_url: null // ✅ SIN IMAGEN
-            },
-            {
-                id: 3,
-                tipo_equipo: 'DECODIFICADOR',
-                area_dependiente: 'ALMACEN GENERAL',
-                ubicacion_general: 'COCINA - OFICINA CALIDAD ALIMENTARIA',
-                nombre_responsable: 'PENDIENTE RESPONSABLE',
-                serie: 'QP63153642280159', 
-                marca: 'LENOVO',
-                modelo: 'THINKVISION 20T',
-                placa: 'PLACA-003',
-                placa_2014: 'PL2014-003',
-                placa_homologa: 'PLH-003',
-                estado: 'PENDIENTE',
-                verificado_por_activos: 'NO',
-                observaciones: 'Falta asignar responsable y ubicación definitiva',
-                novedad: 'PENDIENTE',
-                foto_url: null
-            },
-            {
-                id: 4,
-                tipo_equipo: 'PC',
-                area_dependiente: 'OFICINA SISTEMAS',
-                ubicacion_general: 'OFICINA PRINCIPAL',
-                nombre_responsable: 'Admin Sistemas',
-                serie: 'SN-PC-001',
-                marca: 'DELL',
-                modelo: 'OPTIPLEX 7070',
-                placa: 'PLACA-004',
-                placa_2014: 'PL2014-004',
-                placa_homologa: 'PLH-004',
-                ip: '192.168.1.100',
-                sistema_operativo: 'Windows 10',
-                ram: '16GB',
-                disco_duro: '512GB SSD',
-                estado: 'ACTIVO',
-                antivirus: 'SI',
-                software_zeus: 'SI',
-                observaciones: 'Equipo de trabajo para administración de sistemas',
-                novedad: 'ACTIVO',
-                foto_url: '/static/images/pc-default.jpg' // ✅ IMAGEN POR DEFECTO
-            },
-            ...Array.from({ length: 15 }, (_, i) => ({
-                id: i + 5,
-                tipo_equipo: 'MONITOR',
-                area_dependiente: `AREA ${i + 1}`,
-                ubicacion_general: i % 3 === 0 ? 'SIN UBICACION' : `UBICACION ${i + 1}`,
-                nombre_responsable: i % 4 === 0 ? 'PENDIENTE RESPONSABLE' : `RESPONSABLE ${i + 1}`,
-                serie: `SERIE-${i + 1000}`,
-                marca: i % 2 === 0 ? 'LENOVO' : 'DELL',
-                modelo: `MODELO-${i + 1}`,
-                placa: `PLACA-${i + 1000}`,
-                placa_2014: `PL2014-${i + 1000}`,
-                placa_homologa: `PLH-${i + 1000}`,
-                estado: i % 5 === 0 ? 'PENDIENTE' : 'ACTIVO',
-                verificado_por_activos: i % 3 === 0 ? 'NO' : 'SI',
-                observaciones: i % 3 === 0 ? 'Requiere verificación de estado' : 'Equipo operativo',
-                novedad: i % 5 === 0 ? 'PENDIENTE' : 'ACTIVO',
-                foto_url: i % 4 === 0 ? '/static/images/equipo.jpg' : null // Algunos con imagen por defecto
-            }))
-        ];
-    };
+
+    
+    // Función para generar datos de ejemplo CORREGIDA
+const generarDatosEjemplo = () => {
+    return [
+        {
+            id: 1,
+            tipo_equipo: 'PC',
+            area_dependiente: 'SISTEMAS',
+            ubicacion_general: 'OFICINA SISTEMAS',
+            nombre_responsable: 'Admin Sistemas',
+            serie: 'SN-PC-001',
+            marca: 'DELL',
+            modelo: 'OPTIPLEX 7070',
+            placa: 'PLACA-001',
+            estado: 'ACTIVO',
+            observaciones: 'Equipo de trabajo para administración',
+            novedad: 'ACTIVO',
+            foto_url: '/static/images/pc-default.jpg'
+        },
+        {
+            id: 2,
+            tipo_equipo: 'MONITOR',
+            area_dependiente: 'SISTEMAS', 
+            ubicacion_general: 'OFICINA SISTEMAS',
+            nombre_responsable: 'Admin Sistemas',
+            serie: 'SN-MON-001',
+            marca: 'LENOVO',
+            modelo: 'THINKVISION',
+            placa: 'PLACA-002',
+            estado: 'ACTIVO',
+            observaciones: 'Monitor principal',
+            novedad: 'ACTIVO',
+            foto_url: null
+        },
+        {
+            id: 3,
+            tipo_equipo: 'IMPRESORA',
+            area_dependiente: 'RECEPCIÓN',
+            ubicacion_general: 'RECEPCION',
+            nombre_responsable: 'Recepcionista Principal',
+            serie: 'SN-IMP-001',
+            marca: 'HP',
+            modelo: 'LASERJET PRO',
+            placa: 'PLACA-003',
+            estado: 'ACTIVO',
+            observaciones: 'Impresora de recibos',
+            novedad: 'ACTIVO',
+            foto_url: null
+        },
+        {
+            id: 4,
+            tipo_equipo: 'LAPTOP',
+            area_dependiente: 'GERENCIA',
+            ubicacion_general: 'GERENCIA',
+            nombre_responsable: 'Director General',
+            serie: 'SN-LAP-001',
+            marca: 'APPLE',
+            modelo: 'MACBOOK PRO',
+            placa: 'PLACA-004',
+            estado: 'ACTIVO',
+            observaciones: 'Equipo de alta gerencia',
+            novedad: 'ACTIVO',
+            foto_url: null
+        },
+        {
+            id: 5,
+            tipo_equipo: 'TELEFONO',
+            area_dependiente: 'CONTABILIDAD',
+            ubicacion_general: 'CONTABILIDAD',
+            nombre_responsable: 'Jefe Contabilidad',
+            serie: 'SN-TEL-001',
+            marca: 'CISCO',
+            modelo: 'IP PHONE 8841',
+            placa: 'PLACA-005',
+            estado: 'ACTIVO',
+            observaciones: 'Teléfono VoIP',
+            novedad: 'ACTIVO',
+            foto_url: null
+        },
+        {
+            id: 6,
+            tipo_equipo: 'SCANNER',
+            area_dependiente: 'ARCHIVO',
+            ubicacion_general: 'ARCHIVO',
+            nombre_responsable: 'Archivista',
+            serie: 'SN-SCA-001',
+            marca: 'FUJITSU',
+            modelo: 'SCANSNAP',
+            placa: 'PLACA-006',
+            estado: 'EN MANTENIMIENTO',
+            observaciones: 'Scanner documental',
+            novedad: 'EN REPARACIÓN',
+            foto_url: null
+        },
+        {
+            id: 7,
+            tipo_equipo: 'SWITCH',
+            area_dependiente: 'SISTEMAS',
+            ubicacion_general: 'CUARTO RACK ADMINISTRACION',
+            nombre_responsable: 'Técnico Redes',
+            serie: 'SN-SWI-001',
+            marca: 'CISCO',
+            modelo: 'CATALYST 2960',
+            placa: 'PLACA-007',
+            estado: 'ACTIVO',
+            observaciones: 'Switch principal administración',
+            novedad: 'ACTIVO',
+            foto_url: null
+        },
+        {
+            id: 8,
+            tipo_equipo: 'AIRE ACONDICIONADO',
+            area_dependiente: 'SISTEMAS',
+            ubicacion_general: 'CUARTO TECNICO ADMON',
+            nombre_responsable: 'Técnico Sistemas',
+            serie: 'SN-AC-001',
+            marca: 'LG',
+            modelo: 'ART COOL',
+            placa: 'PLACA-008',
+            estado: 'ACTIVO',
+            observaciones: 'Aire acondicionado cuarto servidores',
+            novedad: 'ACTIVO',
+            foto_url: null
+        },
+        {
+            id: 9,
+            tipo_equipo: 'PROYECTOR',
+            area_dependiente: 'SALON',
+            ubicacion_general: 'SALON',
+            nombre_responsable: 'Coordinador Eventos',
+            serie: 'SN-PRO-001',
+            marca: 'EPSON',
+            modelo: 'EB-U42',
+            placa: 'PLACA-009',
+            estado: 'ACTIVO',
+            observaciones: 'Proyector para presentaciones',
+            novedad: 'ACTIVO',
+            foto_url: null
+        },
+        {
+            id: 10,
+            tipo_equipo: 'TABLEt',
+            area_dependiente: 'COWORKING',
+            ubicacion_general: 'COWORKING',
+            nombre_responsable: 'Asistente Administrativo',
+            serie: 'SN-TAB-001',
+            marca: 'SAMSUNG',
+            modelo: 'GALAXY TAB S9',
+            placa: 'PLACA-010',
+            estado: 'ACTIVO',
+            observaciones: 'Tablet para visitantes',
+            novedad: 'ACTIVO',
+            foto_url: null
+        },
+        {
+            id: 11,
+            tipo_equipo: 'PC',
+            area_dependiente: 'RECURSOS HUMANOS',
+            ubicacion_general: 'GESTION HUMANA',
+            nombre_responsable: 'Analista RH',
+            serie: 'SN-PC-002',
+            marca: 'HP',
+            modelo: 'PRODESK 600',
+            placa: 'PLACA-011',
+            estado: 'ACTIVO',
+            observaciones: 'Equipo para gestión de personal',
+            novedad: 'ACTIVO',
+            foto_url: null
+        },
+        {
+            id: 12,
+            tipo_equipo: 'MONITOR',
+            area_dependiente: 'COMPRAS',
+            ubicacion_general: 'COMPRAS',
+            nombre_responsable: 'Analista Compras',
+            serie: 'SN-MON-002',
+            marca: 'DELL',
+            modelo: 'ULTRASHARP U2419',
+            placa: 'PLACA-012',
+            estado: 'ACTIVO',
+            observaciones: 'Monitor para cotizaciones',
+            novedad: 'ACTIVO',
+            foto_url: null
+        },
+        {
+            id: 13,
+            tipo_equipo: 'IMPRESORA',
+            area_dependiente: 'CONTABILIDAD',
+            ubicacion_general: 'CONTABILIDAD',
+            nombre_responsable: 'Contador',
+            serie: 'SN-IMP-002',
+            marca: 'BROTHER',
+            modelo: 'HL-L8360CDW',
+            placa: 'PLACA-013',
+            estado: 'ACTIVO',
+            observaciones: 'Impresora contabilidad',
+            novedad: 'ACTIVO',
+            foto_url: null
+        },
+        {
+            id: 14,
+            tipo_equipo: 'LAPTOP',
+            area_dependiente: 'MANTENIMIENTO',
+            ubicacion_general: 'OFICINA DE MANTENIMIENTO',
+            nombre_responsable: 'Jefe Mantenimiento',
+            serie: 'SN-LAP-002',
+            marca: 'LENOVO',
+            modelo: 'THINKPAD T14',
+            placa: 'PLACA-014',
+            estado: 'ACTIVO',
+            observaciones: 'Laptop para supervisiones',
+            novedad: 'ACTIVO',
+            foto_url: null
+        },
+        {
+            id: 15,
+            tipo_equipo: 'TELEFONO',
+            area_dependiente: 'SEGURIDAD',
+            ubicacion_general: 'OFICINA SEGURIDAD',
+            nombre_responsable: 'Jefe Seguridad',
+            serie: 'SN-TEL-002',
+            marca: 'YEALINK',
+            modelo: 'T46S',
+            placa: 'PLACA-015',
+            estado: 'ACTIVO',
+            observaciones: 'Teléfono seguridad',
+            novedad: 'ACTIVO',
+            foto_url: null
+        }
+    ];
+};
+
+
+
 
     // ✅ FUNCIÓN MEJORADA: Exportar a Excel con formato profesional
 const exportarAExcel = async () => {

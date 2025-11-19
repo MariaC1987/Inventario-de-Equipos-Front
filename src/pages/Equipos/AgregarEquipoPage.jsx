@@ -1,0 +1,335 @@
+import React, { useState, useEffect } from 'react';
+import DashboardLayout from '../../components/layout/DashboardLayout';
+import { obtenerEstructura } from '../Dashboard/components/config/estructurasEquipos';
+import './AgregarEquipoPage.css';
+
+const AgregarEquipoPage = () => {
+  const [formData, setFormData] = useState({});
+  const [estructura, setEstructura] = useState(null);
+  const [imagenPreview, setImagenPreview] = useState(null);
+  const [tipoEquipo, setTipoEquipo] = useState('PC');
+  const [loading, setLoading] = useState(false);
+  const [mensaje, setMensaje] = useState('');
+
+  // Inicializar estructura cuando cambia el tipo de equipo
+  useEffect(() => {
+    const estructuraEquipo = obtenerEstructura(tipoEquipo);
+    setEstructura(estructuraEquipo);
+    
+    // Inicializar datos básicos
+    setFormData({
+      tipo_equipo: tipoEquipo,
+      estado: 'ACTIVO',
+      novedad: 'ACTIVO',
+      verificado_por_activos: 'NO'
+    });
+  }, [tipoEquipo]);
+
+  const handleInputChange = (campo, valor) => {
+    setFormData(prev => ({
+      ...prev,
+      [campo]: valor
+    }));
+  };
+
+  const handleImagenChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const imageUrl = e.target.result;
+        setImagenPreview(imageUrl);
+        setFormData(prev => ({
+          ...prev,
+          foto_url: imageUrl,
+          archivo_imagen: file
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+
+
+
+
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+  setLoading(true);
+  setMensaje('');
+
+  try {
+    // Preparar datos completos - GUARDAR EN AMBOS CAMPOS
+    const datosCompletos = {
+      id: Date.now(),
+      fecha_creacion: new Date().toISOString(),
+      estado: 'ACTIVO',
+      novedad: 'ACTIVO',
+      verificado_por_activos: 'NO',
+      ...formData,
+      tipo_equipo: tipoEquipo,
+      foto_url: formData.foto_url || null,
+      // ✅ GUARDAR EN AMBOS CAMPOS PARA COMPATIBILIDAD
+      ubicacion_general: formData.ubicacion_general || '',
+      ubicacion: formData.ubicacion_general || '', // ← Mismo valor en ambos campos
+    };
+
+    console.log('📦 Datos a guardar:', datosCompletos);
+    console.log('📍 Ubicación guardada:', {
+      ubicacion_general: datosCompletos.ubicacion_general,
+      ubicacion: datosCompletos.ubicacion
+    });
+
+    // Guardar en localStorage (luego puedes cambiar por API)
+    const equiposExistentes = JSON.parse(localStorage.getItem('equipos_actualizados') || '[]');
+    const nuevosEquipos = [...equiposExistentes, datosCompletos];
+    localStorage.setItem('equipos_actualizados', JSON.stringify(nuevosEquipos));
+
+    setMensaje('✅ Equipo agregado correctamente');
+    
+    // Limpiar formulario después de guardar
+    setFormData({
+      tipo_equipo: tipoEquipo,
+      estado: 'ACTIVO',
+      novedad: 'ACTIVO',
+      verificado_por_activos: 'NO',
+      ubicacion_general: '' // ← Limpiar también este campo
+    });
+    setImagenPreview(null);
+
+    setTimeout(() => {
+      setMensaje('');
+    }, 3000);
+
+  } catch (error) {
+    console.error('❌ Error al guardar equipo:', error);
+    setMensaje('❌ Error al guardar el equipo');
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+
+
+  const renderCampo = (campo) => {
+    const valor = formData[campo.nombre] || '';
+
+    const renderInput = () => {
+      switch (campo.tipo) {
+        case 'textarea':
+          return (
+            <textarea
+              value={valor}
+              onChange={(e) => handleInputChange(campo.nombre, e.target.value)}
+              placeholder={`Ingrese ${campo.etiqueta.toLowerCase()}...`}
+              rows="4"
+              className="input-agregar-pagina textarea-agregar-pagina"
+            />
+          );
+
+        case 'select':
+          return (
+            <select
+              value={valor}
+              onChange={(e) => handleInputChange(campo.nombre, e.target.value)}
+              className="input-agregar-pagina"
+            >
+              <option value="">Seleccione...</option>
+              {campo.opciones?.map(opcion => (
+                <option key={opcion} value={opcion}>
+                  {opcion}
+                </option>
+              ))}
+            </select>
+          );
+
+        case 'autocomplete':
+          return (
+            <>
+              <input
+                list={`${campo.nombre}-list`}
+                value={valor}
+                onChange={(e) => handleInputChange(campo.nombre, e.target.value)}
+                placeholder={`Seleccione ${campo.etiqueta.toLowerCase()}...`}
+                className="input-agregar-pagina"
+              />
+              <datalist id={`${campo.nombre}-list`}>
+                {campo.opciones?.map(opcion => (
+                  <option key={opcion} value={opcion} />
+                ))}
+              </datalist>
+            </>
+          );
+
+        case 'date':
+          return (
+            <input
+              type="date"
+              value={valor}
+              onChange={(e) => handleInputChange(campo.nombre, e.target.value)}
+              className="input-agregar-pagina"
+            />
+          );
+
+        case 'file':
+          return (
+            <div className="file-upload-container-agregar-pagina">
+              {imagenPreview ? (
+                <div className="image-preview-agregar-pagina">
+                  <img src={imagenPreview} alt="Vista previa" className="preview-image-agregar-pagina" />
+                  <button 
+                    type="button" 
+                    className="remove-image-btn-agregar-pagina"
+                    onClick={() => {
+                      setImagenPreview(null);
+                      handleInputChange(campo.nombre, '');
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              ) : (
+                <div className="file-upload-area-agregar-pagina">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImagenChange}
+                    className="file-input-agregar-pagina"
+                    id={`file-upload-${campo.nombre}`}
+                  />
+                  <label htmlFor={`file-upload-${campo.nombre}`} className="file-upload-label-agregar-pagina">
+                    📷 Subir foto del equipo
+                  </label>
+                </div>
+              )}
+            </div>
+          );
+
+        default:
+          return (
+            <input
+              type="text"
+              value={valor}
+              onChange={(e) => handleInputChange(campo.nombre, e.target.value)}
+              placeholder={`Ingrese ${campo.etiqueta.toLowerCase()}...`}
+              className="input-agregar-pagina"
+            />
+          );
+      }
+    };
+
+    return (
+      <div key={campo.nombre} className={`campo-agregar-pagina ${campo.tipo === 'textarea' ? 'campo-textarea-agregar-pagina' : ''}`}>
+        <label className="etiqueta-agregar-pagina">
+          {campo.etiqueta}:
+          {campo.tipo !== 'file' && <span className="requerido"> *</span>}
+        </label>
+        <div className="valor-agregar-pagina">
+          {renderInput()}
+        </div>
+      </div>
+    );
+  };
+
+  const renderSeccion = (seccion, index) => {
+    return (
+      <div key={index} className="seccion-agregar-pagina">
+        <h3 className="titulo-seccion-agregar-pagina">{seccion.titulo}</h3>
+        <div className="campos-seccion-agregar-pagina">
+          {seccion.campos.map(renderCampo)}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <DashboardLayout>
+      <div className="agregar-equipo-container">
+        <div className="agregar-equipo-header">
+          <h1 className="agregar-equipo-title">📝 Agregar Nuevo Equipo</h1>
+          <p className="agregar-equipo-subtitle">
+            Complete todos los campos para registrar un nuevo equipo en el inventario
+          </p>
+        </div>
+
+        {mensaje && (
+          <div className={`mensaje-alerta ${mensaje.includes('✅') ? 'mensaje-exito' : 'mensaje-error'}`}>
+            {mensaje}
+          </div>
+        )}
+
+        <div className="agregar-equipo-content">
+          <form onSubmit={handleSubmit} className="form-agregar-equipo-pagina">
+            
+            {/* Selector de Tipo de Equipo */}
+            <div className="selector-tipo-agregar-pagina">
+              <label className="label-tipo-agregar">Tipo de Equipo:</label>
+              <select 
+                value={tipoEquipo}
+                onChange={(e) => setTipoEquipo(e.target.value)}
+                className="select-tipo-agregar-pagina"
+              >
+                <option value="PC">Computadora (PC)</option>
+                <option value="RADIO">Radio (General)</option>
+                <option value="RADIOS_SEGURIDAD">Radio (Seguridad)</option>
+                <option value="IMPRESORA">Impresora</option>
+                <option value="MONITOR">Monitor</option>
+                <option value="UPS">UPS</option>
+                <option value="DECODIFICADOR">Decodificador</option>
+                <option value="VARIOS">Varios</option>
+                <option value="CAMARA">Cámara</option>
+                <option value="NV_DVR">NVR / DVR</option>
+                <option value="HUB_RECEPTOR_VIDEO">Hub Receptor Video</option>
+                <option value="RAICECOM">Raicecom</option>
+                <option value="ROUTER_INTERNET">Router Internet</option>
+                <option value="SWITCH">Switch</option>
+                <option value="TELEFONO">Teléfono</option>
+                <option value="TABLET">Tablet</option>
+                <option value="LECTOR_CODIGOS">Lector de Códigos</option>
+              </select>
+            </div>
+
+            {/* Secciones Dinámicas */}
+            {estructura && (
+              <div className="secciones-agregar-pagina">
+                {estructura.secciones.map(renderSeccion)}
+              </div>
+            )}
+
+            {/* Botones de Acción */}
+            <div className="botones-accion-agregar-pagina">
+              <button 
+                type="button" 
+                onClick={() => {
+                    setFormData({
+                        tipo_equipo: tipoEquipo,
+                        estado: 'ACTIVO',
+                        novedad: 'ACTIVO',
+                        verificado_por_activos: 'NO',
+                        ubicacion_general: '' // ← Agregar esto
+                    });
+                    setImagenPreview(null);
+                    setMensaje('');
+                }} 
+                className="btn-cancelar-agregar-pagina"
+                disabled={loading}
+                >
+                🔄 Limpiar
+            </button>
+              <button 
+                type="submit" 
+                className="btn-guardar-agregar-pagina"
+                disabled={loading}
+              >
+                {loading ? '⏳ Guardando...' : '✅ Agregar Equipo'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default AgregarEquipoPage;

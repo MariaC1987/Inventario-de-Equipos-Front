@@ -17,6 +17,9 @@ import BuscarPorUbicacionPage from './pages/Equipos/BuscarPorUbicacionPage'; // 
 import RegistroRapidoPage from './pages/Registro/RegistroRapidoPage';
 import RegistroCompletoPage from './pages/Registro/RegistroCompletoPage';
 import ImprimirActaPage from './pages/Impresion/ImprimirActaPage';
+import AgregarEquipoPage from './pages/Equipos/AgregarEquipoPage';
+import EquiposBajaPage from './pages/Equipos/EquiposBajaPage';
+
 
 // ✅ MOVER AppRoutes DENTRO del componente para que useAuth funcione
 const AppContent = () => {
@@ -61,6 +64,8 @@ const AppContent = () => {
                 <Route path="/registro-rapido" element={<RegistroRapidoPage />} />
                 <Route path="/registro-completo" element={<RegistroCompletoPage />} />
                 <Route path="/imprimir-acta" element={<ImprimirActaPage />} />
+                <Route path="/agregar-equipo" element={<AgregarEquipoPage />} />
+                <Route path="/equipos-baja" element={<EquiposBajaPage />} />
             </Route>
 
             {/* Redirección por defecto */}

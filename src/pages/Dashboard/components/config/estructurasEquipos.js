@@ -505,7 +505,7 @@ DECODIFICADOR: {
       titulo: "📋 Datos Básicos del Equipo",
       campos: [
         { nombre: "tipo_equipo", etiqueta: "Tipo Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+        { nombre: "marca", etiqueta: "Marca", tipo: "select", opciones: ["DIRECTV", "CLARO"] },
         { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
         { nombre: "serie", etiqueta: "Serial", tipo: "text" },
         { nombre: "numero_tarjeta", etiqueta: "Numero Tarjeta", tipo: "text" },
