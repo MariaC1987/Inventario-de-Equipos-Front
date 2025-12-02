@@ -2,28 +2,28 @@
 
 // ✅ LISTA DE UBICACIONES PREDEFINIDAS (la misma que ya tienes)
 export const ubicacionesPredeterminadas = [
-"ADMINISTRACIÓN", "ALMACÉN REPUESTOS", "ACTIVOS FIJOS", "ALMACÉN GENERAL",
+"ADMINISTRACION", "ALMACEN REPUESTOS", "ACTIVOS FIJOS", "ALMACEN GENERAL",
 "ARQUITECTURA", "ASISTENTE GERENCIA", "ASISTENTE SUBGERENCIA", "BBQ",
-"BODEGA", "BODEGA JARDÍN", "BOLOS", "BOMBAS DE AGUA", "BOMBAS PISCINA",
-"CAFETERÍA", "CAMPO 1", "CAMPO 2", "CAMPO PRÁCTICA", "CAPILLA",
+"BODEGA", "BODEGA JARDIN", "BOLOS", "BOMBAS DE AGUA", "BOMBAS PISCINA",
+"CAFETERIA", "CAMPO 1", "CAMPO 2", "CAMPO PRACTICA", "CAPILLA",
 "CHEF ADMINISTRATIVO", "CHEF EJECTIVO", "CLUB", "COCINA", "COCINA PRINCIPAL",
 "COMEDOR", "COMEDOR FUNCIONARIOS", "COMEDOR PRINCIPAL", "COMPRAS", "COWORKING",
-"CUARTO BOMBAS PISCINA", "CUARTO DE TACOS RACK", "CUARTO ELÉCTRICO PARQUEADERO",
-"CUARTO RACK ADMINISTRACIÓN", "CUARTO RACK CAFETERÍA", "CUARTO RACK COCINA",
-"CUARTO RACK COMEDOR PRINCIPAL", "CUARTO TACOS", "CUARTO TÉCNICO ADMON",
+"CUARTO BOMBAS PISCINA", "CUARTO DE TACOS RACK", "CUARTO ELECTRICO PARQUEADERO",
+"CUARTO RACK ADMINISTRACION", "CUARTO RACK CAFETERIA", "CUARTO RACK COCINA",
+"CUARTO RACK COMEDOR PRINCIPAL", "CUARTO TACOS", "CUARTO TECNICO ADMON",
 "DEPORTES", "DIRECTOR MANTENIMIENTO", "EDIFICIO ADMINISTRATIVO", "EVENTOS",
-"GARANTÍA", "GESTIÓN HUMANA", "GUARDERÍA", "GYM", "HELADERÍA", "HÍPICA",
+"GARANTIA", "GESTION HUMANA", "GUARDERIA", "GYM", "HELADERIA", "HIPICA",
 "JEFE CONTABILIDAD", "JEFE STEWART", "MANTENIMIENTO", "MINIMARKET", "OFICINA",
 "OFICINA AYB", "OFICINA BAR", "OFICINA DE MANTENIMIENTO", "OFICINA DE SEGURIDAD",
 "OFICINA DEPORTES", "OFICINA FUTBOL", "OFICINA JEFE STEWARD", "OFICINA MAITRE",
 "OFICINA SDE SISTEMA DE RIEGO CAMPO 1", "OFICINA SEGURIDAD", "OFICINA COSTOS",
-"PARQUEADERO", "PASILLO VESTIER DAMAS", "PASTELERÍA", "PENDIENTE POR ASIGNAR",
-"PORTERÍA", "PUBLICIDAD", "RACK", "RAMPA", "RECEPCIÓN", "REFUGIO CAMPO 2",
-"REFUGIO HÍPICA", "REFUGIO TENIS", "SALÓN", "SEGURIDAD", "SISTEMAS", "SQUASH",
+"PARQUEADERO", "PASILLO VESTIER DAMAS", "PASTELERIA", "PENDIENTE POR ASIGNAR",
+"PORTERIA", "PUBLICIDAD", "RACK", "RAMPA", "RECEPCION", "REFUGIO CAMPO 2",
+"REFUGIO HIPICA", "REFUGIO TENIS", "SALON", "SEGURIDAD", "SISTEMAS", "SQUASH",
 "STARTER", "SUBGERENCIA", "TABERNA", "TENIS", "TIENDA", "VESTIER", "ARCHIVO",
 "AYB", "CARTERA", "CONTABILIDAD", "GERENCIA", "SST", "PROYECTOS", "STEWART",
 "BAR PRINCIPAL", "OFICINA CALIDAD AMBIENTAL", "OFICINA CAJA GENERAL", "IRRIGATION",
-"ADMINISTRACIÓN SEGURIDAD ARMY", "SIN UBICACIÓN", "ENFERMERÍA"
+"ADMINISTRACION SEGURIDAD ARMY", "SIN UBICACIÓN", "ENFERMERIA"
 ];
 
 export const estructurasEquipos = {
@@ -114,7 +114,7 @@ export const estructurasEquipos = {
       {
         titulo: "🔍 Estado y Mantenimiento",
         campos: [
-          { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] },
+          { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"] },
           { nombre: "backup_claro", etiqueta: "Respaldo Claro", tipo: "select", opciones: ["SI", "NO"] },
           { nombre: "limpieza_temporales", etiqueta: "Verificado Limpieza Temporal", tipo: "text" },
           { nombre: "actualizacion_general", etiqueta: "Actualización General", tipo: "text" },
@@ -214,7 +214,7 @@ RADIO: {
     {
       titulo: "📝 Información Adicional",
       campos: [
-        { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"]},
+        { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
         { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
         { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
       ]
@@ -266,7 +266,7 @@ RADIOS_SEGURIDAD: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] }
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"] }
       ]
     },
     {
@@ -340,7 +340,7 @@ IMPRESORA: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"]},
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
         { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
       ]
     },
@@ -407,7 +407,7 @@ MONITOR: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] },
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
         { nombre: "verificado_por_activos", etiqueta: "Verificado", tipo: "text" }
       ]
     },
@@ -481,7 +481,7 @@ UPS: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] },
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
         { nombre: "verificado", etiqueta: "Verificado", tipo: "text" }
       ]
     },
@@ -631,7 +631,7 @@ CAMARA: {
     {
       titulo: "📝 Información Adicional",
       campos: [
-        { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] },
+        { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
         { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
         { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
       ]
@@ -684,7 +684,7 @@ NV_DVR: {
     {
       titulo: "📝 Información Adicional",
       campos: [
-        { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] },
+        { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
         { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
         { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
       ]
@@ -939,7 +939,7 @@ TELEFONO: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA"] }
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]}
       ]
     },
     {
@@ -1019,7 +1019,7 @@ TABLET: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA" ] },
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
         { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
       ]
     },
@@ -1086,7 +1086,7 @@ LECTOR_CODIGOS: {
     {
       titulo: "🔍 Estado y Mantenimiento",
       campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⬜ INACTIVO", "🟡 PENDIENTE", "🟪 MANTENIMENTO","🔴 BAJA" ] },
+        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
         { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
       ]
     },
@@ -1106,6 +1106,7 @@ LECTOR_CODIGOS: {
 
 
 
+
 // ✅ TIPOS DE CAMPO SOPORTADOS
 export const tiposCampo = {
   TEXT: "text",
@@ -1116,15 +1117,137 @@ export const tiposCampo = {
   DATE: "date"
 };
 
-// ✅ Función para obtener estructura por tipo de equipo
+// ✅ FUNCIÓN COMPLETA PARA MAPEAR TIPOS DE LA BD A CATEGORÍAS DE INTERFAZ - CORREGIDA
+export const mapearTipoBDaInterfaz = (tipoBD) => {
+    // ✅ MANEJAR VALORES NULL, UNDEFINED Y STRINGS VACÍOS
+    if (!tipoBD || tipoBD === 'null' || tipoBD === 'undefined' || tipoBD === '') {
+        return 'VARIOS'; // Por defecto para equipos sin tipo
+    }
+
+    const tipo = tipoBD.toString().toUpperCase().trim();
+    
+    const mapeo = {
+        // ========== PC ==========
+        'TODO EN UNO': 'PC',
+        'PORTATIL': 'PC', 
+        'CPU': 'PC',
+        'ESCRITORIO HP': 'PC',
+        'CPU NUC': 'PC',
+        'SERVIDOR': 'PC',
+        'PENDIENTE': 'PC',
+        'CPU MINI PC / TARJETA': 'PC',
+        'CPU MINI PC': 'PC',
+        'CPU MNI PC': 'PC',
+        
+        // ========== RADIO ==========
+        'RADIO': 'RADIO',
+        
+        // ========== RADIOS_SEGURIDAD ==========
+        'RADIOS_SEGURIDAD': 'RADIOS_SEGURIDAD',
+        
+        // ========== IMPRESORA ==========
+        'IMPRESORA DE ETIQUETAS': 'IMPRESORA',
+        'IMPRESORA DIGITAL': 'IMPRESORA',
+        'IMPRESORA ECO TANK': 'IMPRESORA',
+        'IMPRESORA FOTOGRAFICA': 'IMPRESORA',
+        'IMPRESORA FOTOGRAFICA ECO TANK': 'IMPRESORA',
+        'IMPRESORA MATRICIAL': 'IMPRESORA',
+        'IMPRESORA MULTIFUNCIONAL': 'IMPRESORA',
+        'IMPRESORA TERMICA': 'IMPRESORA',
+        'IMPRESORA': 'IMPRESORA',
+        
+        // ========== MONITOR ==========
+        'MONITOR / TELEVISOR': 'MONITOR',
+        'MONITOR INDUSTRIAL': 'MONITOR',
+        'MONITOR': 'MONITOR',
+        
+        // ========== UPS ==========
+        'BANCO DE BATERIAS UPS': 'UPS',
+        'UPS': 'UPS',
+        
+        // ========== DECODIFICADOR ==========
+        'DECODIFICADOR': 'DECODIFICADOR',
+        
+        // ========== VARIOS ==========
+        'ANTENA': 'VARIOS',
+        'BOCINA': 'VARIOS',
+        'MAQUINA PLASTIFICADORA': 'VARIOS',
+        'RECONOCIMIENTO FACIAL': 'VARIOS',
+        'SISTEMA METEOROLOGICO': 'VARIOS',
+        'TECLADO LCD WIRED': 'VARIOS',
+        'EQUIPO': 'VARIOS',
+        'VARIOS': 'VARIOS',
+        
+        // ========== CAMARA ==========
+        'CAMARA': 'CAMARA',
+        'CAMARA / MINIDOMO': 'CAMARA',
+        
+        // ========== NV_DVR ==========
+        'DVR': 'NV_DVR',
+        'NVR': 'NV_DVR',
+        
+        // ========== HUB_RECEPTOR_VIDEO ==========
+        'HUB RECEPTOR VIDEO': 'HUB_RECEPTOR_VIDEO',
+        'HUB': 'HUB_RECEPTOR_VIDEO',
+        
+        // ========== RAICECOM ==========
+        'RAISECOM': 'RAICECOM',
+        'RAICECOM': 'RAICECOM',
+        
+        // ========== ROUTER_INTERNET ==========
+        'ACCESS POINT': 'ROUTER_INTERNET',
+        'FIREWALL': 'ROUTER_INTERNET',
+        'ROUTER': 'ROUTER_INTERNET',
+        'ROUTER INTERNET': 'ROUTER_INTERNET',
+        
+        // ========== SWITCH ==========
+        'SWITCH': 'SWITCH',
+        'SWICTH': 'SWITCH',
+        
+        // ========== TELEFONO ==========
+        'TELEFONO': 'TELEFONO',
+        'TELÉFONO': 'TELEFONO',
+        
+        // ========== TABLET ==========
+        'TABLET': 'TABLET',
+        
+        // ========== LECTOR_CODIGOS ==========
+        'LECTOR DE CODIGOS': 'LECTOR_CODIGOS',
+        'LECTOR CODIGOS': 'LECTOR_CODIGOS'
+    };
+    
+    return mapeo[tipo] || 'VARIOS'; // Por defecto a VARIOS si no se encuentra
+};
+
+
+
+// ✅ FUNCIÓN PARA OBTENER TIPOS ORIGINALES DE LA BD (para mostrar en detalles)
+export const obtenerTipoOriginalBD = (tipoInterfaz) => {
+    // Esta función puede ser útil para mostrar el tipo específico en los modales
+    return tipoInterfaz; // O puedes implementar el mapeo inverso si lo necesitas
+};
+
+
+
+// ✅ Función para obtener estructura por tipo de equipo (MEJORADA)
 export const obtenerEstructura = (tipoEquipo) => {
   if (!tipoEquipo) return estructurasEquipos.PC;
   
+  // Primero normalizar el tipo
   const tipoNormalizado = tipoEquipo.toUpperCase()
     .replace(/\s+/g, '_')
     .replace(/[^A-Z0-9_]/g, '');
     
   return estructurasEquipos[tipoNormalizado] || estructurasEquipos.PC;
+};
+
+// ✅ NUEVA FUNCIÓN: Obtener estructura mapeando desde el tipo de BD
+export const obtenerEstructuraMapeada = (tipoBDEndpoint) => {
+  // Primero mapear el tipo de BD a la categoría de interfaz
+  const tipoInterfaz = mapearTipoBDaInterfaz(tipoBDEndpoint);
+  
+  // Luego obtener la estructura correspondiente
+  return obtenerEstructura(tipoInterfaz);
 };
 
 

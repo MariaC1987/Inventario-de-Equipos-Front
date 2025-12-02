@@ -407,8 +407,344 @@
     align-items: center;
   }
   
+  .btn-ver, .btn-gestionar {/* ===== VARIABLES DE COLOR ===== */
+:root {
+  --green-yellow: #B4BF5E;
+  --dark-vanilla: #CED9A7;
+  --olive-drab: #728C14;
+  --forest-green: #0D4014;
+  --vampire-black: #06090D;
+  --white: #FFFFFF;
+  --light-gray: #F8FAFC;
+  --medium-gray: #E2E8F0;
+  --dark-gray: #4A5568;
+  
+  /* ✅ NUEVOS: Colores para estados de pendientes */
+  --pendiente-instalar: #f59e0b;
+  --pendiente-reparar: #ef4444;
+  --pendiente-gestionar: #3b82f6;
+  --informacion-incompleta: #8b5cf6;
+  --sin-responsable: #ec4899;
+  --sin-ubicacion: #f97316;
+  --datos-incompletos: #6366f1;
+  --pendiente-revisar: #6b7280;
+}
+
+/* ===== MEJORAS PARA LOS BADGES DE ESTADO ===== */
+.estado-badge {
+  color: var(--white);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(6, 9, 13, 0.2);
+  text-align: center;
+  min-width: 120px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ===== MEJORAS PARA LAS CARDS DE EQUIPOS ===== */
+.equipo-card {
+  border: 2px solid var(--dark-vanilla);
+  border-radius: 15px;
+  padding: 25px;
+  background: linear-gradient(135deg, var(--white) 0%, var(--light-gray) 100%);
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(6, 9, 13, 0.08);
+  min-height: 280px; /* ✅ Aumentado para mejor espaciado */
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ✅ NUEVO: Indicador de urgencia en borde superior */
+.equipo-card[data-urgencia="alta"] {
+  border-top: 4px solid var(--pendiente-reparar);
+}
+
+.equipo-card[data-urgencia="media"] {
+  border-top: 4px solid var(--pendiente-instalar);
+}
+
+.equipo-card[data-urgencia="baja"] {
+  border-top: 4px solid var(--pendiente-gestionar);
+}
+
+/* ===== MEJORAS PARA LA INFORMACIÓN DEL EQUIPO ===== */
+.equipo-info {
+  margin-bottom: 20px;
+  flex: 1;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--dark-vanilla);
+  align-items: center;
+}
+
+.label {
+  font-weight: 600;
+  color: var(--forest-green);
+  font-size: 0.9rem;
+  min-width: 120px;
+}
+
+.value {
+  color: var(--vampire-black);
+  font-weight: 500;
+  font-size: 0.9rem;
+  text-align: right;
+  flex: 1;
+  margin-left: 10px;
+}
+
+/* ✅ MEJORADO: Sección de observaciones */
+.observaciones {
+  background: linear-gradient(135deg, #FEF5E7 0%, #FED7AA 100%);
+  padding: 15px;
+  border-radius: 10px;
+  margin: 15px 0;
+  border-left: 4px solid #F59E0B;
+  font-size: 0.85rem;
+  color: #744210;
+}
+
+.observaciones strong {
+  display: block;
+  margin-bottom: 8px;
+  color: #92400E;
+  font-size: 0.9rem;
+}
+
+.observaciones p {
+  margin: 0 0 6px 0;
+  line-height: 1.4;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.observaciones p:last-child {
+  margin-bottom: 0;
+}
+
+/* ===== MEJORAS PARA LOS BOTONES ===== */
+.equipo-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+  justify-content: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--dark-vanilla);
+}
+
+.btn-ver, .btn-gestionar {
+  flex: 1;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(6, 9, 13, 0.15);
+  max-width: 140px;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-ver {
+  background: var(--olive-drab);
+  color: var(--white);
+  border: 2px solid var(--olive-drab);
+}
+
+.btn-ver:hover {
+  background: var(--forest-green);
+  border-color: var(--forest-green);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(114, 140, 20, 0.4);
+}
+
+.btn-gestionar {
+  background: linear-gradient(135deg, var(--forest-green) 0%, #1a5c23 100%);
+  color: var(--white);
+  border: 2px solid var(--forest-green);
+}
+
+.btn-gestionar:hover {
+  background: linear-gradient(135deg, #1a5c23 0%, #0D4014 100%);
+  border-color: var(--forest-green);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(13, 64, 20, 0.4);
+}
+
+/* ===== MEJORAS PARA EL ESTADO "NO HAY EQUIPOS" ===== */
+.no-equipos {
+  text-align: center;
+  color: var(--dark-gray);
+  padding: 4rem 2rem;
+  background: linear-gradient(135deg, var(--light-gray) 0%, var(--dark-vanilla) 100%);
+  border-radius: 15px;
+  border: 3px dashed var(--green-yellow);
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.success-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+
+.no-equipos p {
+  font-size: 1.3rem;
+  margin: 0 0 1rem 0;
+  color: var(--forest-green);
+  font-weight: 600;
+}
+
+.sub-message {
+  font-size: 1rem !important;
+  color: var(--olive-drab) !important;
+  font-style: italic;
+}
+
+/* ===== MEJORAS PARA LA SECCIÓN DE PROGRESO ===== */
+.progress-card {
+  background: linear-gradient(135deg, var(--white) 0%, var(--light-gray) 100%);
+  padding: 25px;
+  border-radius: 15px;
+  border-left: 6px solid var(--green-yellow);
+  box-shadow: 0 4px 15px rgba(6, 9, 13, 0.08);
+  transition: transform 0.3s ease;
+  border: 2px solid var(--dark-vanilla);
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--green-yellow), var(--olive-drab));
+}
+
+/* ===== MEJORAS RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .equipo-header {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  
+  .estado-badge {
+    align-self: flex-start;
+  }
+  
+  .info-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  
+  .value {
+    text-align: left;
+    margin-left: 0;
+  }
+  
+  .equipo-actions {
+    flex-direction: column;
+  }
+  
   .btn-ver, .btn-gestionar {
     max-width: 100%;
     width: 100%;
   }
 }
+
+/* ===== MEJORAS PARA SCROLL ===== */
+.dashboard-page-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dashboard-page-content::-webkit-scrollbar-track {
+  background: var(--light-gray);
+  border-radius: 4px;
+}
+
+.dashboard-page-content::-webkit-scrollbar-thumb {
+  background: var(--dark-vanilla);
+  border-radius: 4px;
+}
+
+.dashboard-page-content::-webkit-scrollbar-thumb:hover {
+  background: var(--green-yellow);
+}
+
+/* ===== NUEVO: Indicadores de prioridad ===== */
+.prioridad-alta {
+  position: relative;
+}
+
+.prioridad-alta::after {
+  content: '🔥';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 1.2rem;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+/* ===== Scrollbars finos y con colores consistentes ===== */
+.dashboard-page-content::-webkit-scrollbar {
+  width: 1px;
+}
+.dashboard-page-content::-webkit-scrollbar-track {
+  background: var(--light-gray);
+  border-radius: 4px;
+}
+.dashboard-page-content::-webkit-scrollbar-thumb {
+  background: var(--dark-vanilla);
+  border-radius: 4px;
+}
+.dashboard-page-content::-webkit-scrollbar-thumb:hover {
+  background: var(--green-yellow);
+}
+  

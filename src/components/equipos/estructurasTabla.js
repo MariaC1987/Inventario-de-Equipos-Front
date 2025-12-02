@@ -1,11 +1,11 @@
-// Estructuras completas de tablas para todos los equipos - NOMBRES EXACTOS DEL BACKEND
+// Estructuras completas de tablas para todos los equipos - NOMBRES EN MINÚSCULAS PARA COINCIDIR CON BACKEND
 export const estructurasTabla = {
-  // ===== PC =====
+  // ===== PC ===== (TABLA: PC)
   'PC': [
     { campo: 'nombre_equipo', label: 'NOMBRE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'ip', label: 'IP DEL EQUIPO', tipo: 'texto', fija: false },
-    { campo: 'ubicacion_general', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECÍFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
@@ -50,11 +50,11 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== RADIO =====
+  // ===== RADIO ===== (TABLA: Radios)
   'RADIO': [
     { campo: 'nombre', label: 'NOMBRE', tipo: 'texto', fija: false },
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
-    { campo: 'ubicacion_general', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
@@ -72,26 +72,27 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== RADIOS SEGURIDAD =====
+  // ===== RADIOS SEGURIDAD ===== (TABLA: Radios_Seguridad)
   'RADIOS_SEGURIDAD': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
-    { campo: 'ubicacion_general', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
     { campo: 'serie', label: 'SERIAL', tipo: 'texto', fija: true },
     { campo: 'placa', label: 'PLACA', tipo: 'texto', fija: false },
     { campo: 'area_dependiente', label: 'ÁREA DEPENDIENTE', tipo: 'texto', fija: true },
+    { campo: 'estado', label: 'ESTADO', tipo: 'estado', fija: false },
     { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== IMPRESORA =====
+  // ===== IMPRESORA ===== (TABLA: Impresoras)
   'IMPRESORA': [
     { campo: 'nombre', label: 'NOMBRE', tipo: 'texto', fija: false },
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'ip', label: 'IP DEL EQUIPO', tipo: 'texto', fija: false },
-    { campo: 'ubicacion_general', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
@@ -111,11 +112,11 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== MONITOR =====
+  // ===== MONITOR ===== (TABLA: Monitor)
   'MONITOR': [
     { campo: 'nombre_responsable', label: 'NOMBRE RESPONSABLE', tipo: 'texto', fija: true },
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
-    { campo: 'ubicacion_general', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
@@ -126,16 +127,16 @@ export const estructurasTabla = {
     { campo: 'area_dependiente', label: 'ÁREA DEPENDIENTE', tipo: 'texto', fija: true },
     { campo: 'ubicacion_anterior', label: 'UBICACIÓN ANTERIOR', tipo: 'texto', fija: false },
     { campo: 'estado', label: 'ESTADO', tipo: 'estado', fija: false },
-    { campo: 'verificado_por_activos', label: 'VERIFICADO', tipo: 'boolean', fija: false },
+    { campo: 'verificado', label: 'VERIFICADO', tipo: 'boolean', fija: false },
     { campo: 'novedad', label: 'NOVEDAD', tipo: 'texto', fija: false },
     { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== UPS =====
+  // ===== UPS ===== (TABLA: Ups)
   'UPS': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
-    { campo: 'ubicacion_general', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
@@ -155,7 +156,7 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== DECODIFICADOR =====
+  // ===== DECODIFICADOR ===== (TABLA: Decodificadores - USA Ubicacion NO Ubicacion_General)
   'DECODIFICADOR': [
     { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
@@ -170,7 +171,7 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== VARIOS =====
+  // ===== VARIOS ===== (TABLA: Varios - USA Ubicacion NO Ubicacion_General)
   'VARIOS': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'ip', label: 'IP DEL EQUIPO', tipo: 'texto', fija: false },
@@ -185,7 +186,7 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== CAMARA =====
+  // ===== CAMARA ===== (TABLA: Camaras - USA Ubicacion NO Ubicacion_General)
   'CAMARA': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'ubicacion', label: 'UBICACIÓN', tipo: 'texto', fija: true },
@@ -200,7 +201,7 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== NV_DVR =====
+  // ===== NV_DVR ===== (TABLA: NV_DVR - USA Ubicacion NO Ubicacion_General)
   'NV_DVR': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'ubicacion', label: 'UBICACIÓN', tipo: 'texto', fija: true },
@@ -210,13 +211,13 @@ export const estructurasTabla = {
     { campo: 'serie', label: 'SERIAL', tipo: 'texto', fija: true },
     { campo: 'ip', label: 'IP DEL EQUIPO', tipo: 'texto', fija: false },
     { campo: 'placa', label: 'PLACA', tipo: 'texto', fija: false },
-    { campo: 'dependencia', label: 'DEPENDENCIA', tipo: 'texto', fija: false },
+    { campo: 'dependencias', label: 'DEPENDENCIA', tipo: 'texto', fija: false },
     { campo: 'novedad', label: 'NOVEDAD', tipo: 'texto', fija: false },
     { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== HUB_RECEPTOR_VIDEO =====
+  // ===== HUB_RECEPTOR_VIDEO ===== (TABLA: HUB - USA Ubicacion NO Ubicacion_General)
   'HUB_RECEPTOR_VIDEO': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'ubicacion', label: 'UBICACIÓN', tipo: 'texto', fija: true },
@@ -230,7 +231,7 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== RAICECOM =====
+  // ===== RAICECOM ===== (TABLA: Raicecom - USA Ubicacion NO Ubicacion_General)
   'RAICECOM': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'ubicacion', label: 'UBICACIÓN', tipo: 'texto', fija: true },
@@ -244,7 +245,7 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== ROUTER_INTERNET =====
+  // ===== ROUTER_INTERNET ===== (TABLA: ROUTER_INTERNET - USA Ubicacion NO Ubicacion_General)
   'ROUTER_INTERNET': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'ubicacion', label: 'UBICACIÓN', tipo: 'texto', fija: true },
@@ -258,7 +259,7 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== SWITCH =====
+  // ===== SWITCH ===== (TABLA: Switch - USA Ubicacion NO Ubicacion_General)
   'SWITCH': [
     { campo: 'ubicacion', label: 'UBICACIÓN', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
@@ -274,7 +275,7 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== TELEFONO =====
+  // ===== TELEFONO ===== (TABLA: Telefonos - USA Ubicacion NO Ubicacion_General)
   'TELEFONO': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
@@ -292,11 +293,11 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== TABLET =====
+  // ===== TABLET ===== (TABLA: Tablets)
   'TABLET': [
     { campo: 'nombre', label: 'NOMBRE', tipo: 'texto', fija: false },
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
-    { campo: 'ubicacion_general', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
@@ -321,7 +322,7 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== LECTOR_CODIGOS =====
+  // ===== LECTOR_CODIGOS ===== (TABLA: Lector_Codigos - USA Ubicacion NO Ubicacion_General)
   'LECTOR_CODIGOS': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },

@@ -1158,3 +1158,96 @@
 .lista-equipos-reemplazo::-webkit-scrollbar-thumb:hover {
   background: var(--olive-drab);
 }
+
+
+/* Estilos para la columna de usuario que dio de baja */
+.usuario-baja-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px;
+    background: var(--light-gray);
+    border-radius: 8px;
+    border: 1px solid var(--medium-gray);
+    text-align: center;
+}
+
+.usuario-avatar {
+    font-size: 1.2rem;
+    display: block;
+}
+
+.usuario-nombre {
+    font-weight: 600;
+    color: var(--forest-green);
+    font-size: 0.75rem;
+}
+
+.usuario-rol {
+    font-size: 0.7rem;
+    color: var(--dark-gray);
+    opacity: 0.8;
+    font-style: italic;
+}
+
+.usuario-baja-desconocido {
+    color: var(--dark-gray);
+    font-size: 0.8rem;
+    opacity: 0.7;
+    font-style: italic;
+    background: var(--light-gray);
+    padding: 6px 10px;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+
+/* Estilos para la columna de usuario que dio de baja */
+.usuario-baja-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px;
+    background: var(--light-gray);
+    border-radius: 8px;
+    border: 1px solid var(--medium-gray);
+    text-align: center;
+    min-height: 60px;
+    justify-content: center;
+}
+
+.usuario-avatar {
+    font-size: 1.2rem;
+    display: block;
+}
+
+.usuario-nombre {
+    font-weight: 600;
+    color: var(--forest-green);
+    font-size: 0.75rem;
+}
+
+.usuario-rol {
+    font-size: 0.7rem;
+    color: var(--dark-gray);
+    opacity: 0.8;
+    font-style: italic;
+}
+
+.usuario-baja-desconocido {
+    color: var(--dark-gray);
+    font-size: 0.8rem;
+    opacity: 0.7;
+    font-style: italic;
+    background: var(--light-gray);
+    padding: 10px;
+    border-radius: 6px;
+    display: inline-block;
+    text-align: center;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

@@ -31,15 +31,14 @@
   overflow: hidden;
   margin-left: 280px; /* Ancho del sidebar expandido */
   transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  width: calc(100vw - 280px); /* Forzar ancho calculado */
+  width: calc(100vw - 280px);
 }
 
 /* Cuando el sidebar está colapsado */
 .dashboard-main-content.sidebar-collapsed {
-  margin-left: 80px; /* Ancho del sidebar colapsado */
-  width: calc(100vw - 80px); /* Forzar ancho calculado */
+  margin-left: 100px; /* ✅ Aumentado de 80px a 100px */
+  width: calc(100vw - 100px); /* ✅ Ajustado al nuevo ancho */
 }
-
 /* ===== CONTENT AREA ===== */
 .dashboard-content-area {
   flex: 1;

@@ -524,7 +524,7 @@
   width: 80px;
 }
 
-/* ===== BADGES Y ESTADOS ===== */
+/* ===== BADGES DE ESTADO MEJORADOS ===== */
 .badge-estado {
   padding: 4px 8px;
   border-radius: 12px;
@@ -533,28 +533,44 @@
   text-transform: uppercase;
   display: inline-block;
   text-align: center;
-  min-width: 80px;
+  min-width: 80px; /* Aumenté esto para que quepan los textos */
+  letter-spacing: 0.5px;
+  border: 1px solid transparent; /* ✅ CORREGIDO: usar border, no border-color */
 }
 
-.badge-estado.activo,
-.badge-estado.en-funcionamiento,
-.badge-estado.bueno {
-  background: #D1FAE5;
-  color: #065F46;
-  border: 1px solid #A7F3D0;
+/* 🟢 ACTIVO - Verde */
+.badge-estado.activo {
+    background: #D1FAE5;
+    color: #065F46;
+    border-color: #10B981; /* ✅ Solo el color, no "1px solid" */
 }
 
+/* 🟡 PENDIENTE - Amarillo */
 .badge-estado.pendiente {
-  background: #FEF3C7;
-  color: #92400e;
-  border: 1px solid #FDE68A;
+    background: #FEF3C7;
+    color: #92400E;
+    border-color: #F59E0B;
 }
 
-.badge-estado.en-reparacion,
+/* 🔴 BAJA - Rojo */
+.badge-estado.baja {
+    background: #FFC7D5;
+    color: #C32349;
+    border-color: #750D1C;
+}
+
+/* 🟣 MANTENIMIENTO - Morado/Lila */
 .badge-estado.mantenimiento {
-  background: #FEE2E2;
-  color: #991B1B;
-  border: 1px solid #FECACA;
+  background: #e6d8ff;
+  color: #75619D;
+  border-color: #3F2A52;
+}
+
+/* ⚫ INACTIVO - Gris oscuro */
+.badge-estado.inactivo {
+  background: #f3f8fb;
+  color: #828C92;
+  border-color: #676663;
 }
 
 .badge-boolean {
@@ -1059,3 +1075,5 @@
     height: 350px;
   }
 }
+
+

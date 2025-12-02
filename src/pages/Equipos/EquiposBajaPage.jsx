@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/layout/DashboardLayout';
 import ModalEmergente from '../Dashboard/components/ModalEmergente';
+import { useAuth } from '../../contexts/AuthContext';
+import apiService from '../../services/apiService';
 import './EquiposBajaPage.css';
 
 const EquiposBajaPage = () => {
+    const { user } = useAuth();
     const [equiposBaja, setEquiposBaja] = useState([]);
     const [equiposActivos, setEquiposActivos] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
     const [modalDetallesAbierto, setModalDetallesAbierto] = useState(false);
     const [modalReemplazoAbierto, setModalReemplazoAbierto] = useState(false);
     const [modalEstadoAbierto, setModalEstadoAbierto] = useState(false);
@@ -14,35 +18,57 @@ const EquiposBajaPage = () => {
     const [equipoEditandoReemplazo, setEquipoEditandoReemplazo] = useState(null);
     const [equipoEditandoEstado, setEquipoEditandoEstado] = useState(null);
 
+    // ✅ NUEVA FUNCIÓN: Cargar equipos de baja desde API REAL
+    const cargarEquiposBajaDesdeAPI = async () => {
+        try {
+            setLoading(true);
+            setError('');
+            
+            console.log('🔍 Cargando equipos de baja desde API...');
+            
+            // ✅ Obtener equipos de baja desde la API
+            const equiposBajaAPI = await apiService.listarEquiposBaja();
+            console.log('✅ Equipos de baja cargados desde API:', equiposBajaAPI.length);
+            
+            setEquiposBaja(equiposBajaAPI);
+            
+        } catch (err) {
+            console.error('❌ Error cargando equipos de baja desde API:', err);
+            setError('Error al cargar los equipos de baja: ' + err.message);
+            setEquiposBaja([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // ✅ NUEVA FUNCIÓN: Cargar equipos activos desde API REAL
+    const cargarEquiposActivosDesdeAPI = async () => {
+        try {
+            console.log('🔍 Cargando equipos activos desde API...');
+            
+            // ✅ Obtener equipos activos desde la API
+            const equiposActivosAPI = await apiService.obtenerTodosLosEquipos();
+            console.log('✅ Equipos activos cargados desde API:', equiposActivosAPI.length);
+            
+            setEquiposActivos(equiposActivosAPI);
+            
+        } catch (err) {
+            console.error('❌ Error cargando equipos activos desde API:', err);
+            // No mostramos error aquí para no interrumpir la carga principal
+        }
+    };
+
     // Cargar equipos de baja y activos
     useEffect(() => {
-        const cargarDatos = () => {
-            try {
-                setLoading(true);
-                
-                // Cargar equipos de baja
-                const equiposBajaGuardados = localStorage.getItem('equipos_baja') || '[]';
-                const equiposBajaParseados = JSON.parse(equiposBajaGuardados);
-                setEquiposBaja(equiposBajaParseados);
-                
-                // Cargar equipos activos para el modal de reemplazo
-                const equiposActivosGuardados = localStorage.getItem('equipos_actualizados') || '[]';
-                const equiposActivosParseados = JSON.parse(equiposActivosGuardados);
-                setEquiposActivos(equiposActivosParseados);
-                
-            } catch (error) {
-                console.error('Error cargando datos:', error);
-                setEquiposBaja([]);
-                setEquiposActivos([]);
-            } finally {
-                setLoading(false);
-            }
+        const cargarDatos = async () => {
+            await cargarEquiposBajaDesdeAPI();
+            await cargarEquiposActivosDesdeAPI();
         };
 
         cargarDatos();
     }, []);
 
-    // ActionMenu MEJORADO con modal para estado
+    // ActionMenu MEJORADO con operaciones API REAL
     const ActionMenu = ({ itemId, itemData }) => {
         const [isOpen, setIsOpen] = useState(false);
         const menuRef = React.useRef(null);
@@ -62,6 +88,17 @@ const EquiposBajaPage = () => {
 
             document.addEventListener('mousedown', handleClickOutside);
             return () => document.removeEventListener('mousedown', handleClickOutside);
+        }, []);
+
+        useEffect(() => {
+            const handleScroll = () => {
+                setIsOpen(false);
+            };
+    
+            window.addEventListener('scroll', handleScroll, true);
+            return () => {
+                window.removeEventListener('scroll', handleScroll, true);
+            };
         }, []);
 
         const getDropdownStyle = () => {
@@ -96,7 +133,8 @@ const EquiposBajaPage = () => {
             setIsOpen(false);
         };
 
-        const handleQuitarBaja = () => {
+        // ✅ FUNCIÓN MEJORADA: Restaurar equipo usando API REAL
+        const handleQuitarBaja = async () => {
             const confirmar = window.confirm(
                 `¿Estás seguro de que quieres restaurar este equipo?\n\n` +
                 `Equipo: ${itemData.tipo_equipo || 'N/A'}\n` +
@@ -107,24 +145,30 @@ const EquiposBajaPage = () => {
             if (!confirmar) return;
 
             try {
-                // 1. Remover de equipos_baja
-                const nuevosEquiposBaja = equiposBaja.filter(equipo => equipo.id !== itemData.id);
-                setEquiposBaja(nuevosEquiposBaja);
-                localStorage.setItem('equipos_baja', JSON.stringify(nuevosEquiposBaja));
+                // ✅ USAR LA API REAL PARA RESTAURAR EQUIPO
+                // Nota: Necesitarías implementar un endpoint para restaurar equipos
+                // Por ahora, usamos una actualización que cambie el estado a ACTIVO
+                const resultado = await apiService.actualizarEquipo(
+                    itemData.serie,
+                    {
+                        estado: 'ACTIVO',
+                        fecha_baja: null,
+                        equipo_reemplazo: null
+                    }
+                );
 
-                // 2. Agregar a equipos_actualizados (sin los campos de baja)
-                const { fecha_baja, ubicacion_anterior, ubicacion_actual, equipo_reemplazo, estado_baja, motivo_baja, ...equipoRestaurado } = itemData;
+                console.log('✅ Equipo restaurado via API:', resultado);
                 
-                const equiposActuales = JSON.parse(localStorage.getItem('equipos_actualizados') || '[]');
-                const nuevosEquiposActivos = [...equiposActuales, equipoRestaurado];
-                localStorage.setItem('equipos_actualizados', JSON.stringify(nuevosEquiposActivos));
-
+                // Recargar las listas
+                await cargarEquiposBajaDesdeAPI();
+                await cargarEquiposActivosDesdeAPI();
+                
                 setIsOpen(false);
                 alert('✅ Equipo restaurado correctamente. Volverá a aparecer en las páginas principales.');
 
             } catch (error) {
-                console.error('Error restaurando equipo:', error);
-                alert('❌ Error al restaurar el equipo.');
+                console.error('❌ Error restaurando equipo:', error);
+                alert('❌ Error al restaurar el equipo: ' + error.message);
             }
         };
 
@@ -165,12 +209,13 @@ const EquiposBajaPage = () => {
         );
     };
 
-    // Modal para asignar reemplazo - VERSIÓN MEJORADA Y CORREGIDA
+    // ✅ MODAL MEJORADO: Asignar reemplazo usando API REAL
     const ModalReemplazo = ({ isOpen, onClose, equipo, equiposDisponibles }) => {
         const [equipoSeleccionado, setEquipoSeleccionado] = useState('');
         const [filtroBusqueda, setFiltroBusqueda] = useState('');
         const [filtroTipo, setFiltroTipo] = useState('');
         const [mostrarSoloMismoTipo, setMostrarSoloMismoTipo] = useState(true);
+        const [guardando, setGuardando] = useState(false);
         
         if (!isOpen || !equipo) return null;
 
@@ -189,52 +234,64 @@ const EquiposBajaPage = () => {
                     (equipoDisponible.placa && equipoDisponible.placa.toLowerCase().includes(termino)) ||
                     (equipoDisponible.marca && equipoDisponible.marca.toLowerCase().includes(termino)) ||
                     (equipoDisponible.modelo && equipoDisponible.modelo.toLowerCase().includes(termino)) ||
-                    (equipoDisponible.ubicacion_general && equipoDisponible.ubicacion_general.toLowerCase().includes(termino))
+                    (equipoDisponible.ubicacion && equipoDisponible.ubicacion.toLowerCase().includes(termino))
                 );
             }
             
             return true;
         });
 
-        // Ordenar equipos: primero los del mismo tipo, luego por fecha (más recientes primero)
+        // Ordenar equipos: primero los del mismo tipo, luego por serie
         const equiposOrdenados = [...equiposFiltrados].sort((a, b) => {
             // Priorizar equipos del mismo tipo
             if (a.tipo_equipo === equipo.tipo_equipo && b.tipo_equipo !== equipo.tipo_equipo) return -1;
             if (a.tipo_equipo !== equipo.tipo_equipo && b.tipo_equipo === equipo.tipo_equipo) return 1;
             
-            // Luego ordenar por fecha (más recientes primero)
-            const fechaA = a.fecha_creacion ? new Date(a.fecha_creacion) : new Date(0);
-            const fechaB = b.fecha_creacion ? new Date(b.fecha_creacion) : new Date(0);
-            return fechaB - fechaA;
+            // Luego ordenar por serie
+            return (a.serie || '').localeCompare(b.serie || '');
         });
 
         // Obtener tipos únicos para el filtro
         const tiposUnicos = [...new Set(equiposDisponibles.map(e => e.tipo_equipo))].sort();
 
-        const handleGuardarReemplazo = () => {
+        // ✅ FUNCIÓN MEJORADA: Guardar reemplazo usando API REAL
+        const handleGuardarReemplazo = async () => {
             if (!equipoSeleccionado) {
                 alert('Por favor selecciona un equipo reemplazante');
                 return;
             }
 
-            const equipoSeleccionadoData = equiposDisponibles.find(e => e.serie === equipoSeleccionado);
-            
-            const equiposActualizados = equiposBaja.map(e => 
-                e.id === equipo.id ? { 
-                    ...e, 
-                    equipo_reemplazo: equipoSeleccionado,
-                    equipo_reemplazo_info: equipoSeleccionadoData // Guardar info completa del reemplazo
-                } : e
-            );
-            
-            setEquiposBaja(equiposActualizados);
-            localStorage.setItem('equipos_baja', JSON.stringify(equiposActualizados));
-            
-            onClose();
-            setEquipoSeleccionado('');
-            setFiltroBusqueda('');
-            setFiltroTipo('');
-            alert('✅ Reemplazo asignado correctamente');
+            try {
+                setGuardando(true);
+                
+                const equipoSeleccionadoData = equiposDisponibles.find(e => e.serie === equipoSeleccionado);
+                
+                // ✅ USAR LA API REAL PARA ACTUALIZAR EL REEMPLAZO
+                const resultado = await apiService.actualizarEquipo(
+                    equipo.serie,
+                    {
+                        equipo_reemplazo: equipoSeleccionado,
+                        // También podemos actualizar otros campos si es necesario
+                    }
+                );
+
+                console.log('✅ Reemplazo asignado via API:', resultado);
+                
+                // Recargar la lista de equipos de baja
+                await cargarEquiposBajaDesdeAPI();
+                
+                onClose();
+                setEquipoSeleccionado('');
+                setFiltroBusqueda('');
+                setFiltroTipo('');
+                alert('✅ Reemplazo asignado correctamente');
+                
+            } catch (error) {
+                console.error('❌ Error asignando reemplazo:', error);
+                alert('❌ Error al asignar el reemplazo: ' + error.message);
+            } finally {
+                setGuardando(false);
+            }
         };
 
         // Función para obtener badge de tipo
@@ -247,25 +304,13 @@ const EquiposBajaPage = () => {
             );
         };
 
-        // Función para formatear fecha relativa
-        const getFechaRelativa = (fechaString) => {
-            if (!fechaString) return 'Fecha no disponible';
-            
-            try {
-                const fecha = new Date(fechaString);
-                const ahora = new Date();
-                const diffTiempo = ahora - fecha;
-                const diffDias = Math.floor(diffTiempo / (1000 * 60 * 60 * 24));
-                
-                if (diffDias === 0) return '🆕 Hoy';
-                if (diffDias === 1) return 'Ayer';
-                if (diffDias < 7) return `Hace ${diffDias} días`;
-                if (diffDias < 30) return `Hace ${Math.floor(diffDias / 7)} semana${Math.floor(diffDias / 7) > 1 ? 's' : ''}`;
-                
-                return fecha.toLocaleDateString('es-ES');
-            } catch {
-                return 'Fecha no disponible';
-            }
+        // Función para formatear información del equipo
+        const getInfoEquipo = (equipoDisponible) => {
+            return {
+                ubicacion: equipoDisponible.ubicacion || 'No especificada',
+                responsable: equipoDisponible.responsable || 'No asignado',
+                placa: equipoDisponible.placa || null
+            };
         };
 
         return (
@@ -283,7 +328,7 @@ const EquiposBajaPage = () => {
                                 <div><strong>Tipo:</strong> {equipo.tipo_equipo}</div>
                                 <div><strong>Marca/Modelo:</strong> {equipo.marca} {equipo.modelo}</div>
                                 <div><strong>Serial:</strong> {equipo.serie}</div>
-                                <div><strong>Ubicación anterior:</strong> {equipo.ubicacion_anterior || equipo.ubicacion_general}</div>
+                                <div><strong>Ubicación anterior:</strong> {equipo.ubicacion_anterior || equipo.ubicacion}</div>
                             </div>
                         </div>
                         
@@ -342,57 +387,57 @@ const EquiposBajaPage = () => {
 
                         {/* Lista de equipos disponibles */}
                         <div className="lista-equipos-reemplazo">
-                            {equiposOrdenados.map(equipoDisponible => (
-                                <div 
-                                    key={equipoDisponible.id} 
-                                    className={`card-equipo-reemplazo ${
-                                        equipoSeleccionado === equipoDisponible.serie ? 'seleccionado' : ''
-                                    } ${
-                                        equipoDisponible.tipo_equipo === equipo.tipo_equipo ? 'mismo-tipo' : 'tipo-diferente'
-                                    }`}
-                                    onClick={() => setEquipoSeleccionado(equipoDisponible.serie)}
-                                >
-                                    <div className="card-header">
-                                        <div className="info-principal">
-                                            <strong>{equipoDisponible.marca} {equipoDisponible.modelo}</strong>
-                                            <span className="serial">{equipoDisponible.serie}</span>
-                                        </div>
-                                        <div className="badges">
-                                            {getBadgeTipo(equipoDisponible.tipo_equipo)}
-                                            <span className="badge-fecha">
-                                                {getFechaRelativa(equipoDisponible.fecha_creacion)}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="card-details">
-                                        <div className="detalle">
-                                            <span className="label">📍 Ubicación:</span>
-                                            <span className="valor">{equipoDisponible.ubicacion_general || 'No especificada'}</span>
-                                        </div>
-                                        <div className="detalle">
-                                            <span className="label">👤 Responsable:</span>
-                                            <span className="valor">{equipoDisponible.nombre_responsable || 'No asignado'}</span>
-                                        </div>
-                                        {equipoDisponible.placa && (
-                                            <div className="detalle">
-                                                <span className="label">🏷️ Placa:</span>
-                                                <span className="valor">{equipoDisponible.placa}</span>
+                            {equiposOrdenados.map(equipoDisponible => {
+                                const info = getInfoEquipo(equipoDisponible);
+                                return (
+                                    <div 
+                                        key={equipoDisponible.serie} 
+                                        className={`card-equipo-reemplazo ${
+                                            equipoSeleccionado === equipoDisponible.serie ? 'seleccionado' : ''
+                                        } ${
+                                            equipoDisponible.tipo_equipo === equipo.tipo_equipo ? 'mismo-tipo' : 'tipo-diferente'
+                                        }`}
+                                        onClick={() => setEquipoSeleccionado(equipoDisponible.serie)}
+                                    >
+                                        <div className="card-header">
+                                            <div className="info-principal">
+                                                <strong>{equipoDisponible.marca} {equipoDisponible.modelo}</strong>
+                                                <span className="serial">{equipoDisponible.serie}</span>
                                             </div>
-                                        )}
+                                            <div className="badges">
+                                                {getBadgeTipo(equipoDisponible.tipo_equipo)}
+                                            </div>
+                                        </div>
+                                        
+                                        <div className="card-details">
+                                            <div className="detalle">
+                                                <span className="label">📍 Ubicación:</span>
+                                                <span className="valor">{info.ubicacion}</span>
+                                            </div>
+                                            <div className="detalle">
+                                                <span className="label">👤 Responsable:</span>
+                                                <span className="valor">{info.responsable}</span>
+                                            </div>
+                                            {info.placa && (
+                                                <div className="detalle">
+                                                    <span className="label">🏷️ Placa:</span>
+                                                    <span className="valor">{info.placa}</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                        
+                                        <div className="card-seleccion">
+                                            <input
+                                                type="radio"
+                                                name="equipoReemplazo"
+                                                checked={equipoSeleccionado === equipoDisponible.serie}
+                                                onChange={() => setEquipoSeleccionado(equipoDisponible.serie)}
+                                            />
+                                            <span>Seleccionar como reemplazo</span>
+                                        </div>
                                     </div>
-                                    
-                                    <div className="card-seleccion">
-                                        <input
-                                            type="radio"
-                                            name="equipoReemplazo"
-                                            checked={equipoSeleccionado === equipoDisponible.serie}
-                                            onChange={() => setEquipoSeleccionado(equipoDisponible.serie)}
-                                        />
-                                        <span>Seleccionar como reemplazo</span>
-                                    </div>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
                         
                         <div className="botones-modal-reemplazo">
@@ -402,9 +447,9 @@ const EquiposBajaPage = () => {
                             <button 
                                 onClick={handleGuardarReemplazo} 
                                 className="btn-guardar-baja"
-                                disabled={!equipoSeleccionado}
+                                disabled={!equipoSeleccionado || guardando}
                             >
-                                ✅ Asignar Reemplazo
+                                {guardando ? '🔄 Guardando...' : '✅ Asignar Reemplazo'}
                             </button>
                         </div>
                     </div>
@@ -413,10 +458,11 @@ const EquiposBajaPage = () => {
         );
     };
 
-    // Modal para Cambiar Estado - VERSIÓN CORREGIDA
+    // ✅ MODAL MEJORADO: Cambiar Estado usando API REAL
     const ModalEstado = ({ isOpen, onClose, equipo }) => {
         const [nuevoEstado, setNuevoEstado] = useState('');
         const [motivo, setMotivo] = useState('');
+        const [guardando, setGuardando] = useState(false);
         
         if (!isOpen || !equipo) return null;
 
@@ -426,7 +472,8 @@ const EquiposBajaPage = () => {
             setMotivo(equipo.motivo_baja || '');
         }, [equipo]);
 
-        const handleGuardarEstado = () => {
+        // ✅ FUNCIÓN MEJORADA: Guardar estado usando API REAL
+        const handleGuardarEstado = async () => {
             if (!nuevoEstado) {
                 alert('Por favor selecciona un estado');
                 return;
@@ -437,21 +484,34 @@ const EquiposBajaPage = () => {
                 return;
             }
 
-            const equiposActualizados = equiposBaja.map(e => 
-                e.id === equipo.id ? { 
-                    ...e, 
-                    estado_baja: nuevoEstado,
-                    motivo_baja: motivo
-                } : e
-            );
-            
-            setEquiposBaja(equiposActualizados);
-            localStorage.setItem('equipos_baja', JSON.stringify(equiposActualizados));
-            
-            onClose();
-            setNuevoEstado('');
-            setMotivo('');
-            alert(`✅ Estado actualizado a: ${nuevoEstado}`);
+            try {
+                setGuardando(true);
+
+                // ✅ USAR LA API REAL PARA ACTUALIZAR EL ESTADO
+                const resultado = await apiService.actualizarEquipo(
+                    equipo.serie,
+                    {
+                        estado_baja: nuevoEstado,
+                        motivo_baja: motivo
+                    }
+                );
+
+                console.log('✅ Estado actualizado via API:', resultado);
+                
+                // Recargar la lista de equipos de baja
+                await cargarEquiposBajaDesdeAPI();
+                
+                onClose();
+                setNuevoEstado('');
+                setMotivo('');
+                alert(`✅ Estado actualizado a: ${nuevoEstado}`);
+                
+            } catch (error) {
+                console.error('❌ Error actualizando estado:', error);
+                alert('❌ Error al actualizar el estado: ' + error.message);
+            } finally {
+                setGuardando(false);
+            }
         };
 
         return (
@@ -483,13 +543,13 @@ const EquiposBajaPage = () => {
                             </select>
                         </div>
 
-                        {nuevoEstado === 'Pendiente por baja' && (
+                        {nuevoEstado === 'Baja total' && (
                             <div className="campo-motivo">
-                                <label>Motivo del estado Pendiente por baja:</label>
+                                <label>Motivo de la baja total:</label>
                                 <textarea
                                     value={motivo}
                                     onChange={(e) => setMotivo(e.target.value)}
-                                    placeholder="Describe el motivo del estado Pendiente por baja (obligatorio)..."
+                                    placeholder="Describe el motivo de la baja total (obligatorio)..."
                                     rows="4"
                                     className="textarea-motivo"
                                 />
@@ -506,9 +566,9 @@ const EquiposBajaPage = () => {
                             <button 
                                 onClick={handleGuardarEstado} 
                                 className="btn-guardar-baja"
-                                disabled={nuevoEstado === 'Baja total' && !motivo.trim()}
+                                disabled={(nuevoEstado === 'Baja total' && !motivo.trim()) || guardando}
                             >
-                                💾 Guardar Estado
+                                {guardando ? '🔄 Guardando...' : '💾 Guardar Estado'}
                             </button>
                         </div>
                     </div>
@@ -564,6 +624,18 @@ const EquiposBajaPage = () => {
                 </div>
 
                 <div className="equipos-baja-content">
+                    {error && (
+                        <div className="warning-banner">
+                            <p>⚠️ {error}</p>
+                            <button 
+                                className="btn-reintentar"
+                                onClick={cargarEquiposBajaDesdeAPI}
+                            >
+                                Reintentar
+                            </button>
+                        </div>
+                    )}
+
                     {/* Estadísticas */}
                     <section className="estadisticas-section-baja">
                         <div className="estadisticas-grid-baja">
@@ -598,7 +670,7 @@ const EquiposBajaPage = () => {
                         {loading ? (
                             <div className="loading-baja">
                                 <div className="spinner-baja"></div>
-                                <p>Cargando equipos de baja...</p>
+                                <p>Cargando equipos de baja desde el servidor...</p>
                             </div>
                         ) : equiposBaja.length === 0 ? (
                             <div className="no-equipos-baja">
@@ -626,12 +698,12 @@ const EquiposBajaPage = () => {
                                     </thead>
                                     <tbody>
                                         {equiposBaja.map((equipo, index) => (
-                                            <tr key={index} className="fila-equipo-baja">
+                                            <tr key={equipo.serie || index} className="fila-equipo-baja">
                                                 <td>{equipo.tipo_equipo || 'No especificado'}</td>
                                                 <td>{equipo.marca || 'No especificado'}</td>
                                                 <td>{equipo.modelo || 'No especificado'}</td>
                                                 <td>{equipo.serie || 'No especificado'}</td>
-                                                <td>{equipo.ubicacion_anterior || equipo.ubicacion_general || 'No especificada'}</td>
+                                                <td>{equipo.ubicacion_anterior || equipo.ubicacion || 'No especificada'}</td>
                                                 <td>{formatearFecha(equipo.fecha_baja)}</td>
                                                 <td>
                                                     {equipo.equipo_reemplazo ? (
@@ -651,7 +723,7 @@ const EquiposBajaPage = () => {
                                                 </td>
                                                 <td className="columna-acciones-baja">
                                                     <ActionMenu 
-                                                        itemId={equipo.id} 
+                                                        itemId={equipo.serie} 
                                                         itemData={equipo}
                                                     />
                                                 </td>

@@ -8,7 +8,7 @@ import DashboardLayout from '../../components/layout/DashboardLayout';
 import './DashboardPage.css';
 
 const DashboardPage = () => {
-    const { isAuthenticated, user, loading: authLoading, getToken } = useAuth();
+    const { isAuthenticated, user, loading: authLoading } = useAuth();
     const navigate = useNavigate();
     const [estadisticas, setEstadisticas] = useState(null);
     const [equiposPendientes, setEquiposPendientes] = useState([]);
@@ -19,331 +19,342 @@ const DashboardPage = () => {
     const [equipoSeleccionado, setEquipoSeleccionado] = useState(null);
     const [modoModal, setModoModal] = useState('');
 
-    // ✅ FUNCIÓN: Determinar tipo de pendiente
-    const determinarTipoPendiente = (observaciones, novedad, tipoEquipo) => {
-        if (!observaciones && !novedad) return 'SIN ESPECIFICAR';
+    // ✅ EFECTO: Redirigir si no está autenticado
+    useEffect(() => {
+        if (!authLoading && !isAuthenticated) {
+            console.log('🔐 No autenticado, redirigiendo a login...');
+            navigate('/login');
+        }
+    }, [isAuthenticated, authLoading, navigate]);
+
+    // ✅ EFECTO: Cargar datos SOLO cuando esté autenticado
+    useEffect(() => {
+        // No cargar si aún está verificando autenticación
+        if (authLoading) return;
         
-        const obsLower = (observaciones || '').toLowerCase();
-        const novedadLower = (novedad || '').toLowerCase();
-        const tipoLower = (tipoEquipo || '').toLowerCase();
+        // No cargar si no está autenticado
+        if (!isAuthenticated) {
+            console.log('🔐 Usuario no autenticado, no se cargan equipos');
+            setLoading(false);
+            return;
+        }
 
-        if (
-            obsLower.includes('instalar') || 
-            obsLower.includes('zeus') || 
-            obsLower.includes('zeva') ||
-            obsLower.includes('office') ||
-            obsLower.includes('postouch') ||
-            obsLower.includes('software') ||
-            obsLower.includes('programa') ||
-            obsLower.includes('aplicación') ||
-            obsLower.includes('aplicacion') ||
-            obsLower.includes('configurar') ||
-            obsLower.includes('setup') ||
-            obsLower.includes('activar') ||
-            obsLower.includes('licencia') ||
-            obsLower.includes('antivirus') ||
-            obsLower.includes('sistema operativo') ||
-            obsLower.includes('windows') ||
-            obsLower.includes('driver') ||
-            obsLower.includes('controlador') ||
-            obsLower.includes('aplicativo')
-        ) {
-            return 'Pendiente por INSTALAR';
+        // ✅ SOLO cargar datos cuando esté autenticado
+        console.log('✅ Usuario autenticado, cargando equipos pendientes...');
+        cargarEquiposPendientes();
+    }, [isAuthenticated, authLoading]);
+
+    // ✅ FUNCIÓN: Cargar equipos pendientes desde API
+    const cargarEquiposPendientes = async () => {
+        try {
+            setLoading(true);
+            setError('');
+            
+            console.log('🔍 Cargando equipos pendientes desde API...');
+            
+            // 1. Obtener estadísticas desde la API
+            const statsResponse = await apiService.obtenerEstadisticasPendientes();
+            console.log('📊 Estadísticas recibidas:', statsResponse);
+            
+            // 2. Obtener lista de equipos pendientes desde la API
+            const equiposResponse = await apiService.obtenerEquiposPendientes();
+            console.log('📋 Equipos pendientes recibidos:', equiposResponse);
+            
+            // 3. Actualizar el estado con los datos reales
+            setEstadisticas(statsResponse);
+            setEquiposPendientes(Array.isArray(equiposResponse) ? equiposResponse : []);
+            
+            console.log('✅ Datos cargados exitosamente desde API');
+            
+        } catch (err) {
+            console.error('❌ Error cargando equipos pendientes desde API:', err);
+            setError('Error al cargar los equipos pendientes: ' + err.message);
+            
+            // Datos de ejemplo como fallback
+            setEstadisticas({
+                total_pendientes: 0,
+                con_responsable: 0,
+                sin_responsable: 0,
+                completas: 0,
+                incompletas: 0,
+                con_ubicacion: 0,
+                sin_ubicacion: 0
+            });
+            setEquiposPendientes([]);
+        } finally {
+            setLoading(false);
         }
-        if (
-            obsLower.includes('reparar') || 
-            obsLower.includes('revisar') || 
-            obsLower.includes('mantenimiento') ||
-            obsLower.includes('falla') ||
-            obsLower.includes('error') ||
-            obsLower.includes('problema') ||
-            obsLower.includes('dañado')
-        ) {
-            return 'Pendiente por REPARAR';
-        }
-        if (
-            obsLower.includes('información') || 
-            obsLower.includes('datos') || 
-            obsLower.includes('completa') ||
-            obsLower.includes('documento') ||
-            obsLower.includes('formulario')
-        ) {
-            return 'Información INCOMPLETA';
-        }
-        return 'Otro pendiente';
     };
 
-    // ✅ FUNCIÓN: Obtener color según tipo de pendiente
-    const obtenerColorPendiente = (tipoPendiente) => {
-        const colores = {
-            'Pendiente por INSTALAR': '#f59e0b',      // Ámbar
-            'Pendiente por REPARAR': '#ef4444',        // Rojo
-            'Información INCOMPLETA': '#8b5cf6',       // Púrpura
-            'SIN ESPECIFICAR': '#6b7280',              // Gris
-            'Otro pendiente': '#3b82f6'                // Azul
-        };
-        return colores[tipoPendiente] || '#6b7280';
-    };
-
-    // ✅ FUNCIÓN: Obtener valor para mostrar (con valor por defecto)
-    const obtenerValorParaMostrar = (equipo, campo) => {
-        const valores = {
-            'serie': equipo.numero_serie || equipo.serie || 'N/A',
-            'placa': equipo.placa || 'N/A',
-            'responsable': equipo.responsable || 'Sin asignar',
-            'ubicacion': equipo.ubicacion || 'Sin asignar'
-        };
-        return valores[campo] || 'N/A';
-    };
-
-    // ✅ FUNCIÓN: Abrir modal en modo "ver"
+    // ✅ FUNCIONES PARA MODALES (se mantienen igual)
     const abrirModalVer = (equipo) => {
         setEquipoSeleccionado(equipo);
         setModoModal('ver');
         setModalAbierto(true);
     };
 
-    // ✅ FUNCIÓN: Abrir modal en modo "gestionar"
     const abrirModalGestionar = (equipo) => {
         setEquipoSeleccionado(equipo);
         setModoModal('gestionar');
         setModalAbierto(true);
     };
 
-    // ✅ FUNCIÓN: Cerrar modal
     const cerrarModal = () => {
         setModalAbierto(false);
         setEquipoSeleccionado(null);
         setModoModal('');
     };
 
-    // ✅ FUNCIÓN: Guardar cambios desde el modal
     const handleGuardarCambios = async (equipoActualizado) => {
         try {
-            // Aquí puedes hacer una petición POST/PUT a tu backend
-            console.log('Guardando cambios:', equipoActualizado);
-            // await apiService.actualizarEquipo(equipoActualizado);
-            cerrarModal();
-            // Opcionalmente, recarga los equipos pendientes
-            // await cargarEquiposPendientes();
+            console.log('💾 Guardando cambios en equipo pendiente via API:', equipoActualizado);
+            
+            // Actualizar usando la API real
+            if (equipoActualizado.serie) {
+                const resultado = await apiService.actualizarEquipo(
+                    equipoActualizado.serie, 
+                    equipoActualizado
+                );
+                
+                console.log('✅ Equipo actualizado via API:', resultado);
+                
+                // Recargar la lista de pendientes
+                await cargarEquiposPendientes();
+                
+                cerrarModal();
+                alert('✅ Equipo actualizado correctamente');
+            } else {
+                throw new Error('No se puede actualizar equipo sin serie');
+            }
+            
         } catch (err) {
-            console.error('Error al guardar cambios:', err);
-            setError('No se pudieron guardar los cambios');
+            console.error('❌ Error al guardar cambios via API:', err);
+            setError('No se pudieron guardar los cambios: ' + err.message);
         }
     };
 
-    // ✅ FUNCIÓN: Cargar datos al montar el componente
-    useEffect(() => {
-        const cargarDatos = async () => {
-            try {
-                setLoading(true);
-                // Aquí deberías llamar a tu API real
-                // const datos = await apiService.obtenerEstadisticas();
-                // setEstadisticas(datos.estadisticas);
-                // setEquiposPendientes(datos.equipos);
-                
-                // Datos de ejemplo para desarrollo
-                setEstadisticas({
-                    total: 12,
-                    con_responsable: 8,
-                    sin_responsable: 4,
-                    completas: 10,
-                    incompletas: 2,
-                    con_ubicacion: 9,
-                    sin_ubicacion: 3
-                });
-                setEquiposPendientes([
-                    {
-                        id: 1,
-                        tipo_equipo: 'COMPUTADORA',
-                        numero_serie: 'SN123456',
-                        serie: 'SN123456',
-                        placa: 'PLACA001',
-                        responsable: 'Juan Pérez',
-                        ubicacion: 'Oficina A',
-                        observaciones: 'Instalar software Zeus',
-                        novedad: 'PENDIENTE'
-                    }
-                ]);
-            } catch (err) {
-                console.error('Error cargando datos:', err);
-                setError('No se pudieron cargar los datos');
-            } finally {
-                setLoading(false);
-            }
-        };
-        cargarDatos();
-    }, []);
+    // ✅ Loading de autenticación
+    if (authLoading) {
+        return (
+            <DashboardLayout>
+                <div className="loading-container">
+                    <div className="spinner"></div>
+                    <p>Verificando autenticación...</p>
+                </div>
+            </DashboardLayout>
+        );
+    }
 
-    if (loading) return <div>Cargando...</div>;
+    // ✅ Loading de datos
+    if (loading) {
+        return (
+            <DashboardLayout>
+                <div className="loading-container">
+                    <div className="spinner"></div>
+                    <p>Cargando equipos pendientes desde el servidor...</p>
+                </div>
+            </DashboardLayout>
+        );
+    }
+
+    // ✅ Si no está autenticado (aunque debería haber redirigido)
+    if (!isAuthenticated) {
+        return (
+            <DashboardLayout>
+                <div className="error-container">
+                    <h2>No autenticado</h2>
+                    <p>Redirigiendo al login...</p>
+                </div>
+            </DashboardLayout>
+        );
+    }
 
     return (
         <DashboardLayout>
-            <div className="dashboard-page-content">
-                {error && (
-                    <div className="warning-banner">
-                        <p>⚠️ {error}</p>
-                    </div>
-                )}
+            <div className="equipos-container">
+                <h1 className="equipos-title">⚠️ Equipos Pendientes ⚠️</h1>
+                <p className="equipos-subtitle">
+                    Revisa y gestiona los equipos que requieren atención inmediata
+                    {user && ` - Bienvenido/a ${user.nombre_completo || user.username}`}
+                </p>
 
-                {/* Progress Section */}
-                <section className="progress-section">
-                    <h2>PROGRESO DE EQUIPOS PENDIENTES</h2>
-                    
-                    <div className="progress-grid">
-                        <div className="progress-card">
-                            <h3>Asignación de Responsable</h3>
-                            <div className="progress-bar-container">
-                                <div 
-                                    className="progress-bar" 
-                                    style={{
-                                        width: estadisticas && estadisticas.total > 0 
-                                            ? `${(estadisticas.con_responsable / estadisticas.total) * 100}%`
-                                            : '0%'
-                                    }}
-                                ></div>
+                <div className="dashboard-page-content">
+                    {error && (
+                        <div className="error-banner">
+                            <p>❌ {error}</p>
+                            <button 
+                                className="btn-reintentar"
+                                onClick={cargarEquiposPendientes}
+                            >
+                                Reintentar
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Progress Section */}
+                    <section className="progress-section">
+                        <h2>PROGRESO DE EQUIPOS PENDIENTES</h2>
+                        
+                        <div className="progress-grid">
+                            <div className="progress-card">
+                                <h3>Asignación de Responsable</h3>
+                                <div className="progress-bar-container">
+                                    <div 
+                                        className="progress-bar" 
+                                        style={{
+                                            width: estadisticas && estadisticas.total_pendientes > 0 
+                                                ? `${(estadisticas.con_responsable / estadisticas.total_pendientes) * 100}%`
+                                                : '0%'
+                                        }}
+                                    ></div>
+                                </div>
+                                <div className="progress-stats">
+                                    <span>Con Responsable: <strong>[{estadisticas?.con_responsable || 0}]</strong></span>
+                                    <span>Sin Responsable: <strong>[{estadisticas?.sin_responsable || 0}]</strong></span>
+                                </div>
                             </div>
-                            <div className="progress-stats">
-                                <span>Con Responsable: <strong>[{estadisticas?.con_responsable || 0}]</strong></span>
-                                <span>Sin Responsable: <strong>[{estadisticas?.sin_responsable || 0}]</strong></span>
+
+                            <div className="progress-card">
+                                <h3>Información Completa</h3>
+                                <div className="progress-bar-container">
+                                    <div 
+                                        className="progress-bar" 
+                                        style={{
+                                            width: estadisticas && estadisticas.total_pendientes > 0 
+                                                ? `${(estadisticas.completas / estadisticas.total_pendientes) * 100}%`
+                                                : '0%'
+                                        }}
+                                    ></div>
+                                </div>
+                                <div className="progress-stats">
+                                    <span>Completas: <strong>[{estadisticas?.completas || 0}]</strong></span>
+                                    <span>Incompletas: <strong>[{estadisticas?.incompletas || 0}]</strong></span>
+                                </div>
+                            </div>
+
+                            <div className="progress-card">
+                                <h3>Asignación de Ubicación</h3>
+                                <div className="progress-bar-container">
+                                    <div 
+                                        className="progress-bar" 
+                                        style={{
+                                            width: estadisticas && estadisticas.total_pendientes > 0 
+                                                ? `${(estadisticas.con_ubicacion / estadisticas.total_pendientes) * 100}%`
+                                                : '0%'
+                                        }}
+                                    ></div>
+                                </div>
+                                <div className="progress-stats">
+                                    <span>Con Ubicación: <strong>[{estadisticas?.con_ubicacion || 0}]</strong></span>
+                                    <span>Sin Ubicación: <strong>[{estadisticas?.sin_ubicacion || 0}]</strong></span>
+                                </div>
+                            </div>
+
+                            <div className="total-card">
+                                <h3>Total Equipos Pendientes</h3>
+                                <div className="total-number">{estadisticas?.total_pendientes || 0}</div>
                             </div>
                         </div>
+                    </section>
 
-                        <div className="progress-card">
-                            <h3>Información Incompleta</h3>
-                            <div className="progress-bar-container">
-                                <div 
-                                    className="progress-bar" 
-                                    style={{
-                                        width: estadisticas && estadisticas.total > 0 
-                                            ? `${(estadisticas.completas / estadisticas.total) * 100}%`
-                                            : '0%'
-                                    }}
-                                ></div>
-                            </div>
-                            <div className="progress-stats">
-                                <span>Completas: <strong>[{estadisticas?.completas || 0}]</strong></span>
-                                <span>Incompletas: <strong>[{estadisticas?.incompletas || 0}]</strong></span>
-                            </div>
+                    {/* Equipos Pendientes Section */}
+                    <section className="pendientes-section">
+                        <div className="section-header">
+                            <h2>Equipos con Pendientes ({equiposPendientes.length})</h2>
+                            <p className="reminder">
+                                {equiposPendientes.length > 0 
+                                    ? '¡Estos equipos requieren tu atención inmediata!'
+                                    : '¡Excelente! No hay equipos pendientes en este momento.'
+                                }
+                            </p>
                         </div>
 
-                        <div className="progress-card">
-                            <h3>Asignación de Ubicación</h3>
-                            <div className="progress-bar-container">
-                                <div 
-                                    className="progress-bar" 
-                                    style={{
-                                        width: estadisticas && estadisticas.total > 0 
-                                            ? `${(estadisticas.con_ubicacion / estadisticas.total) * 100}%`
-                                            : '0%'
-                                    }}
-                                ></div>
-                            </div>
-                            <div className="progress-stats">
-                                <span>Con Ubicación: <strong>[{estadisticas?.con_ubicacion || 0}]</strong></span>
-                                <span>Sin Ubicación: <strong>[{estadisticas?.sin_ubicacion || 0}]</strong></span>
-                            </div>
-                        </div>
+                        <div className="equipos-grid">
+                            {equiposPendientes.length === 0 ? (
+                                <div className="no-equipos">
+                                    <div className="success-icon">🎉</div>
+                                    <p>No hay equipos pendientes en este momento.</p>
+                                    <p className="sub-message">¡Todo está al día!</p>
+                                </div>
+                            ) : (
+                                equiposPendientes.map((equipo, index) => {
+                                    const tipoPendiente = equipo.tipo_pendiente || 'Pendiente por REVISAR';
+                                    const colorPendiente = '#6b7280'; // Color por defecto
+                                    
+                                    return (
+                                        <div key={equipo.serie || index} className="equipo-card">
+                                            <div className="equipo-header">
+                                                <h3>{equipo.tipo_equipo || 'EQUIPO'}</h3>
+                                                <span 
+                                                    className="estado-badge"
+                                                    style={{ backgroundColor: colorPendiente }}
+                                                >
+                                                    {tipoPendiente}
+                                                </span>
+                                            </div>
+                                            
+                                            <div className="equipo-info">
+                                                <div className="info-row">
+                                                    <span className="label">Serial:</span>
+                                                    <span className="value">{equipo.serie || 'N/A'}</span>
+                                                </div>
+                                                <div className="info-row">
+                                                    <span className="label">Placa:</span>
+                                                    <span className="value">{equipo.placa || 'No asignada'}</span>
+                                                </div>
+                                                <div className="info-row">
+                                                    <span className="label">Marca/Modelo:</span>
+                                                    <span className="value">
+                                                        {equipo.marca || 'N/A'} {equipo.modelo || 'N/A'}
+                                                    </span>
+                                                </div>
+                                                <div className="info-row">
+                                                    <span className="label">Responsable:</span>
+                                                    <span className="value">{equipo.responsable || 'No asignado'}</span>
+                                                </div>
+                                                <div className="info-row">
+                                                    <span className="label">Ubicación:</span>
+                                                    <span className="value">{equipo.ubicacion || 'No asignada'}</span>
+                                                </div>
+                                            </div>
 
-                        <div className="total-card">
-                            <h3>Total Equipos Pendientes</h3>
-                            <div className="total-number">{estadisticas?.total || equiposPendientes.length}</div>
-                        </div>
-                    </div>
-                </section>
+                                            {equipo.observaciones && (
+                                                <div className="observaciones">
+                                                    <strong>Detalles del pendiente:</strong>
+                                                    <p>📝 {equipo.observaciones}</p>
+                                                </div>
+                                            )}
 
-                {/* Equipos Pendientes Section */}
-                <section className="pendientes-section">
-                    <div className="section-header">
-                        <h2>Equipos con Pendientes ({equiposPendientes.length})</h2>
-                        <p className="reminder">¡Recuerda que estos son los equipos que tienen pendientes!</p>
-                    </div>
-
-                    <div className="equipos-grid">
-                        {equiposPendientes.length === 0 ? (
-                            <div className="no-equipos">
-                                <p>No hay equipos pendientes en este momento. ¡Excelente trabajo!</p>
-                            </div>
-                        ) : (
-                            equiposPendientes.map((equipo, index) => {
-                                const tipoPendiente = determinarTipoPendiente(
-                                    equipo.observaciones, 
-                                    equipo.novedad, 
-                                    equipo.tipo_equipo
-                                );
-                                const colorPendiente = obtenerColorPendiente(tipoPendiente);
-                                
-                                return (
-                                    <div key={index} className="equipo-card">
-                                        <div className="equipo-header">
-                                            <h3>{equipo.tipo_equipo || 'EQUIPO'}</h3>
-                                            <span 
-                                                className="estado-badge"
-                                                style={{ backgroundColor: colorPendiente }}
-                                            >
-                                                {tipoPendiente}
-                                            </span>
+                                            <div className="equipo-actions">
+                                                <button 
+                                                    className="btn-ver" 
+                                                    onClick={() => abrirModalVer(equipo)}
+                                                >
+                                                    👁️ Ver Detalles
+                                                </button>
+                                                <button 
+                                                    className="btn-gestionar"
+                                                    onClick={() => abrirModalGestionar(equipo)}
+                                                >
+                                                    ✏️ Gestionar
+                                                </button>
+                                            </div>
                                         </div>
-                                        
-                                        <div className="equipo-info">
-                                            <div className="info-row">
-                                                <span className="label">Número de serie:</span>
-                                                <span className="value">{obtenerValorParaMostrar(equipo, 'serie')}</span>
-                                            </div>
-                                            <div className="info-row">
-                                                <span className="label">Placa:</span>
-                                                <span className="value">{obtenerValorParaMostrar(equipo, 'placa')}</span>
-                                            </div>
-                                            <div className="info-row">
-                                                <span className="label">Responsable:</span>
-                                                <span className="value">{obtenerValorParaMostrar(equipo, 'responsable')}</span>
-                                            </div>
-                                            <div className="info-row">
-                                                <span className="label">Ubicación:</span>
-                                                <span className="value">{obtenerValorParaMostrar(equipo, 'ubicacion')}</span>
-                                            </div>
-                                        </div>
+                                    );
+                                })
+                            )}
+                        </div>
+                    </section>
+                </div>
 
-                                        {(equipo.observaciones || equipo.novedad) && (
-                                            <div className="observaciones">
-                                                {equipo.observaciones && (
-                                                    <p><strong>Observación:</strong> {equipo.observaciones}</p>
-                                                )}
-                                                {equipo.novedad && equipo.novedad !== 'PENDIENTE' && (
-                                                    <p><strong>Novedad:</strong> {equipo.novedad}</p>
-                                                )}
-                                            </div>
-                                        )}
-
-                                        <div className="equipo-actions">
-                                            <button 
-                                                className="btn-ver" 
-                                                onClick={() => abrirModalVer(equipo)}
-                                            >
-                                                Ver Detalles
-                                            </button>
-                                            <button 
-                                                className="btn-gestionar"
-                                                onClick={() => abrirModalGestionar(equipo)}
-                                            >
-                                                Editar o Completar
-                                            </button>
-                                        </div>
-                                    </div>
-                                );
-                            })
-                        )}
-                    </div>
-                </section>
+                <ModalEmergente
+                    isOpen={modalAbierto}
+                    onClose={cerrarModal}
+                    equipo={equipoSeleccionado}
+                    modo={modoModal}
+                    onGuardar={handleGuardarCambios}
+                />
             </div>
-
-            <ModalEmergente
-                isOpen={modalAbierto}
-                onClose={cerrarModal}
-                equipo={equipoSeleccionado}
-                modo={modoModal}
-                onGuardar={handleGuardarCambios}
-            />
         </DashboardLayout> 
     );
 };

@@ -1,7 +1,12 @@
+// components/layout/Sidebar.jsx
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import './Sidebar.css';
+
+// ✅ IMPORTAR LOS LOGOS DIRECTAMENTE
+import logoNormal from '../../assets/images/logoBH.png';
+import logoBlanco from '../../assets/images/LogoBlanco.png';
 
 const Sidebar = () => {
     const [isHovered, setIsHovered] = useState(false);
@@ -13,7 +18,9 @@ const Sidebar = () => {
         user, 
         sidebarCollapsed: isCollapsed, 
         toggleSidebar,
-        setSidebarCollapsed 
+        setSidebarCollapsed,
+        getUserAvatar, // ✅ Función para obtener avatar
+        hasPermission 
     } = useAuth();
     const sidebarRef = useRef(null);
 
@@ -83,6 +90,14 @@ const Sidebar = () => {
         );
     };
 
+    // ✅ DEBUG: Verificar qué datos tenemos del usuario
+    console.log('🔍 Sidebar - User data:', user);
+    console.log('🔍 Sidebar - User rol:', user?.rol);
+    console.log('🔍 Sidebar - Avatar:', getUserAvatar());
+
+    // ✅ Obtener avatar del usuario según su rol
+    const userAvatar = getUserAvatar();
+
     const sidebarClass = `sidebar ${isCollapsed ? 'collapsed' : ''} ${isHovered ? 'hovered' : ''}`;
 
     return (
@@ -101,15 +116,21 @@ const Sidebar = () => {
                 onMouseEnter={() => window.innerWidth >= 1024 && setIsHovered(true)}
                 onMouseLeave={() => window.innerWidth >= 1024 && setIsHovered(false)}
             >
-                
 
                 {/* Sidebar Header con Logo */}
                 <div className="sidebar-header">
                     <img 
-                        src="/src/assets/images/logoBH.png" 
+                        src={logoNormal} 
                         alt="Logo" 
-                        className="sidebar-logo" 
+                        className="sidebar-logo"
                     />
+                    
+                    <img 
+                        src={logoBlanco} 
+                        alt="Logo" 
+                        className="sidebar-logo-collapsed"
+                    />
+                    
                     {(isHovered || !isCollapsed) && (
                         <h2>Inventario de Equipos</h2>
                     )}
@@ -118,26 +139,40 @@ const Sidebar = () => {
                 {/* Navigation Menu */}
                 <nav className="sidebar-nav">
                     <ul>
-                        <li className={`nav-item ${isActive('/dashboard') ? 'active' : ''}`}>
-                            <button onClick={() => handleNavigation('/dashboard')}>
-                                {getNavItemContent('⚠️', 'Equipos Pendientes ⚠️')}
-                            </button>
-                        </li>
-                        <li className={`nav-item ${isActive('/equipos') ? 'active' : ''}`}>
-                            <button onClick={() => handleNavigation('/equipos')}>
-                                {getNavItemContent('💻', 'Buscar Equipos 🔍')}
-                            </button>
-                        </li>
-                        <li className={`nav-item ${isActive('/buscar-ubicacion') ? 'active' : ''}`}>
-                            <button onClick={() => handleNavigation('/buscar-ubicacion')}>
-                                {getNavItemContent('📍', 'Buscar por Ubicación 🧭')}
-                            </button>
-                        </li>
-                        <li className={`nav-item ${isActive('/agregar-equipo') ? 'active' : ''}`}>
-                            <button onClick={() => handleNavigation('/agregar-equipo')}>
-                                {getNavItemContent('📝', 'Agregar Equipo 📌')}
-                            </button>
-                        </li>
+                        {/* ✅ Solo mostrar items según permisos */}
+                        {hasPermission('view', 'dashboard') && (
+                            <li className={`nav-item ${isActive('/dashboard') ? 'active' : ''}`}>
+                                <button onClick={() => handleNavigation('/dashboard')}>
+                                    {getNavItemContent('⚠️', 'Equipos Pendientes ⚠️')}
+                                </button>
+                            </li>
+                        )}
+                        
+                        {hasPermission('view', 'equipos') && (
+                            <li className={`nav-item ${isActive('/equipos') ? 'active' : ''}`}>
+                                <button onClick={() => handleNavigation('/equipos')}>
+                                    {getNavItemContent('💻', 'Buscar Equipos 🔍')}
+                                </button>
+                            </li>
+                        )}
+                        
+                        {hasPermission('view', 'ubicacion') && (
+                            <li className={`nav-item ${isActive('/buscar-ubicacion') ? 'active' : ''}`}>
+                                <button onClick={() => handleNavigation('/buscar-ubicacion')}>
+                                    {getNavItemContent('📍', 'Buscar por Ubicación 🧭')}
+                                </button>
+                            </li>
+                        )}
+                        
+                        {hasPermission('view', 'agregar') && (
+                            <li className={`nav-item ${isActive('/agregar-equipo') ? 'active' : ''}`}>
+                                <button onClick={() => handleNavigation('/agregar-equipo')}>
+                                    {getNavItemContent('📝', 'Agregar Equipo 📌')}
+                                </button>
+                            </li>
+                        )}
+                        
+                        {/* ✅ EQUIPOS DE BAJA - SIEMPRE VISIBLE PARA TODOS */}
                         <li className={`nav-item ${isActive('/equipos-baja') ? 'active' : ''}`}>
                             <button onClick={() => handleNavigation('/equipos-baja')}>
                                 {getNavItemContent('📉', 'Equipos de Baja 🔴')}
@@ -146,43 +181,48 @@ const Sidebar = () => {
                     </ul>
                 </nav>
 
+
+
                 {/* Sidebar Footer */}
                 <div className="sidebar-footer">
                     <div className="user-section">
-                        <div 
-                            className="user-avatar"
-                            onClick={() => setShowUserMenu(!showUserMenu)}
+                        <div className="user-avatar"
+                                onClick={() => setShowUserMenu(!showUserMenu)} // ✅ VOLVER A AGREGAR ESTO
                         >
-                            <span className="avatar-icon">👤</span>
+                            <span className="avatar-icon" style={{fontSize: '2rem'}}>
+                                {userAvatar}
+                            </span>
                             {(isHovered || !isCollapsed) && (
                                 <div className="user-info">
                                     <strong>{user?.username || 'Usuario'}</strong>
-                                    <span className="user-role">{user?.role || 'Usuario'}</span>
+                                    <span className="user-role">{user?.rol || 'Usuario'}</span>
                                 </div>
                             )}
                         </div>
 
-                        {/* Menú de usuario desplegable */}
-                        {showUserMenu && (isHovered || !isCollapsed) && (
-                            <div className="user-menu">
-                                <button 
-                                    className="user-menu-item change-user"
-                                    onClick={handleChangeUser}
-                                >
-                                    <span>🔄</span>
-                                    <span>Cambiar Usuario</span>
-                                </button>
-                                <button 
-                                    className="user-menu-item logout"
-                                    onClick={handleLogout}
-                                >
-                                    <span>🚪</span>
-                                    <span>Cerrar Sesión</span>
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                </div>
+        {/* Menú de usuario desplegable */}
+        {showUserMenu && (isHovered || !isCollapsed) && (
+            <div className="user-menu">
+                <button 
+                    className="user-menu-item change-user"
+                    onClick={handleChangeUser}
+                >
+                    <span>🔄</span>
+                    <span>Cambiar Usuario</span>
+                </button>
+                <button 
+                    className="user-menu-item logout"
+                    onClick={handleLogout}
+                >
+                    <span>🚪</span>
+                    <span>Cerrar Sesión</span>
+                </button>
+            </div>
+        )}
+    </div>
+</div>
+
+
             </div>
         </>
     );
