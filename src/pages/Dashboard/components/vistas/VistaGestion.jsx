@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { obtenerEstructura } from '../config/estructurasEquipos';
+import { obtenerEstructura, normalizarCampoEquipo } from '../config/estructurasEquipos';
 import './VistaGestion.css';
 
 const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
@@ -9,10 +9,13 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
 
   useEffect(() => {
     if (equipo) {
-      setFormData(equipo);
-      const estructuraEquipo = obtenerEstructura(equipo.tipo_equipo);
+      // ✅ NORMALIZAR ANTES DE USAR
+      const equipoNormalizado = normalizarCampoEquipo(equipo);
+      setFormData(equipoNormalizado);
+      
+      const estructuraEquipo = obtenerEstructura(equipoNormalizado.tipo_equipo);
       setEstructura(estructuraEquipo);
-      setImagenPreview(equipo.foto_url || null);
+      setImagenPreview(equipoNormalizado.foto_url || null);
     }
   }, [equipo]);
 
@@ -42,7 +45,16 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onGuardar(formData);
+    
+    // ✅ DESNORMALIZAR SI ES NECESARIO (para el backend)
+    const equipoParaGuardar = { ...formData };
+    
+    // Si el backend espera ubicacion_general en lugar de ubicacion
+    if (equipoParaGuardar.ubicacion && !equipoParaGuardar.ubicacion_general) {
+      equipoParaGuardar.ubicacion_general = equipoParaGuardar.ubicacion;
+    }
+    
+    onGuardar(equipoParaGuardar);
   };
 
   const renderCampo = (campo) => {
@@ -162,11 +174,8 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
     );
   };
 
-  // ✅ CORRECCIÓN: MOSTRAR TODAS LAS SECCIONES, INCLUSO SI ESTÁN VACÍAS
+  // ✅ CORRECCIÓN: MOSTRAR TODAS LAS SECCIONES
   const renderSeccion = (seccion, index) => {
-    // ELIMINAMOS el filtro que ocultaba secciones vacías
-    // Mostramos TODAS las secciones sin importar si tienen valores o no
-    
     return (
       <div key={index} className="seccion-gestion">
         <h3 className="titulo-seccion-gestion">{seccion.titulo}</h3>
@@ -187,11 +196,9 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
       <div className="header-informacion-mejorado">
         <div className="titulo-principal">
           <h1 className="titulo-superior">GESTIONAR EQUIPO</h1>
-          <h2 className="nombre-equipo">{estructura.nombre || equipo.tipo_equipo || 'Equipo'}</h2>
+          <h2 className="nombre-equipo">{estructura.nombre || formData.tipo_equipo || 'Equipo'}</h2>
         </div>
       </div>
-
-      
 
       {/* SECCIONES DINÁMICAS EDITABLES - AHORA MUESTRA TODAS */}
       <div className="secciones-informacion-mejoradas">

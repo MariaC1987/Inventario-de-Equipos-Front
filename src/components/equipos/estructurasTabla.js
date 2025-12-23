@@ -1,4 +1,7 @@
-// Estructuras completas de tablas para todos los equipos - NOMBRES EN MINÚSCULAS PARA COINCIDIR CON BACKEND
+// src/components/equipos/estructurasTabla.js
+
+// Estructuras completas de tablas para todos los equipos
+
 export const estructurasTabla = {
   // ===== PC ===== (TABLA: PC)
   'PC': [
@@ -156,7 +159,7 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== DECODIFICADOR ===== (TABLA: Decodificadores - USA Ubicacion NO Ubicacion_General)
+  // ===== DECODIFICADOR ===== (TABLA: Decodificadores)
   'DECODIFICADOR': [
     { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
@@ -171,11 +174,11 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== VARIOS ===== (TABLA: Varios - USA Ubicacion NO Ubicacion_General)
+  // ===== VARIOS ===== (TABLA: Varios)
   'VARIOS': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'ip', label: 'IP DEL EQUIPO', tipo: 'texto', fija: false },
-    { campo: 'ubicacion', label: 'UBICACIÓN', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
@@ -186,10 +189,10 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== CAMARA ===== (TABLA: Camaras - USA Ubicacion NO Ubicacion_General)
+  // ===== CAMARA ===== (TABLA: Camaras)
   'CAMARA': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
-    { campo: 'ubicacion', label: 'UBICACIÓN', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
@@ -201,10 +204,10 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== NV_DVR ===== (TABLA: NV_DVR - USA Ubicacion NO Ubicacion_General)
+  // ===== NV_DVR ===== (TABLA: NV_DVR)
   'NV_DVR': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
-    { campo: 'ubicacion', label: 'UBICACIÓN', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
@@ -217,10 +220,10 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== HUB_RECEPTOR_VIDEO ===== (TABLA: HUB - USA Ubicacion NO Ubicacion_General)
+  // ===== HUB_RECEPTOR_VIDEO ===== (TABLA: HUB)
   'HUB_RECEPTOR_VIDEO': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
-    { campo: 'ubicacion', label: 'UBICACIÓN', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
@@ -231,10 +234,10 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== RAICECOM ===== (TABLA: Raicecom - USA Ubicacion NO Ubicacion_General)
+  // ===== RAICECOM ===== (TABLA: Raicecom)
   'RAICECOM': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
-    { campo: 'ubicacion', label: 'UBICACIÓN', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
@@ -245,10 +248,10 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== ROUTER_INTERNET ===== (TABLA: ROUTER_INTERNET - USA Ubicacion NO Ubicacion_General)
+  // ===== ROUTER_INTERNET ===== (TABLA: ROUTER_INTERNET)
   'ROUTER_INTERNET': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
-    { campo: 'ubicacion', label: 'UBICACIÓN', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
@@ -259,9 +262,9 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== SWITCH ===== (TABLA: Switch - USA Ubicacion NO Ubicacion_General)
+  // ===== SWITCH ===== (TABLA: Switch)
   'SWITCH': [
-    { campo: 'ubicacion', label: 'UBICACIÓN', tipo: 'texto', fija: true },
+    { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
     { campo: 'ubicacion_especifica', label: 'UBICACIÓN ESPECIFICA', tipo: 'texto', fija: false },
     { campo: 'marca', label: 'MARCA', tipo: 'texto', fija: true },
     { campo: 'modelo', label: 'MODELO', tipo: 'texto', fija: true },
@@ -275,7 +278,7 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== TELEFONO ===== (TABLA: Telefonos - USA Ubicacion NO Ubicacion_General)
+  // ===== TELEFONO ===== (TABLA: Telefonos)
   'TELEFONO': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
@@ -322,7 +325,7 @@ export const estructurasTabla = {
     { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
   ],
 
-  // ===== LECTOR_CODIGOS ===== (TABLA: Lector_Codigos - USA Ubicacion NO Ubicacion_General)
+  // ===== LECTOR_CODIGOS ===== (TABLA: Lector_Codigos)
   'LECTOR_CODIGOS': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },
     { campo: 'ubicacion', label: 'UBICACIÓN GENERAL', tipo: 'texto', fija: true },
@@ -344,17 +347,57 @@ export const estructurasTabla = {
 
 // Función helper para obtener estructura por tipo
 export const obtenerEstructuraPorTipo = (tipo) => {
-  return estructurasTabla[tipo] || [];
+  // Si el tipo existe exactamente en la estructura
+  if (estructurasTabla[tipo]) {
+    return estructurasTabla[tipo];
+  }
+  
+  // Buscar variantes del tipo
+  const tipoUpper = tipo.toUpperCase();
+  const tiposDisponibles = Object.keys(estructurasTabla);
+  
+  for (const tipoDisponible of tiposDisponibles) {
+    if (tipoDisponible.toUpperCase() === tipoUpper) {
+      return estructurasTabla[tipoDisponible];
+    }
+  }
+  
+  // Si no encuentra nada, devolver estructura de PC
+  console.warn(`⚠️ No se encontró estructura para "${tipo}", usando PC por defecto`);
+  return estructurasTabla.PC || [];
 };
 
 // Función para obtener solo columnas fijas
 export const obtenerColumnasFijas = (tipo) => {
-  const estructura = estructurasTabla[tipo] || [];
+  const estructura = obtenerEstructuraPorTipo(tipo);
   return estructura.filter(col => col.fija);
 };
 
 // Función para obtener columnas dinámicas
 export const obtenerColumnasDinamicas = (tipo) => {
-  const estructura = estructurasTabla[tipo] || [];
+  const estructura = obtenerEstructuraPorTipo(tipo);
   return estructura.filter(col => !col.fija);
+};
+
+// ✅ NUEVA FUNCIÓN: Obtener columnas dinámicas para tipo (SIMPLIFICADA)
+export const obtenerColumnasDinamicasParaTipo = (tipoInterfaz, datosEjemplo = []) => {
+  console.log(`🔍 Obteniendo columnas para: ${tipoInterfaz}`);
+  
+  // Obtener TODAS las columnas del tipo
+  const todasLasColumnas = obtenerEstructuraPorTipo(tipoInterfaz);
+  
+  console.log(`📋 Columnas totales para ${tipoInterfaz}: ${todasLasColumnas.length}`);
+  
+  // Para no sobrecargar la tabla, mostrar máximo 15 columnas
+  const columnasLimitadas = todasLasColumnas.slice(0, 15);
+  
+  console.log(`📊 Mostrando ${columnasLimitadas.length} columnas`);
+  console.log('🎯 Columnas a mostrar:', columnasLimitadas.map(c => c.campo));
+  
+  return columnasLimitadas;
+};
+
+// ✅ FUNCIÓN SIMPLIFICADA: Para obtener todas las columnas sin filtrar
+export const obtenerTodasLasColumnasParaTipo = (tipoInterfaz) => {
+  return obtenerEstructuraPorTipo(tipoInterfaz);
 };

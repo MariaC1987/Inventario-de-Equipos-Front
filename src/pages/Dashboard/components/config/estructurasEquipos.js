@@ -2,28 +2,28 @@
 
 // ✅ LISTA DE UBICACIONES PREDEFINIDAS (la misma que ya tienes)
 export const ubicacionesPredeterminadas = [
-"ADMINISTRACION", "ALMACEN REPUESTOS", "ACTIVOS FIJOS", "ALMACEN GENERAL",
-"ARQUITECTURA", "ASISTENTE GERENCIA", "ASISTENTE SUBGERENCIA", "BBQ",
-"BODEGA", "BODEGA JARDIN", "BOLOS", "BOMBAS DE AGUA", "BOMBAS PISCINA",
-"CAFETERIA", "CAMPO 1", "CAMPO 2", "CAMPO PRACTICA", "CAPILLA",
-"CHEF ADMINISTRATIVO", "CHEF EJECTIVO", "CLUB", "COCINA", "COCINA PRINCIPAL",
-"COMEDOR", "COMEDOR FUNCIONARIOS", "COMEDOR PRINCIPAL", "COMPRAS", "COWORKING",
-"CUARTO BOMBAS PISCINA", "CUARTO DE TACOS RACK", "CUARTO ELECTRICO PARQUEADERO",
-"CUARTO RACK ADMINISTRACION", "CUARTO RACK CAFETERIA", "CUARTO RACK COCINA",
-"CUARTO RACK COMEDOR PRINCIPAL", "CUARTO TACOS", "CUARTO TECNICO ADMON",
-"DEPORTES", "DIRECTOR MANTENIMIENTO", "EDIFICIO ADMINISTRATIVO", "EVENTOS",
-"GARANTIA", "GESTION HUMANA", "GUARDERIA", "GYM", "HELADERIA", "HIPICA",
-"JEFE CONTABILIDAD", "JEFE STEWART", "MANTENIMIENTO", "MINIMARKET", "OFICINA",
-"OFICINA AYB", "OFICINA BAR", "OFICINA DE MANTENIMIENTO", "OFICINA DE SEGURIDAD",
-"OFICINA DEPORTES", "OFICINA FUTBOL", "OFICINA JEFE STEWARD", "OFICINA MAITRE",
-"OFICINA SDE SISTEMA DE RIEGO CAMPO 1", "OFICINA SEGURIDAD", "OFICINA COSTOS",
-"PARQUEADERO", "PASILLO VESTIER DAMAS", "PASTELERIA", "PENDIENTE POR ASIGNAR",
-"PORTERIA", "PUBLICIDAD", "RACK", "RAMPA", "RECEPCION", "REFUGIO CAMPO 2",
-"REFUGIO HIPICA", "REFUGIO TENIS", "SALON", "SEGURIDAD", "SISTEMAS", "SQUASH",
-"STARTER", "SUBGERENCIA", "TABERNA", "TENIS", "TIENDA", "VESTIER", "ARCHIVO",
-"AYB", "CARTERA", "CONTABILIDAD", "GERENCIA", "SST", "PROYECTOS", "STEWART",
-"BAR PRINCIPAL", "OFICINA CALIDAD AMBIENTAL", "OFICINA CAJA GENERAL", "IRRIGATION",
-"ADMINISTRACION SEGURIDAD ARMY", "SIN UBICACIÓN", "ENFERMERIA"
+  "ADMINISTRACION", "ALMACEN REPUESTOS", "ACTIVOS FIJOS", "ALMACEN GENERAL",
+  "ARQUITECTURA", "ASISTENTE GERENCIA", "ASISTENTE SUBGERENCIA", "BBQ",
+  "BODEGA", "BODEGA JARDIN", "BOLOS", "BOMBAS DE AGUA", "BOMBAS PISCINA",
+  "CAFETERIA", "CAMPO 1", "CAMPO 2", "CAMPO PRACTICA", "CAPILLA",
+  "CHEF ADMINISTRATIVO", "CHEF EJECTIVO", "CLUB", "COCINA", "COCINA PRINCIPAL",
+  "COMEDOR", "COMEDOR FUNCIONARIOS", "COMEDOR PRINCIPAL", "COMPRAS", "COWORKING",
+  "CUARTO BOMBAS PISCINA", "CUARTO DE TACOS RACK", "CUARTO ELECTRICO PARQUEADERO",
+  "CUARTO RACK ADMINISTRACION", "CUARTO RACK CAFETERIA", "CUARTO RACK COCINA",
+  "CUARTO RACK COMEDOR PRINCIPAL", "CUARTO TACOS", "CUARTO TECNICO ADMON",
+  "DEPORTES", "DIRECTOR MANTENIMIENTO", "EDIFICIO ADMINISTRATIVO", "EVENTOS",
+  "GARANTIA", "GESTION HUMANA", "GUARDERIA", "GYM", "HELADERIA", "HIPICA",
+  "JEFE CONTABILIDAD", "JEFE STEWART", "MANTENIMIENTO", "MINIMARKET", "OFICINA",
+  "OFICINA AYB", "OFICINA BAR", "OFICINA DE MANTENIMIENTO", "OFICINA DE SEGURIDAD",
+  "OFICINA DEPORTES", "OFICINA FUTBOL", "OFICINA JEFE STEWARD", "OFICINA MAITRE",
+  "OFICINA SDE SISTEMA DE RIEGO CAMPO 1", "OFICINA SEGURIDAD", "OFICINA COSTOS",
+  "PARQUEADERO", "PASILLO VESTIER DAMAS", "PASTELERIA", "PENDIENTE POR ASIGNAR",
+  "PORTERIA", "PUBLICIDAD", "RACK", "RAMPA", "RECEPCION", "REFUGIO CAMPO 2",
+  "REFUGIO HIPICA", "REFUGIO TENIS", "SALON", "SEGURIDAD", "SISTEMAS", "SQUASH",
+  "STARTER", "SUBGERENCIA", "TABERNA", "TENIS", "TIENDA", "VESTIER", "ARCHIVO",
+  "AYB", "CARTERA", "CONTABILIDAD", "GERENCIA", "SST", "PROYECTOS", "STEWART",
+  "BAR PRINCIPAL", "OFICINA CALIDAD AMBIENTAL", "OFICINA CAJA GENERAL", "IRRIGATION",
+  "ADMINISTRACION SEGURIDAD ARMY", "SIN UBICACIÓN", "ENFERMERIA"
 ];
 
 export const estructurasEquipos = {
@@ -148,964 +148,957 @@ export const estructurasEquipos = {
     ]
   },
 
-
   // ✅ 2. RADIO GENERAL - COMPLETO Y CORREGIDO
-RADIO: {
-  nombre: "Radio General",
-  modeloBackend: "Radio",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "nombre", etiqueta: "Nombre", tipo: "text" },
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física", 
-      campos: [
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación General", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "area_dependiente", 
-          etiqueta: "Área Dependiente", 
-          tipo: "text"
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        },
-        { 
-          nombre: "ubicacion_anterior", 
-          etiqueta: "Ubicación Anterior", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "👤 Usuario y Gestión",
-      campos: [
-        { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" },
-        { nombre: "acta_entrega", etiqueta: "Acta De Entrega", tipo: "text" },
-        { nombre: "traslado", etiqueta: "Traslado", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🔍 Estado y Mantenimiento", 
-      campos: [
-        { nombre: "para_revisar_placa", etiqueta: "Para Revisar Placas", tipo: "text" },
-        { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  RADIO: {
+    nombre: "Radio General",
+    modeloBackend: "Radio",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "nombre", etiqueta: "Nombre", tipo: "text" },
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física", 
+        campos: [
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación General", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "area_dependiente", 
+            etiqueta: "Área Dependiente", 
+            tipo: "text"
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          },
+          { 
+            nombre: "ubicacion_anterior", 
+            etiqueta: "Ubicación Anterior", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "👤 Usuario y Gestión",
+        campos: [
+          { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" },
+          { nombre: "acta_entrega", etiqueta: "Acta De Entrega", tipo: "text" },
+          { nombre: "traslado", etiqueta: "Traslado", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🔍 Estado y Mantenimiento", 
+        campos: [
+          { nombre: "para_revisar_placa", etiqueta: "Para Revisar Placas", tipo: "text" },
+          { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 3. RADIOS_SEGURIDAD - COMPLETO
-RADIOS_SEGURIDAD: {
-  nombre: "Radios Seguridad", 
-  modeloBackend: "Radios_Seguridad",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación General", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "area_dependiente", 
-          etiqueta: "Área Dependiente", 
-          tipo: "text"
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "🔍 Estado y Mantenimiento",
-      campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"] }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  // ✅ 3. RADIOS_SEGURIDAD - COMPLETO
+  RADIOS_SEGURIDAD: {
+    nombre: "Radios Seguridad", 
+    modeloBackend: "Radios_Seguridad",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación General", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "area_dependiente", 
+            etiqueta: "Área Dependiente", 
+            tipo: "text"
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "🔍 Estado y Mantenimiento",
+        campos: [
+          { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"] }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 4. IMPRESORAS - COMPLETO
-IMPRESORA: {
-  nombre: "Impresoras",
-  modeloBackend: "Impresoras", 
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "nombre", etiqueta: "Nombre", tipo: "text" },
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa_2014", etiqueta: "Placa (2014)", tipo: "text" },
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" },
-        { nombre: "placa_homologada", etiqueta: "Placa Homologa", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación General", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "area_dependiente", 
-          etiqueta: "Área Dependiente", 
-          tipo: "text"
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        },
-        { 
-          nombre: "ubicacion_anterior", 
-          etiqueta: "Ubicación Anterior", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "👤 Usuario y Gestión",
-      campos: [
-        { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" },
-        { nombre: "acta_entrega", etiqueta: "Acta De Entrega", tipo: "text" },
-        { nombre: "acta_traslado", etiqueta: "Acta De Traslado", tipo: "text" },
-        { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🔍 Estado y Mantenimiento",
-      campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
-        { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  // ✅ 4. IMPRESORAS - COMPLETO
+  IMPRESORA: {
+    nombre: "Impresoras",
+    modeloBackend: "Impresoras", 
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "nombre", etiqueta: "Nombre", tipo: "text" },
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa_2014", etiqueta: "Placa (2014)", tipo: "text" },
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" },
+          { nombre: "placa_homologada", etiqueta: "Placa Homologa", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación General", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "area_dependiente", 
+            etiqueta: "Área Dependiente", 
+            tipo: "text"
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          },
+          { 
+            nombre: "ubicacion_anterior", 
+            etiqueta: "Ubicación Anterior", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "👤 Usuario y Gestión",
+        campos: [
+          { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" },
+          { nombre: "acta_entrega", etiqueta: "Acta De Entrega", tipo: "text" },
+          { nombre: "acta_traslado", etiqueta: "Acta De Traslado", tipo: "text" },
+          { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🔍 Estado y Mantenimiento",
+        campos: [
+          { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
+          { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 5. MONITOR - COMPLETO
-MONITOR: {
-  nombre: "Monitor",
-  modeloBackend: "Monitor",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" },
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa_2014", etiqueta: "Placa (2014)", tipo: "text" },
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" },
-        { nombre: "placa_homologada", etiqueta: "Placa Homologa", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación General", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "area_dependiente", 
-          etiqueta: "Área Dependiente", 
-          tipo: "text"
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        },
-        { 
-          nombre: "ubicacion_anterior", 
-          etiqueta: "Ubicación Anterior", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "🔍 Estado y Mantenimiento",
-      campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
-        { nombre: "verificado_por_activos", etiqueta: "Verificado", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  // ✅ 5. MONITOR - COMPLETO
+  MONITOR: {
+    nombre: "Monitor",
+    modeloBackend: "Monitor",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" },
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa_2014", etiqueta: "Placa (2014)", tipo: "text" },
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" },
+          { nombre: "placa_homologada", etiqueta: "Placa Homologa", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación General", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "area_dependiente", 
+            etiqueta: "Área Dependiente", 
+            tipo: "text"
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          },
+          { 
+            nombre: "ubicacion_anterior", 
+            etiqueta: "Ubicación Anterior", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "🔍 Estado y Mantenimiento",
+        campos: [
+          { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
+          { nombre: "verificado_por_activos", etiqueta: "Verificado", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 6. UPS - COMPLETO
-UPS: {
-  nombre: "UPS",
-  modeloBackend: "ups",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" },
-        { nombre: "cabidades", etiqueta: "Cavidades", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa_2014", etiqueta: "Placa (2014)", tipo: "text" },
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" },
-        { nombre: "placa_homologada", etiqueta: "Placa Homologa", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación General", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "area_dependiente", 
-          etiqueta: "Área Dependiente", 
-          tipo: "text"
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        },
-        { 
-          nombre: "ubicacion_anterior", 
-          etiqueta: "Ubicación Anterior", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "👤 Usuario y Gestión",
-      campos: [
-        { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" },
-        { nombre: "acta_entrega", etiqueta: "Acta De Entrega", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🔍 Estado y Mantenimiento",
-      campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
-        { nombre: "verificado", etiqueta: "Verificado", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  // ✅ 6. UPS - COMPLETO
+  UPS: {
+    nombre: "UPS",
+    modeloBackend: "ups",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" },
+          { nombre: "cabidades", etiqueta: "Cavidades", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa_2014", etiqueta: "Placa (2014)", tipo: "text" },
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" },
+          { nombre: "placa_homologada", etiqueta: "Placa Homologa", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación General", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "area_dependiente", 
+            etiqueta: "Área Dependiente", 
+            tipo: "text"
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          },
+          { 
+            nombre: "ubicacion_anterior", 
+            etiqueta: "Ubicación Anterior", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "👤 Usuario y Gestión",
+        campos: [
+          { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" },
+          { nombre: "acta_entrega", etiqueta: "Acta De Entrega", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🔍 Estado y Mantenimiento",
+        campos: [
+          { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
+          { nombre: "verificado", etiqueta: "Verificado", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 7. DECODIFICADOR - COMPLETO
-DECODIFICADOR: {
-  nombre: "Decodificador",
-  modeloBackend: "Decodificadores",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "tipo_equipo", etiqueta: "Tipo Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "select", opciones: ["DIRECTV", "CLARO"] },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" },
-        { nombre: "numero_tarjeta", etiqueta: "Numero Tarjeta", tipo: "text" },
-        { nombre: "id", etiqueta: "Id", tipo: "text" },
-        { nombre: "suscripcion", etiqueta: "Suscripción", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación General", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  // ✅ 7. DECODIFICADOR - COMPLETO
+  DECODIFICADOR: {
+    nombre: "Decodificador",
+    modeloBackend: "Decodificadores",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "tipo_equipo", etiqueta: "Tipo Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "select", opciones: ["DIRECTV", "CLARO"] },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" },
+          { nombre: "numero_tarjeta", etiqueta: "Numero Tarjeta", tipo: "text" },
+          { nombre: "id", etiqueta: "Id", tipo: "text" },
+          { nombre: "suscripcion", etiqueta: "Suscripción", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación General", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 8. VARIOS - COMPLETO
-VARIOS: {
-  nombre: "Varios",
-  modeloBackend: "Varios",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" },
-        { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        },
-        { 
-          nombre: "dependencia", 
-          etiqueta: "Dependencia", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  // ✅ 8. VARIOS - COMPLETO
+  VARIOS: {
+    nombre: "Varios",
+    modeloBackend: "Varios",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" },
+          { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          },
+          { 
+            nombre: "dependencia", 
+            etiqueta: "Dependencia", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 9. CAMARAS - COMPLETO
-CAMARA: {
-  nombre: "Cámaras",
-  modeloBackend: "camaras",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" },
-        { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  // ✅ 9. CAMARAS - COMPLETO
+  CAMARA: {
+    nombre: "Cámaras",
+    modeloBackend: "camaras",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" },
+          { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 10. NVR_DVR - COMPLETO
-NV_DVR: {
-  nombre: "NVR, DVR",
-  modeloBackend: "NV_DVR",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" },
-        { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        },
-        { 
-          nombre: "dependencia", 
-          etiqueta: "Dependencia", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  // ✅ 10. NVR_DVR - COMPLETO
+  NV_DVR: {
+    nombre: "NVR, DVR",
+    modeloBackend: "NV_DVR",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" },
+          { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          },
+          { 
+            nombre: "dependencia", 
+            etiqueta: "Dependencia", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 11. HUB_RECEPTOR_VIDEO - COMPLETO
-HUB_RECEPTOR_VIDEO: {
-  nombre: "Hub Receptor Video",
-  modeloBackend: "HUB",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" },
-        { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  // ✅ 11. HUB_RECEPTOR_VIDEO - COMPLETO
+  HUB_RECEPTOR_VIDEO: {
+    nombre: "Hub Receptor Video",
+    modeloBackend: "HUB",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" },
+          { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 12. RAICECOM - COMPLETO
-RAICECOM: {
-  nombre: "Raicecom",
-  modeloBackend: "raicecom",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" },
-        { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  // ✅ 12. RAICECOM - COMPLETO
+  RAICECOM: {
+    nombre: "Raicecom",
+    modeloBackend: "raicecom",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" },
+          { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 13. ROUTER_INTERNET - COMPLETO
-ROUTER_INTERNET: {
-  nombre: "Router, Internet",
-  modeloBackend: "router_internet",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" },
-        { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  // ✅ 13. ROUTER_INTERNET - COMPLETO
+  ROUTER_INTERNET: {
+    nombre: "Router, Internet",
+    modeloBackend: "router_internet",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" },
+          { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 14. SWITCH - COMPLETO
-SWITCH: {
-  nombre: "Switch",
-  modeloBackend: "switch",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" },
-        { nombre: "sistema_operativo", etiqueta: "Sistema Operativo", tipo: "text" },
-        { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" },
-        { nombre: "placa_homologada", etiqueta: "Placa Homologada", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "🔍 Estado y Mantenimiento",
-      campos: [
-        { nombre: "verificado", etiqueta: "Verificado", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  // ✅ 14. SWITCH - COMPLETO
+  SWITCH: {
+    nombre: "Switch",
+    modeloBackend: "switch",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" },
+          { nombre: "sistema_operativo", etiqueta: "Sistema Operativo", tipo: "text" },
+          { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" },
+          { nombre: "placa_homologada", etiqueta: "Placa Homologada", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "🔍 Estado y Mantenimiento",
+        campos: [
+          { nombre: "verificado", etiqueta: "Verificado", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 15. TELEFONOS - COMPLETO
-TELEFONO: {
-  nombre: "Teléfono",
-  modeloBackend: "telefonos",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" },
-        { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
+  // ✅ 15. TELEFONOS - COMPLETO
+  TELEFONO: {
+    nombre: "Teléfono",
+    modeloBackend: "telefonos",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" },
+          { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa_2014", etiqueta: "Placa (2014)", tipo: "text" },
+          { nombre: "placa", etiqueta: "Placa Actual", tipo: "text" }
       ]
     },
     {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa_2014", etiqueta: "Placa (2014)", tipo: "text" },
-        { nombre: "placa", etiqueta: "Placa Actual", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación General", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        },
-        { 
-          nombre: "area_dependiente", 
-          etiqueta: "Área Dependiente", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "👤 Usuario y Gestión",
-      campos: [
-        { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🔍 Estado y Mantenimiento",
-      campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]}
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación General", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          },
+          { 
+            nombre: "area_dependiente", 
+            etiqueta: "Área Dependiente", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "👤 Usuario y Gestión",
+        campos: [
+          { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🔍 Estado y Mantenimiento",
+        campos: [
+          { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]}
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 16. TABLETS - COMPLETO
-TABLET: {
-  nombre: "Tablet",
-  modeloBackend: "tablets",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "nombre", etiqueta: "Nombre", tipo: "text" },
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" },
-        { nombre: "imei", etiqueta: "IMEI", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" },
-        { nombre: "placa_homologada", etiqueta: "Placa Homologa", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "💻 Especificaciones Técnicas y Software",
-      campos: [
-        { nombre: "ram", etiqueta: "RAM", tipo: "text" },
-        { nombre: "disco_duro", etiqueta: "Disco Duro", tipo: "text" },
-        { nombre: "tipo_disco", etiqueta: "Tipo De Disco", tipo: "text" },
-        { nombre: "sistema_operativo", etiqueta: "Sistema Operativo", tipo: "text" },
-        { nombre: "licencia_windows", etiqueta: "Licencia Windows", tipo: "text" },
-        { nombre: "software", etiqueta: "Software", tipo: "text" },
-        { nombre: "office", etiqueta: "Office", tipo: "text" },
-        { nombre: "version", etiqueta: "Versión", tipo: "text" },
-        { nombre: "antivirus", etiqueta: "Antivirus", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación General", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        },
-        { 
-          nombre: "area_dependiente", 
-          etiqueta: "Área Dependiente", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "👤 Usuario y Gestión",
-      campos: [
-        { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🔍 Estado y Mantenimiento",
-      campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
-        { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
+  // ✅ 16. TABLETS - COMPLETO
+  TABLET: {
+    nombre: "Tablet",
+    modeloBackend: "tablets",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "nombre", etiqueta: "Nombre", tipo: "text" },
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" },
+          { nombre: "imei", etiqueta: "IMEI", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" },
+          { nombre: "placa_homologada", etiqueta: "Placa Homologa", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "💻 Especificaciones Técnicas y Software",
+        campos: [
+          { nombre: "ram", etiqueta: "RAM", tipo: "text" },
+          { nombre: "disco_duro", etiqueta: "Disco Duro", tipo: "text" },
+          { nombre: "tipo_disco", etiqueta: "Tipo De Disco", tipo: "text" },
+          { nombre: "sistema_operativo", etiqueta: "Sistema Operativo", tipo: "text" },
+          { nombre: "licencia_windows", etiqueta: "Licencia Windows", tipo: "text" },
+          { nombre: "software", etiqueta: "Software", tipo: "text" },
+          { nombre: "office", etiqueta: "Office", tipo: "text" },
+          { nombre: "version", etiqueta: "Versión", tipo: "text" },
+          { nombre: "antivirus", etiqueta: "Antivirus", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación General", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          },
+          { 
+            nombre: "area_dependiente", 
+            etiqueta: "Área Dependiente", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "👤 Usuario y Gestión",
+        campos: [
+          { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🔍 Estado y Mantenimiento",
+        campos: [
+          { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
+          { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  },
 
-// ✅ 17. LECTOR_CODIGOS - COMPLETO (¡EL ÚLTIMO!)
-LECTOR_CODIGOS: {
-  nombre: "Lector de Códigos",
-  modeloBackend: "lector_codigos",
-  secciones: [
-    {
-      titulo: "📋 Datos Básicos del Equipo",
-      campos: [
-        { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
-        { nombre: "marca", etiqueta: "Marca", tipo: "text" },
-        { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
-        { nombre: "serie", etiqueta: "Serial", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🏷️ Identificación Física",
-      campos: [
-        { nombre: "placa", etiqueta: "Placa", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📍 Ubicación del Equipo",
-      campos: [
-        { 
-          nombre: "ubicacion_general", 
-          etiqueta: "Ubicación General", 
-          tipo: "autocomplete",
-          opciones: ubicacionesPredeterminadas
-        },
-        { 
-          nombre: "ubicacion_especifica", 
-          etiqueta: "Ubicación Especifica", 
-          tipo: "text"
-        },
-        { 
-          nombre: "area_dependiente", 
-          etiqueta: "Área Dependiente", 
-          tipo: "text"
-        }
-      ]
-    },
-    {
-      titulo: "👤 Usuario y Gestión",
-      campos: [
-        { nombre: "nombre_responsable", etiqueta: "Responsable", tipo: "text" },
-        { nombre: "acta_entrega", etiqueta: "Acta De Entrega", tipo: "text" },
-        { nombre: "traslado", etiqueta: "Traslado", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "🔍 Estado y Mantenimiento",
-      campos: [
-        { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
-        { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
-      ]
-    },
-    {
-      titulo: "📝 Información Adicional",
-      campos: [
-        { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-        { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
-      ]
-    }
-  ]
-},
-
+  // ✅ 17. LECTOR_CODIGOS - COMPLETO
+  LECTOR_CODIGOS: {
+    nombre: "Lector de Códigos",
+    modeloBackend: "lector_codigos",
+    secciones: [
+      {
+        titulo: "📋 Datos Básicos del Equipo",
+        campos: [
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "marca", etiqueta: "Marca", tipo: "text" },
+          { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
+          { nombre: "serie", etiqueta: "Serial", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🏷️ Identificación Física",
+        campos: [
+          { nombre: "placa", etiqueta: "Placa", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📍 Ubicación del Equipo",
+        campos: [
+          { 
+            nombre: "ubicacion_general", 
+            etiqueta: "Ubicación General", 
+            tipo: "autocomplete",
+            opciones: ubicacionesPredeterminadas
+          },
+          { 
+            nombre: "ubicacion_especifica", 
+            etiqueta: "Ubicación Especifica", 
+            tipo: "text"
+          },
+          { 
+            nombre: "area_dependiente", 
+            etiqueta: "Área Dependiente", 
+            tipo: "text"
+          }
+        ]
+      },
+      {
+        titulo: "👤 Usuario y Gestión",
+        campos: [
+          { nombre: "nombre_responsable", etiqueta: "Responsable", tipo: "text" },
+          { nombre: "acta_entrega", etiqueta: "Acta De Entrega", tipo: "text" },
+          { nombre: "traslado", etiqueta: "Traslado", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "🔍 Estado y Mantenimiento",
+        campos: [
+          { nombre: "estado", etiqueta: "Estado", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
+          { nombre: "verificado_por_activos", etiqueta: "Verificado Por Activos", tipo: "text" }
+        ]
+      },
+      {
+        titulo: "📝 Información Adicional",
+        campos: [
+          { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
+          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+        ]
+      }
+    ]
+  }
 };
-
-
-
-
-
 
 // ✅ TIPOS DE CAMPO SOPORTADOS
 export const tiposCampo = {
@@ -1117,126 +1110,180 @@ export const tiposCampo = {
   DATE: "date"
 };
 
-// ✅ FUNCIÓN COMPLETA PARA MAPEAR TIPOS DE LA BD A CATEGORÍAS DE INTERFAZ - CORREGIDA
+// ✅ FUNCIÓN DE MAPEO CORREGIDA
 export const mapearTipoBDaInterfaz = (tipoBD) => {
-    // ✅ MANEJAR VALORES NULL, UNDEFINED Y STRINGS VACÍOS
-    if (!tipoBD || tipoBD === 'null' || tipoBD === 'undefined' || tipoBD === '') {
-        return 'VARIOS'; // Por defecto para equipos sin tipo
+  if (!tipoBD) return 'PC';
+  
+  const tipoUpper = tipoBD.trim().toUpperCase();
+  
+  // ✅ MAPEO CORREGIDO Y COMPLETO
+  const mapeo = {
+    // PC y variantes
+    'PC': 'PC',
+    'CPU': 'PC',
+    'CPU MINI PC': 'PC',
+    'TODO EN UNO': 'PC',
+    'PORTATIL': 'PC',
+    'LAPTOP': 'PC',
+    'SERVIDOR': 'PC', // ¡NUEVO! Mapear SERVIDOR a PC
+    
+    // RADIOS
+    'RADIO': 'RADIO',
+    'RADIO GENERAL': 'RADIO',
+    'RADIO SEGURIDAD': 'RADIOS_SEGURIDAD',
+    'RADIOS SEGURIDAD': 'RADIOS_SEGURIDAD',
+    
+    // IMPRESORAS
+    'IMPRESORA': 'IMPRESORA',
+    'IMPRESORAS': 'IMPRESORA',
+    
+    // MONITOR
+    'MONITOR': 'MONITOR',
+    
+    // UPS
+    'UPS': 'UPS',
+    
+    // DECODIFICADOR
+    'DECODIFICADOR': 'DECODIFICADOR',
+    'DECODIFICADORES': 'DECODIFICADOR',
+    
+    // VARIOS - ¡ESTO ES CRÍTICO!
+    'ANTENA': 'VARIOS',
+    'BOCINA': 'VARIOS',
+    'MAQUINA PLASTIFICADORA': 'VARIOS',
+    'RECONOCIMIENTO FACIAL': 'VARIOS',
+    'SISTEMA METEOROLOGICO': 'VARIOS',
+    'TECLADO LCD WIRED': 'VARIOS',
+    'BANCO DE BATERIAS UPS': 'VARIOS',
+    'VARIOS': 'VARIOS',
+    
+    // CÁMARAS
+    'CAMARA': 'CAMARA',
+    'CÁMARA': 'CAMARA',
+    'CAMARA / MINIDOMO': 'CAMARA',
+    
+    // NV_DVR - ¡ESTO ES CRÍTICO!
+    'DVR': 'NV_DVR',
+    'NVR': 'NV_DVR',
+    'NV_DVR': 'NV_DVR',
+    'NVDVR': 'NV_DVR',
+    
+    // HUB
+    'HUB': 'HUB_RECEPTOR_VIDEO',
+    'HUB RECEPTOR VIDEO': 'HUB_RECEPTOR_VIDEO',
+    
+    // RAICECOM
+    'RAICECOM': 'RAICECOM',
+    'RAISECOM': 'RAICECOM',
+    
+    // ROUTER
+    'ACCESS POINT': 'ROUTER_INTERNET',
+    'ROUTER': 'ROUTER_INTERNET',
+    'FIREWALL': 'ROUTER_INTERNET',
+    'ROUTER INTERNET': 'ROUTER_INTERNET',
+    
+    // SWITCH
+    'SWITCH': 'SWITCH',
+    'SWICTH': 'SWITCH',
+    
+    // TELEFONO
+    'TELEFONO': 'TELEFONO',
+    'TELEFONOS': 'TELEFONO',
+    
+    // TABLET
+    'TABLET': 'TABLET',
+    'TABLETS': 'TABLET',
+    
+    // LECTOR DE CÓDIGOS
+    'LECTOR DE CODIGOS': 'LECTOR_CODIGOS',
+    'LECTOR CODIGOS': 'LECTOR_CODIGOS',
+    'LECTOR_CODIGOS': 'LECTOR_CODIGOS'
+  };
+  
+  // 1. Coincidencia exacta primero
+  if (mapeo[tipoUpper]) {
+    
+    return mapeo[tipoUpper];
+  }
+  
+  // 2. Coincidencia parcial
+  for (const [key, value] of Object.entries(mapeo)) {
+    if (tipoUpper.includes(key) || key.includes(tipoUpper)) {
+      
+      return value;
     }
-
-    const tipo = tipoBD.toString().toUpperCase().trim();
-    
-    const mapeo = {
-        // ========== PC ==========
-        'TODO EN UNO': 'PC',
-        'PORTATIL': 'PC', 
-        'CPU': 'PC',
-        'ESCRITORIO HP': 'PC',
-        'CPU NUC': 'PC',
-        'SERVIDOR': 'PC',
-        'PENDIENTE': 'PC',
-        'CPU MINI PC / TARJETA': 'PC',
-        'CPU MINI PC': 'PC',
-        'CPU MNI PC': 'PC',
-        
-        // ========== RADIO ==========
-        'RADIO': 'RADIO',
-        
-        // ========== RADIOS_SEGURIDAD ==========
-        'RADIOS_SEGURIDAD': 'RADIOS_SEGURIDAD',
-        
-        // ========== IMPRESORA ==========
-        'IMPRESORA DE ETIQUETAS': 'IMPRESORA',
-        'IMPRESORA DIGITAL': 'IMPRESORA',
-        'IMPRESORA ECO TANK': 'IMPRESORA',
-        'IMPRESORA FOTOGRAFICA': 'IMPRESORA',
-        'IMPRESORA FOTOGRAFICA ECO TANK': 'IMPRESORA',
-        'IMPRESORA MATRICIAL': 'IMPRESORA',
-        'IMPRESORA MULTIFUNCIONAL': 'IMPRESORA',
-        'IMPRESORA TERMICA': 'IMPRESORA',
-        'IMPRESORA': 'IMPRESORA',
-        
-        // ========== MONITOR ==========
-        'MONITOR / TELEVISOR': 'MONITOR',
-        'MONITOR INDUSTRIAL': 'MONITOR',
-        'MONITOR': 'MONITOR',
-        
-        // ========== UPS ==========
-        'BANCO DE BATERIAS UPS': 'UPS',
-        'UPS': 'UPS',
-        
-        // ========== DECODIFICADOR ==========
-        'DECODIFICADOR': 'DECODIFICADOR',
-        
-        // ========== VARIOS ==========
-        'ANTENA': 'VARIOS',
-        'BOCINA': 'VARIOS',
-        'MAQUINA PLASTIFICADORA': 'VARIOS',
-        'RECONOCIMIENTO FACIAL': 'VARIOS',
-        'SISTEMA METEOROLOGICO': 'VARIOS',
-        'TECLADO LCD WIRED': 'VARIOS',
-        'EQUIPO': 'VARIOS',
-        'VARIOS': 'VARIOS',
-        
-        // ========== CAMARA ==========
-        'CAMARA': 'CAMARA',
-        'CAMARA / MINIDOMO': 'CAMARA',
-        
-        // ========== NV_DVR ==========
-        'DVR': 'NV_DVR',
-        'NVR': 'NV_DVR',
-        
-        // ========== HUB_RECEPTOR_VIDEO ==========
-        'HUB RECEPTOR VIDEO': 'HUB_RECEPTOR_VIDEO',
-        'HUB': 'HUB_RECEPTOR_VIDEO',
-        
-        // ========== RAICECOM ==========
-        'RAISECOM': 'RAICECOM',
-        'RAICECOM': 'RAICECOM',
-        
-        // ========== ROUTER_INTERNET ==========
-        'ACCESS POINT': 'ROUTER_INTERNET',
-        'FIREWALL': 'ROUTER_INTERNET',
-        'ROUTER': 'ROUTER_INTERNET',
-        'ROUTER INTERNET': 'ROUTER_INTERNET',
-        
-        // ========== SWITCH ==========
-        'SWITCH': 'SWITCH',
-        'SWICTH': 'SWITCH',
-        
-        // ========== TELEFONO ==========
-        'TELEFONO': 'TELEFONO',
-        'TELÉFONO': 'TELEFONO',
-        
-        // ========== TABLET ==========
-        'TABLET': 'TABLET',
-        
-        // ========== LECTOR_CODIGOS ==========
-        'LECTOR DE CODIGOS': 'LECTOR_CODIGOS',
-        'LECTOR CODIGOS': 'LECTOR_CODIGOS'
-    };
-    
-    return mapeo[tipo] || 'VARIOS'; // Por defecto a VARIOS si no se encuentra
+  }
+  
+  // 3. Si no encuentra, usar el tipo con underscores
+  const resultado = tipoUpper.replace(/ /g, '_');
+  console.warn(`⚠️ Sin mapeo, devolviendo: "${resultado}"`);
+  return resultado;
 };
 
+//------------------------------------------------------------------------------------------------- 
+// EN estructurasEquipos.js, ACTUALIZA LA FUNCIÓN normalizarCampoEquipo:
 
-
-// ✅ FUNCIÓN PARA OBTENER TIPOS ORIGINALES DE LA BD (para mostrar en detalles)
-export const obtenerTipoOriginalBD = (tipoInterfaz) => {
-    // Esta función puede ser útil para mostrar el tipo específico en los modales
-    return tipoInterfaz; // O puedes implementar el mapeo inverso si lo necesitas
+export const normalizarCampoEquipo = (equipo) => {
+  if (!equipo) return {};
+  
+  const normalizado = { ...equipo };
+  
+  // ✅ NORMALIZAR RESPONSABLE (¡ESTO ES CRÍTICO!)
+  // Si el backend usa "responsable" pero la tabla espera "nombre_responsable"
+  if (normalizado.responsable && !normalizado.nombre_responsable) {
+    normalizado.nombre_responsable = normalizado.responsable;
+  }
+  
+  // ✅ También al revés: si hay "nombre_responsable" pero no "responsable"
+  if (normalizado.nombre_responsable && !normalizado.responsable) {
+    normalizado.responsable = normalizado.nombre_responsable;
+  }
+  
+  // ✅ NORMALIZAR UBICACIÓN: convertir ubicacion_general a ubicacion
+  if (normalizado.ubicacion_general && !normalizado.ubicacion) {
+    normalizado.ubicacion = normalizado.ubicacion_general;
+  }
+  
+  // ✅ NORMALIZAR DEPENDENCIA
+  if (normalizado.dependencia && !normalizado.area_dependiente) {
+    normalizado.area_dependiente = normalizado.dependencia;
+  }
+  
+  // ✅ NORMALIZAR SERIE
+  if (normalizado.serial && !normalizado.serie) {
+    normalizado.serie = normalizado.serial;
+  }
+  
+  // ✅ NORMALIZAR USUARIO RED
+  if (normalizado.usuario && !normalizado.usuario_red) {
+    normalizado.usuario_red = normalizado.usuario;
+  }
+  
+  // ✅ PARA VARIOS TIPOS ESPECÍFICOS
+  if (normalizado.tipo_equipo) {
+    const tipoNormalizado = mapearTipoBDaInterfaz(normalizado.tipo_equipo);
+    
+    switch (tipoNormalizado) {
+      case 'VARIOS':
+      case 'NV_DVR':
+        // Asegurar que tengan ubicacion en lugar de ubicacion_general
+        if (normalizado.ubicacion_general && !normalizado.ubicacion) {
+          normalizado.ubicacion = normalizado.ubicacion_general;
+        }
+        break;
+    }
+  }
+  
+  return normalizado;
 };
 
+//-------------------------------------------------------------------------------------------------
 
-
-// ✅ Función para obtener estructura por tipo de equipo (MEJORADA)
+// ✅ Función para obtener estructura por tipo de equipo
 export const obtenerEstructura = (tipoEquipo) => {
   if (!tipoEquipo) return estructurasEquipos.PC;
   
-  // Primero normalizar el tipo
-  const tipoNormalizado = tipoEquipo.toUpperCase()
-    .replace(/\s+/g, '_')
-    .replace(/[^A-Z0-9_]/g, '');
+  const tipoNormalizado = mapearTipoBDaInterfaz(tipoEquipo);
     
   return estructurasEquipos[tipoNormalizado] || estructurasEquipos.PC;
 };
@@ -1250,5 +1297,7 @@ export const obtenerEstructuraMapeada = (tipoBDEndpoint) => {
   return obtenerEstructura(tipoInterfaz);
 };
 
-
-
+// ✅ FUNCIÓN PARA OBTENER TIPOS ORIGINALES DE LA BD
+export const obtenerTipoOriginalBD = (tipoInterfaz) => {
+  return tipoInterfaz;
+};

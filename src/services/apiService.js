@@ -182,6 +182,113 @@ export const logout = () => {
 // --- B. GESTIÓN DE EQUIPOS -------------------------------------------
 // ----------------------------------------------------------------------
 
+const normalizarCamposEquipo = (equipo) => {
+  if (!equipo || typeof equipo !== 'object') return equipo || {};
+  
+  const normalizado = {};
+  
+  // 1. Copiar TODOS los campos y convertir undefined/null a string vacío
+  Object.keys(equipo).forEach(key => {
+    const valor = equipo[key];
+    
+    // Convertir cualquier valor "indefinido" a string vacío
+    if (valor === undefined || valor === null) {
+      normalizado[key] = '';
+    } else if (valor === 'null' || valor === 'undefined' || 
+               valor === 'NULL' || valor === 'UNDEFINED') {
+      normalizado[key] = '';
+    } else {
+      normalizado[key] = valor;
+    }
+  });
+  
+  // 2. Mapeo de nombres (solo si el campo destino no existe)
+  const mapeoCampos = {
+    // Backend → Frontend (en minúsculas)
+    'Ubicacion': 'ubicacion',
+    'ubicacion': 'ubicacion_general',
+    'Responsable': 'responsable',
+    'Tipo_Equipo': 'tipo_equipo',
+    'Marca': 'marca',
+    'Modelo': 'modelo',
+    'Serie': 'serie',
+    'Estado': 'estado',
+    'Observaciones': 'observaciones',
+    'Novedad': 'novedad',
+    'IP': 'ip',
+    'Placa': 'placa',
+    // Campos específicos para PC
+    'area_dependiente': 'area_dependiente',
+    'Area_Dependiente': 'area_dependiente',
+    'usuario_red': 'usuario_red',
+    'Usuario_Red': 'usuario_red',
+    'office': 'office',
+    'Office': 'office'
+  };
+  
+  // Aplicar mapeo manteniendo ambos nombres si existen
+  Object.keys(mapeoCampos).forEach(backendKey => {
+    if (equipo[backendKey] !== undefined) {
+      const valor = equipo[backendKey];
+      const campoFrontend = mapeoCampos[backendKey];
+      
+      // Si el valor no es undefined/null, asignarlo
+      if (valor !== undefined && valor !== null && 
+          valor !== 'undefined' && valor !== 'null') {
+        normalizado[campoFrontend] = valor;
+      }
+    }
+  });
+  
+  // 3. Asegurar campos críticos con valores por defecto si están vacíos
+  const camposCriticos = {
+    'serie': equipo.serie || equipo.Serie || equipo.id || '',
+    'tipo_equipo': equipo.tipo_equipo || equipo.Tipo_Equipo || 'EQUIPO',
+    'marca': equipo.marca || equipo.Marca || '',
+    'modelo': equipo.modelo || equipo.Modelo || '',
+    'ubicacion': equipo.ubicacion || equipo.Ubicacion || '',
+    'ubicacion_general': equipo.ubicacion_general || equipo.ubicacion || equipo.Ubicacion || '',
+    'responsable': equipo.responsable || equipo.Responsable || '',
+    'area_dependiente': equipo.area_dependiente || equipo.Area_Dependiente || '',
+    'usuario_red': equipo.usuario_red || equipo.Usuario_Red || '',
+    'office': equipo.office || equipo.Office || '',
+    'estado': equipo.estado || equipo.Estado || 'ACTIVO'
+  };
+  
+  Object.keys(camposCriticos).forEach(campo => {
+    if (!normalizado[campo] || normalizado[campo] === '') {
+      normalizado[campo] = camposCriticos[campo];
+    }
+  });
+  
+  // 4. Para PC específicamente, asegurar campos de la estructura de tabla
+  const tipo = (equipo.tipo_equipo || '').toUpperCase();
+  if (tipo === 'PC' || tipo === 'CPU') {
+    const camposPC = [
+      'nombre_equipo', 'ip', 'ubicacion_especifica', 'ubicacion_anterior',
+      'usuario_red3', 'correo', 'nombre_quien_entrega', 'dominio',
+      'sistema_operativo', 'licencia_windows', 'software_zeus', 'antivirus',
+      'version2', 'verificacion_antiv', 'activado', 'version', 'ram',
+      'disco_duro', 'tipo_disco', 'procesador', 'backup_claro',
+      'limpieza_temporales', 'actualizacion_general', 'actualizacion_antivirus',
+      'fecha_inicio_garantia', 'tiempo_garantia', 'fin_garantia',
+      'formato_entrega', 'formato_traslado', 'novedad', 'observaciones',
+      'activo', 'foto_url'
+    ];
+    
+    camposPC.forEach(campo => {
+      if (normalizado[campo] === undefined) {
+        normalizado[campo] = '';
+      }
+    });
+  }
+  
+  return normalizado;
+};
+
+
+
+// Luego MODIFICA tu función obtenerTodosLosEquipos:
 export const obtenerTodosLosEquipos = async () => {
     try {
         console.log('🔍 Obteniendo todos los equipos...');
@@ -205,38 +312,44 @@ export const obtenerTodosLosEquipos = async () => {
             }
         }
         
+        // ✅ NUEVO: Normalizar campos de cada equipo
         const equiposNormalizados = equipos.map((equipo, index) => {
-            if (typeof equipo !== 'object' || equipo === null) {
-                console.warn(`⚠️ Equipo ${index} no es objeto:`, equipo);
-                return { 
-                    serie: `equipo-${index}`, 
-                    tipo_equipo: 'DESCONOCIDO',
-                    marca: 'NO ESPECIFICADA',
-                    modelo: 'NO ESPECIFICADO',
-                    ubicacion: 'NO ESPECIFICADA',
-                    id: index
-                };
+            let equipoNormalizado = normalizarCamposEquipo(equipo);
+            
+            // Si aún no tiene campos básicos después de normalizar
+            equipoNormalizado = {
+                id: equipoNormalizado.id || equipoNormalizado.serie || index,
+                serie: equipoNormalizado.serie || `SERIE-${index}`,
+                tipo_equipo: equipoNormalizado.tipo_equipo || equipoNormalizado.Tipo_Equipo || 'EQUIPO',
+                marca: equipoNormalizado.marca || equipoNormalizado.Marca || 'MARCA NO ESPECIFICADA',
+                modelo: equipoNormalizado.modelo || equipoNormalizado.Modelo || 'MODELO NO ESPECIFICADO',
+                ubicacion: equipoNormalizado.ubicacion || equipoNormalizado.Ubicacion || 'UBICACIÓN NO ESPECIFICADA',
+                ubicacion_general: equipoNormalizado.ubicacion_general || equipoNormalizado.ubicacion || 'UBICACIÓN NO ESPECIFICADA',
+                responsable: equipoNormalizado.responsable || equipoNormalizado.Responsable || 'NO ASIGNADO',
+                estado: equipoNormalizado.estado || equipoNormalizado.Estado || 'ACTIVO',
+                foto_url: equipoNormalizado.foto_url || equipoNormalizado.foto || null,
+                ...equipoNormalizado
+            };
+            
+            // Debug: verificar campos importantes
+            if (index < 3) { // Solo para primeros 3 equipos
+                console.log(`🔍 Equipo ${index} normalizado:`, {
+                    serie: equipoNormalizado.serie,
+                    tipo_equipo: equipoNormalizado.tipo_equipo,
+                    ubicacion_general: equipoNormalizado.ubicacion_general,
+                    marca: equipoNormalizado.marca,
+                    tieneCamposExtra: Object.keys(equipoNormalizado).length > 10
+                });
             }
             
-            return {
-                id: equipo.id || equipo.serie || index,
-                serie: equipo.serie || `SERIE-${index}`,
-                tipo_equipo: equipo.tipo_equipo || equipo.Tipo_Equipo || 'EQUIPO',
-                marca: equipo.marca || equipo.Marca || 'MARCA NO ESPECIFICADA',
-                modelo: equipo.modelo || equipo.Modelo || 'MODELO NO ESPECIFICADO',
-                ubicacion: equipo.ubicacion || equipo.Ubicacion || 'UBICACIÓN NO ESPECIFICADA',
-                responsable: equipo.responsable || equipo.Responsable || 'NO ASIGNADO',
-                estado: equipo.estado || equipo.Estado || 'ACTIVO',
-                foto_url: equipo.foto_url || equipo.foto || null,
-                ...equipo
-            };
+            return equipoNormalizado;
         });
         
         console.log(`✅ ${equiposNormalizados.length} equipos normalizados listos para usar`);
         
-        if (equiposNormalizados.length > 0) {
-            console.log('🔍 Primer equipo normalizado:', equiposNormalizados[0]);
-        }
+        // Verificar distribución de tipos
+        const tipos = [...new Set(equiposNormalizados.map(e => e.tipo_equipo))];
+        console.log('📊 Tipos únicos encontrados:', tipos);
         
         return equiposNormalizados;
         
@@ -255,21 +368,62 @@ export const obtenerTodosLosEquipos = async () => {
                 responsable: 'Usuario Demo',
                 estado: 'ACTIVO',
                 foto_url: null
-            },
-            {
-                id: 2, 
-                serie: 'EXAMPLE-002',
-                tipo_equipo: 'MONITOR',
-                marca: 'HP',
-                modelo: '24f',
-                ubicacion: 'Oficina Administrativa',
-                responsable: 'Usuario Demo',
-                estado: 'ACTIVO',
-                foto_url: null
             }
         ];
     }
 };
+
+// --------------------------------------------------------------------------------------------
+// En apiService.js, agrega esta función de diagnóstico:
+export const diagnosticarEndpointsEquipos = async () => {
+    try {
+        console.log('🔍 DIAGNÓSTICO DE ENDPOINTS DISPONIBLES...');
+        
+        const endpoints = [
+            '/equipos',
+            '/equipos-pendientes',
+            '/equipos-baja',  // Este probablemente no existe
+            '/auth/login',
+            '/health'
+        ];
+        
+        const resultados = [];
+        
+        for (const endpoint of endpoints) {
+            try {
+                const response = await axios.get(API_URL + endpoint, { timeout: 3000 });
+                resultados.push({
+                    endpoint,
+                    status: response.status,
+                    exists: true,
+                    data: response.data?.equipos?.length || response.data?.length || 'OK'
+                });
+            } catch (error) {
+                resultados.push({
+                    endpoint,
+                    status: error.response?.status || 'NO RESPONSE',
+                    exists: false,
+                    error: error.message
+                });
+            }
+        }
+        
+        console.table(resultados);
+        return resultados;
+        
+    } catch (error) {
+        console.error('Error en diagnóstico:', error);
+        return [];
+    }
+};
+
+// ------------------------------------------------------------------------------
+
+
+
+
+
+
 
 export const obtenerEquipoPorSerie = async (serie) => {
     try {
@@ -725,6 +879,201 @@ export const obtenerEquiposPendientesFiltrados = async (filtros = {}) => {
     }
 };
 
+// ----------------------------------------------------------------------
+// --- H. EQUIPOS DE BAJA ----------------------------------------------
+// ----------------------------------------------------------------------
+
+export const listarEquiposBaja = async () => {
+    try {
+        console.log('🔍 Obteniendo equipos de baja desde API...');
+        
+        // Intentar endpoint específico
+        const response = await axios.get(API_URL + '/equipos-baja');
+        
+        console.log('📦 Respuesta de equipos-baja:', response.data);
+        
+        let equipos = [];
+        
+        if (Array.isArray(response.data)) {
+            equipos = response.data;
+            console.log(`✅ Equipos de baja obtenidos: ${equipos.length}`);
+        } else if (response.data && Array.isArray(response.data.equipos)) {
+            equipos = response.data.equipos;
+            console.log(`✅ Equipos de baja de estructura 'equipos': ${equipos.length}`);
+        }
+        
+        // Normalizar los datos para consistencia
+        const equiposNormalizados = equipos.map(equipo => {
+            return {
+                id: equipo.id || equipo.serie,
+                serie: equipo.serie || `SERIE-BAJA-${Math.random().toString(36).substr(2, 9)}`,
+                tipo_equipo: equipo.tipo_equipo || equipo.Tipo_Equipo || 'EQUIPO',
+                marca: equipo.marca || equipo.Marca || 'MARCA NO ESPECIFICADA',
+                modelo: equipo.modelo || equipo.Modelo || 'MODELO NO ESPECIFICADO',
+                ubicacion: equipo.ubicacion || equipo.Ubicacion || 'UBICACIÓN NO ESPECIFICADA',
+                ubicacion_anterior: equipo.ubicacion_anterior || equipo.Ubicacion_Anterior || equipo.ubicacion || 'UBICACIÓN NO ESPECIFICADA',
+                responsable: equipo.responsable || equipo.Responsable || 'NO ASIGNADO',
+                fecha_baja: equipo.fecha_baja || equipo.Fecha_Baja || null,
+                estado_baja: equipo.estado_baja || 'Baja total',
+                motivo_baja: equipo.motivo_baja || equipo.Motivo_Baja || '',
+                equipo_reemplazo: equipo.equipo_reemplazo || equipo.Equipo_Reemplazo || null,
+                estado: 'BAJA',
+                placa: equipo.placa || equipo.Placa || null,
+                observaciones: equipo.observaciones || equipo.Observaciones || '',
+                foto_url: equipo.foto_url || null
+            };
+        });
+        
+        console.log(`✅ ${equiposNormalizados.length} equipos de baja normalizados`);
+        return equiposNormalizados;
+        
+    } catch (error) {
+        console.error('❌ Error obteniendo equipos de baja:', error);
+        
+        // Si el endpoint no existe (404), intentar obtener de otra manera
+        if (error.response?.status === 404) {
+            console.log('⚠️ Endpoint /equipos-baja no encontrado. Intentando obtener desde /equipos...');
+            
+            try {
+                // Obtener todos los equipos y filtrar
+                const todosEquipos = await obtenerTodosLosEquipos();
+                const equiposBaja = todosEquipos.filter(equipo => 
+                    equipo.estado === 'BAJA' || 
+                    equipo.estado === 'INACTIVO' ||
+                    equipo.fecha_baja
+                );
+                
+                console.log(`✅ ${equiposBaja.length} equipos de baja encontrados por filtrado`);
+                return equiposBaja;
+                
+            } catch (innerError) {
+                console.error('❌ Error en filtrado local:', innerError);
+            }
+        }
+        
+        // Datos de ejemplo para desarrollo
+        console.log('🔄 Usando datos de ejemplo para desarrollo...');
+        return [
+            {
+                serie: 'BAJA-DEMO-001',
+                tipo_equipo: 'PC',
+                marca: 'DELL',
+                modelo: 'OptiPlex 7010',
+                ubicacion_anterior: 'Oficina Administrativa',
+                fecha_baja: '2024-01-15',
+                estado_baja: 'Baja total',
+                motivo_baja: 'Equipo obsoleto',
+                equipo_reemplazo: null,
+                estado: 'BAJA',
+                responsable: 'Usuario Anterior'
+            },
+            {
+                serie: 'BAJA-DEMO-002',
+                tipo_equipo: 'IMPRESORA',
+                marca: 'HP',
+                modelo: 'LaserJet Pro',
+                ubicacion_anterior: 'Recepción',
+                fecha_baja: '2024-02-20',
+                estado_baja: 'Pendiente por baja',
+                motivo_baja: '',
+                equipo_reemplazo: 'IMP-2024-001',
+                estado: 'BAJA',
+                responsable: 'Usuario Demo'
+            }
+        ];
+    }
+};
+// Función auxiliar para normalizar equipos de baja
+const normalizarEquipoBaja = (equipo) => {
+    return {
+        id: equipo.id || equipo.serie,
+        serie: equipo.serie || `SERIE-${Math.random().toString(36).substr(2, 9)}`,
+        tipo_equipo: equipo.tipo_equipo || equipo.Tipo_Equipo || 'EQUIPO',
+        marca: equipo.marca || equipo.Marca || 'MARCA NO ESPECIFICADA',
+        modelo: equipo.modelo || equipo.Modelo || 'MODELO NO ESPECIFICADO',
+        ubicacion: equipo.ubicacion || equipo.Ubicacion || 'UBICACIÓN NO ESPECIFICADA',
+        ubicacion_anterior: equipo.ubicacion_anterior || equipo.Ubicacion_Anterior || equipo.ubicacion || 'UBICACIÓN NO ESPECIFICADA',
+        responsable: equipo.responsable || equipo.Responsable || 'NO ASIGNADO',
+        fecha_baja: equipo.fecha_baja || equipo.Fecha_Baja || null,
+        estado_baja: equipo.estado_baja || (equipo.estado === 'BAJA' ? 'Baja total' : 'Pendiente por baja'),
+        motivo_baja: equipo.motivo_baja || equipo.Motivo_Baja || '',
+        equipo_reemplazo: equipo.equipo_reemplazo || equipo.Equipo_Reemplazo || null,
+        estado: 'BAJA', // Forzar estado a BAJA
+        placa: equipo.placa || equipo.Placa || null,
+        observaciones: equipo.observaciones || equipo.Observaciones || '',
+        foto_url: equipo.foto_url || null
+    };
+};
+
+
+
+export const restaurarEquipoBaja = async (serie) => {
+    try {
+        console.log(`🔄 Restaurando equipo de baja: ${serie}`);
+        
+        const response = await axios.post(API_URL + `/equipos/${serie}/restaurar`);
+        
+        console.log('✅ Equipo restaurado:', response.data);
+        return response.data;
+        
+    } catch (error) {
+        console.error(`❌ Error restaurando equipo ${serie}:`, error);
+        
+        // Si el endpoint no existe, simular respuesta
+        if (error.response?.status === 404) {
+            console.log('⚠️ Endpoint de restauración no implementado. Simulando...');
+            return { 
+                success: true, 
+                message: `Equipo ${serie} restaurado exitosamente (simulado)`,
+                equipo: { 
+                    serie,
+                    estado: 'ACTIVO',
+                    fecha_baja: null,
+                    equipo_reemplazo: null
+                }
+            };
+        }
+        
+        throw new Error(error.response?.data?.message || 'Error al restaurar equipo');
+    }
+};
+
+export const registrarBajaEquipo = async (serie, datosBaja) => {
+    try {
+        console.log(`📉 Registrando baja para equipo ${serie}:`, datosBaja);
+        
+        const response = await axios.post(API_URL + `/equipos/${serie}/baja`, datosBaja);
+        
+        console.log('✅ Baja registrada:', response.data);
+        return response.data;
+        
+    } catch (error) {
+        console.error(`❌ Error registrando baja para ${serie}:`, error);
+        
+        // Si el endpoint no existe, simular respuesta
+        if (error.response?.status === 404) {
+            console.log('⚠️ Endpoint de baja no implementado. Simulando...');
+            return { 
+                success: true, 
+                message: `Baja registrada para equipo ${serie} (simulado)`,
+                equipo: { 
+                    serie,
+                    ...datosBaja,
+                    estado: 'BAJA',
+                    fecha_baja: new Date().toISOString().split('T')[0]
+                }
+            };
+        }
+        
+        throw new Error(error.response?.data?.message || 'Error al registrar baja');
+    }
+};
+
+
+
+
+//----------------------------------------------------------------------
+
 export const actualizarEquipoPendiente = async (serie, datosActualizados) => {
     try {
         console.log('🔄 Actualizando equipo pendiente:', serie, datosActualizados);
@@ -915,7 +1264,14 @@ const apiService = {
     obtenerUbicaciones,
     obtenerResponsables,
     healthCheck,
-    diagnosticarConexion
+    diagnosticarConexion,
+
+    // Equipos - BAJAS (nuevas)
+    listarEquiposBaja,
+    restaurarEquipoBaja,
+    registrarBajaEquipo
+
+
 };
 
 export default apiService;

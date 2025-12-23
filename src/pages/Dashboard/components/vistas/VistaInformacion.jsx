@@ -1,16 +1,18 @@
 import React from 'react';
-import { obtenerEstructura } from '../config/estructurasEquipos';
+import { obtenerEstructura, normalizarCampoEquipo } from '../config/estructurasEquipos';
 import './VistaInformacion.css';
 
 const VistaInformacion = ({ equipo }) => {
   if (!equipo) return <div>No hay información del equipo</div>;
 
-  // Obtener la estructura específica para este tipo de equipo
-  const estructura = obtenerEstructura(equipo.tipo_equipo);
+  // ✅ PRIMERO NORMALIZAR EL EQUIPO
+  const equipoNormalizado = normalizarCampoEquipo(equipo);
   
-  console.log('🔍 Estructura cargada:', estructura);
-  console.log('📋 Datos del equipo:', equipo);
-  console.log('🏷️ Tipo de equipo recibido:', equipo.tipo_equipo);
+  // ✅ LUEGO OBTENER LA ESTRUCTURA
+  const estructura = obtenerEstructura(equipoNormalizado.tipo_equipo);
+  
+  console.log('🔍 VistaInformacion - Equipo normalizado:', equipoNormalizado);
+  console.log('📋 VistaInformacion - Estructura cargada para:', estructura.nombre);
 
   const renderCampo = (campo) => {
     // ✅ EXCLUIR el campo de foto del renderizado normal
@@ -18,7 +20,7 @@ const VistaInformacion = ({ equipo }) => {
       return null; // No renderizar el campo foto como texto
     }
 
-    const valor = equipo[campo.nombre];
+    const valor = equipoNormalizado[campo.nombre];
     const estaVacio = !valor && valor !== 0 && valor !== false && valor !== '';
     
     const mostrarValor = valor === true ? 'SI' : 
@@ -40,7 +42,7 @@ const VistaInformacion = ({ equipo }) => {
     const camposFiltrados = seccion.campos.filter(campo => campo.nombre !== 'foto_url');
     
     const tieneValores = camposFiltrados.some(campo => {
-      const valor = equipo[campo.nombre];
+      const valor = equipoNormalizado[campo.nombre];
       return valor || valor === 0 || valor === false || valor === '';
     });
 
@@ -62,15 +64,15 @@ const VistaInformacion = ({ equipo }) => {
       <div className="header-informacion-mejorado">
         <div className="titulo-principal">
           <h1 className="titulo-superior">INFORMACIÓN DEL EQUIPO</h1>
-          <h2 className="nombre-equipo">{estructura.nombre || equipo.tipo_equipo || 'Equipo'}</h2>
+          <h2 className="nombre-equipo">{estructura.nombre || equipoNormalizado.tipo_equipo || 'Equipo'}</h2>
         </div>
         
         {/* ✅ FOTO MEJORADA - SOLO SE MUESTRA SI EXISTE */}
-        {equipo.foto_url && (
+        {equipoNormalizado.foto_url && (
           <div className="contenedor-foto-equipo">
             <img 
-              src={equipo.foto_url} 
-              alt={`Foto del ${equipo.tipo_equipo || 'equipo'}`}
+              src={equipoNormalizado.foto_url} 
+              alt={`Foto del ${equipoNormalizado.tipo_equipo || 'equipo'}`}
               className="foto-equipo"
               onError={(e) => {
                 e.target.style.display = 'none';
@@ -86,10 +88,10 @@ const VistaInformacion = ({ equipo }) => {
       </div>
 
       {/* ✅ CONTENEDOR DE ESTADO MEJORADO */}
-      {(equipo.estado || equipo.novedad) && (
+      {(equipoNormalizado.estado || equipoNormalizado.novedad) && (
         <div className="contenedor-estado-informacion">
           <div className="badge-estado-global">
-            <span className="estado-texto">{equipo.estado || equipo.novedad}</span>
+            <span className="estado-texto">{equipoNormalizado.estado || equipoNormalizado.novedad}</span>
           </div>
         </div>
       )}
@@ -100,46 +102,46 @@ const VistaInformacion = ({ equipo }) => {
       </div>
 
       {/* INFORMACIÓN ADICIONAL DESTACADA - SOLO SI HAY DATOS */}
-      {(equipo.observaciones || equipo.novedad) && (
+      {(equipoNormalizado.observaciones || equipoNormalizado.novedad) && (
         <div className="panel-informacion-adicional">
           <h3 className="titulo-panel">Información de Gestión</h3>
           
           <div className="grid-adicional">
             {/* Columna 1: Novedades y Observaciones */}
             <div className="columna-adicional">
-              {equipo.novedad && equipo.novedad !== 'PENDIENTE' && (
+              {equipoNormalizado.novedad && equipoNormalizado.novedad !== 'PENDIENTE' && (
                 <div className="item-adicional">
                   <strong>Novedad:</strong>
-                  <span className={`novedad-texto ${equipo.novedad === 'PENDIENTE' ? 'novedad-pendiente' : ''}`}>
-                    {equipo.novedad}
+                  <span className={`novedad-texto ${equipoNormalizado.novedad === 'PENDIENTE' ? 'novedad-pendiente' : ''}`}>
+                    {equipoNormalizado.novedad}
                   </span>
                 </div>
               )}
               
-              {equipo.observaciones && (
+              {equipoNormalizado.observaciones && (
                 <div className="item-adicional observaciones-completas">
                   <strong>Observaciones:</strong>
-                  <span className="observaciones-texto">{equipo.observaciones}</span>
+                  <span className="observaciones-texto">{equipoNormalizado.observaciones}</span>
                 </div>
               )}
             </div>
             
             {/* Columna 2: Verificación y Estado */}
             <div className="columna-adicional">
-              {equipo.verificado_por_activos && (
+              {equipoNormalizado.verificado_por_activos && (
                 <div className="item-adicional">
                   <strong>Verificado por Activos:</strong>
                   <span className="verificado-texto">
-                    {equipo.verificado_por_activos === true ? 'SI' : equipo.verificado_por_activos}
+                    {equipoNormalizado.verificado_por_activos === true ? 'SI' : equipoNormalizado.verificado_por_activos}
                   </span>
                 </div>
               )}
               
-              {(equipo.fecha_verificacion || equipo.ultima_actualizacion) && (
+              {(equipoNormalizado.fecha_verificacion || equipoNormalizado.ultima_actualizacion) && (
                 <div className="item-adicional">
                   <strong>Última Actualización:</strong>
                   <span className="fecha-texto">
-                    {equipo.fecha_verificacion || equipo.ultima_actualizacion}
+                    {equipoNormalizado.fecha_verificacion || equipoNormalizado.ultima_actualizacion}
                   </span>
                 </div>
               )}

@@ -1225,3 +1225,29 @@
     }
 }
 
+/* Agrega al final del archivo CSS */
+.botones-diagnostico {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.btn-diagnostico-secundario {
+    padding: 10px 15px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-diagnostico-secundario:hover {
+    background-color: #388E3C;
+    transform: translateY(-2px);
+}
+
+.btn-diagnostico-secundario:active {
+    transform: translateY(0);
+}

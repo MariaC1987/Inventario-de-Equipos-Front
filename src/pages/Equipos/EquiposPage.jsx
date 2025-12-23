@@ -54,7 +54,7 @@ const EquiposPage = () => {
 
     // ✅ ACTUALIZADA: MANTENER TUS TIPOS ORIGINALES + "TODOS"
     const tiposEquipos = [
-        'TODOS', // ✅ NUEVO: Para ver todos los equipos
+         // ✅ NUEVO: Para ver todos los equipos
         'PC', 'RADIO', 'RADIOS_SEGURIDAD', 'IMPRESORA', 'MONITOR', 
         'UPS', 'DECODIFICADOR', 'VARIOS', 'CAMARA', 'NV_DVR',
         'HUB_RECEPTOR_VIDEO', 'RAICECOM', 'ROUTER_INTERNET', 'SWITCH',
@@ -407,15 +407,7 @@ const EquiposPage = () => {
               className="action-menu-dropdown izquierda"
               style={getDropdownStyle()}
             >
-              <button 
-                onClick={() => { 
-                  onView(itemId, itemData);
-                  setIsOpen(false); 
-                }}
-                className="action-menu-item"
-              >
-                👁️ Ver Detalles
-              </button>
+              
               
               <button 
                 onClick={() => { 

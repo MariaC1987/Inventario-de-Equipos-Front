@@ -74,6 +74,8 @@ const BuscarPorUbicacionPage = () => {
         }
     };
 
+//-------------------------------------------------------------------------------------
+
     // ActionMenu COMPLETO Y CORREGIDO (se mantiene igual)
     const ActionMenu = ({ onView, onEdit, onPrint, itemId, itemData }) => {
       const [isOpen, setIsOpen] = useState(false);
@@ -237,10 +239,83 @@ const BuscarPorUbicacionPage = () => {
         return [...new Set(equipos.map(equipo => equipo.tipo_equipo).filter(Boolean))].sort();
     };
 
-    // Función para formatear valores (la misma de EquiposPage)
-    const formatearValorDinamico = (valor, tipo = 'texto') => {
-        // ... (código igual que antes)
-    };
+//-------------------------------------------------------------------------------------
+
+    // ✅ MEJORADA: Función para formatear valores de la tabla
+const formatearValorDinamico = (valor, tipo = 'texto') => {
+  // Si el valor es undefined, null o vacío
+  if (valor === null || valor === undefined || valor === '') {
+    return '-';
+  }
+  
+  // Si es un string "undefined" o "null"
+  if (typeof valor === 'string') {
+    const valorLower = valor.toLowerCase().trim();
+    if (valorLower === 'undefined' || valorLower === 'null' || 
+        valorLower === '"undefined"' || valorLower === "'undefined'") {
+      return '-';
+    }
+  }
+  
+  // Formatear según el tipo
+  switch (tipo) {
+    case 'imagen':
+      return tieneImagenValida(valor) ? (
+        <img 
+          src={valor} 
+          alt="Equipo" 
+          className="imagen-tabla"
+          onError={(e) => {
+            e.target.style.display = 'none';
+            if (e.target.nextSibling) {
+              e.target.nextSibling.style.display = 'inline';
+            }
+          }}
+        />
+      ) : (
+        <span className="sin-imagen">📷</span>
+      );
+    
+    case 'fecha':
+      try {
+        // Intentar parsear la fecha
+        const fecha = new Date(valor);
+        if (!isNaN(fecha.getTime())) {
+          return fecha.toLocaleDateString('es-ES');
+        }
+        return valor;
+      } catch {
+        return valor;
+      }
+    
+    case 'estado':
+      const estado = String(valor).toLowerCase();
+      if (estado.includes('activo')) return '✅ Activo';
+      if (estado.includes('inactivo')) return '❌ Inactivo';
+      if (estado.includes('baja')) return '🚩 Baja';
+      if (estado.includes('mantenimiento')) return '🔧 Mantenimiento';
+      if (estado.includes('pendiente')) return '🟡 Pendiente';
+      return valor;
+    
+    case 'boolean':
+      if (valor === true || valor === 'true' || valor === 'SI' || valor === 'si') return '✅ Sí';
+      if (valor === false || valor === 'false' || valor === 'NO' || valor === 'no') return '❌ No';
+      return valor;
+    
+    case 'ip':
+      // Validar formato IP básico
+      if (typeof valor === 'string' && valor.match(/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/)) {
+        return valor;
+      }
+      return valor;
+    
+    default:
+      // Para cualquier otro tipo, mostrar el valor como string
+      return String(valor).trim();
+  }
+};
+
+//-------------------------------------------------------------------------------------
 
     // ✅ FUNCIÓN MEJORADA: Dar de baja equipo usando API REAL
     const handlePrintEquipo = async (itemId, itemData) => {
