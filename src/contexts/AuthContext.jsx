@@ -158,7 +158,7 @@ export const AuthProvider = ({ children }) => {
         }
         
         const avatar = defaultRoleAvatars[user.rol] || '👤';
-        console.log(`✅ Avatar para rol "${user.rol}": ${avatar}`);
+        //console.log(`✅ Avatar para rol "${user.rol}": ${avatar}`);
         return avatar;
     };
 

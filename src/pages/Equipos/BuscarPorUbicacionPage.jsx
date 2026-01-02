@@ -20,7 +20,7 @@ const BuscarPorUbicacionPage = () => {
     const [filtroUbicacion, setFiltroUbicacion] = useState('');
     const { user, getUserAvatar } = useAuth();
 
-    // Filtros específicos para ubicación
+    // Filtros
     const [filtros, setFiltros] = useState({
         area: '',
         ubicacionEspecifica: '',
@@ -28,7 +28,7 @@ const BuscarPorUbicacionPage = () => {
         serie: '',
         tipoEquipo: ''
     });
-    
+
     const [busqueda, setBusqueda] = useState('');
     const [paginaActual, setPaginaActual] = useState(1);
     const [itemsPorPagina] = useState(10);
@@ -43,30 +43,31 @@ const BuscarPorUbicacionPage = () => {
     const [equiposSeleccionados, setEquiposSeleccionados] = useState([]);
     const [equiposParaSubirFotos, setEquiposParaSubirFotos] = useState([]);
     const [isGenerandoActa, setIsGenerandoActa] = useState(false);
-
-    // NUEVOS ESTADOS PARA VER DETALLES
     const [modalDetallesAbierto, setModalDetallesAbierto] = useState(false);
     const [equipoViendo, setEquipoViendo] = useState(null);
 
-    // ✅ NUEVA FUNCIÓN: Cargar equipos desde la API REAL
+    // ✅ NUEVOS ESTADOS PARA MODAL DE ESTADÍSTICAS
+    const [modalEstadisticaAbierto, setModalEstadisticaAbierto] = useState(false);
+    const [tipoEstadistica, setTipoEstadistica] = useState('');
+    const [equiposFiltradosEstadistica, setEquiposFiltradosEstadistica] = useState([]);
+    const [tituloModalEstadistica, setTituloModalEstadistica] = useState('');
+
+    // ✅ Cargar equipos desde API
     const cargarEquiposDesdeAPI = async () => {
         try {
             setLoading(true);
             setError('');
-            
+
             console.log('🔍 Cargando equipos desde API...');
-            
-            // Obtener todos los equipos desde la API
             const equiposAPI = await apiService.obtenerTodosLosEquipos();
             console.log('✅ Equipos cargados desde API:', equiposAPI.length);
-            
+
             setEquipos(equiposAPI);
-            
+
         } catch (err) {
             console.error('❌ Error cargando equipos desde API:', err);
             setError('Error al cargar los equipos: ' + err.message);
-            
-            // Datos de ejemplo como fallback
+
             const datosEjemplo = generarDatosEjemplo();
             setEquipos(datosEjemplo);
         } finally {
@@ -74,259 +75,288 @@ const BuscarPorUbicacionPage = () => {
         }
     };
 
-//-------------------------------------------------------------------------------------
-
-    // ActionMenu COMPLETO Y CORREGIDO (se mantiene igual)
+    // ActionMenu
     const ActionMenu = ({ onView, onEdit, onPrint, itemId, itemData }) => {
-      const [isOpen, setIsOpen] = useState(false);
-      const menuRef = useRef(null);
-      const triggerRef = useRef(null);
+        const [isOpen, setIsOpen] = useState(false);
+        const menuRef = useRef(null);
+        const triggerRef = useRef(null);
 
-      const toggleMenu = (e) => {
-        e.stopPropagation();
-        setIsOpen(!isOpen);
-      };
-
-      useEffect(() => {
-        const handleClickOutside = (event) => {
-          if (menuRef.current && !menuRef.current.contains(event.target)) {
-            setIsOpen(false);
-          }
+        const toggleMenu = (e) => {
+            e.stopPropagation();
+            setIsOpen(!isOpen);
         };
 
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-      }, []);
+        useEffect(() => {
+            const handleClickOutside = (event) => {
+                if (menuRef.current && !menuRef.current.contains(event.target)) {
+                    setIsOpen(false);
+                }
+            };
+            document.addEventListener('mousedown', handleClickOutside);
+            return () => document.removeEventListener('mousedown', handleClickOutside);
+        }, []);
 
-      useEffect(() => {
-        const handleScroll = () => {
-          setIsOpen(false);
+        useEffect(() => {
+            const handleScroll = () => {
+                setIsOpen(false);
+            };
+            window.addEventListener('scroll', handleScroll, true);
+            return () => window.removeEventListener('scroll', handleScroll, true);
+        }, []);
+
+        const getDropdownStyle = () => {
+            if (!triggerRef.current || !isOpen) return {};
+            const rect = triggerRef.current.getBoundingClientRect();
+            const scrollY = window.scrollY || window.pageYOffset;
+            return {
+                position: 'fixed',
+                top: rect.top + scrollY - 10,
+                left: Math.max(20, rect.left - 180),
+                zIndex: 99999
+            };
         };
 
-        window.addEventListener('scroll', handleScroll, true);
-        return () => {
-          window.removeEventListener('scroll', handleScroll, true);
-        };
-      }, []);
+        return (
+            <div className="action-menu-container" ref={menuRef}>
+                <button ref={triggerRef} className={`action-menu-trigger ${isOpen ? 'active' : ''}`}
+                    onClick={toggleMenu} title="Acciones">
+                    <span className="action-dots">⋮</span>
+                </button>
 
-      const getDropdownStyle = () => {
-        if (!triggerRef.current || !isOpen) return {};
-        
-        const rect = triggerRef.current.getBoundingClientRect();
-        const scrollY = window.scrollY || window.pageYOffset;
-        
-        return {
-          position: 'fixed',
-          top: rect.top + scrollY - 10,
-          left: Math.max(20, rect.left - 180),
-          zIndex: 99999
-        };
-      };
-
-      return (
-        <div className="action-menu-container" ref={menuRef}>
-          <button 
-            ref={triggerRef}
-            className={`action-menu-trigger ${isOpen ? 'active' : ''}`}
-            onClick={toggleMenu}
-            title="Acciones"
-          >
-            <span className="action-dots">⋮</span>
-          </button>
-          
-          {isOpen && (
-            <div 
-              className="action-menu-dropdown izquierda"
-              style={getDropdownStyle()}
-            >
-              <button 
-                onClick={() => { 
-                  onView(itemId, itemData);
-                  setIsOpen(false); 
-                }}
-                className="action-menu-item"
-              >
-                👁️ Ver Detalles
-              </button>
-              <button 
-                onClick={() => { 
-                  onEdit(itemId, itemData);
-                  setIsOpen(false); 
-                }}
-                className="action-menu-item"
-              >
-                ✏️ Editar
-              </button>
-              <button 
-                onClick={() => { onPrint(itemId, itemData); setIsOpen(false); }}
-                className="action-menu-item"
-              >
-                🚩 Dar de Baja 
-              </button>
+                {isOpen && (
+                    <div className="action-menu-dropdown izquierda" style={getDropdownStyle()}>
+                        <button onClick={() => { onView(itemId, itemData); setIsOpen(false); }}
+                            className="action-menu-item">👁️ Ver Detalles</button>
+                        <button onClick={() => { onEdit(itemId, itemData); setIsOpen(false); }}
+                            className="action-menu-item">✏️ Editar</button>
+                        <button onClick={() => { onPrint(itemId, itemData); setIsOpen(false); }}
+                            className="action-menu-item">🚩 Dar de Baja</button>
+                    </div>
+                )}
             </div>
-          )}
-        </div>
-      );
+        );
     };
 
-    // FUNCIÓN NUEVA: Ver detalles del equipo
-    const handleViewDetails = (itemId, itemData) => {
-      console.log('🔍 Abriendo modal para VER DETALLES del equipo');
-      
-      // Misma lógica de búsqueda que handleEditEquipo
-      const equipoCompleto = equipos.find(equipo => {
-        if (equipo.serie && itemData.serie && equipo.serie === itemData.serie) return true;
-        if (equipo.placa && itemData.placa && equipo.placa === itemData.placa) return true;
-        if (equipo.tipo_equipo === itemData.tipo_equipo && equipo.serie === itemData.serie) return true;
-        return false;
-      });
+    // ✅ FUNCIÓN MEJORADA: Calcular estadísticas con equipos específicos
+    const calcularEstadisticas = () => {
+        const equiposDeUbicacion = ubicacionSeleccionada === 'TODAS'
+            ? equiposFiltrados
+            : equiposFiltrados.filter(equipo =>
+                equipo.ubicacion && equipo.ubicacion.includes(ubicacionSeleccionada)
+            );
 
-      const equipoParaVer = equipoCompleto ? { ...equipoCompleto } : { ...itemData };
-      
-      // Completar datos básicos si faltan
-      equipoParaVer.tipo_equipo = equipoParaVer.tipo_equipo || 'PC';
-      equipoParaVer.responsable = equipoParaVer.responsable || '';
-      equipoParaVer.ubicacion = equipoParaVer.ubicacion || '';
-      equipoParaVer.serie = equipoParaVer.serie || '';
-      equipoParaVer.marca = equipoParaVer.marca || '';
-      equipoParaVer.modelo = equipoParaVer.modelo || '';
-      equipoParaVer.observaciones = equipoParaVer.observaciones || '';
-      equipoParaVer.estado = equipoParaVer.estado || 'ACTIVO';
-      equipoParaVer.foto_url = equipoParaVer.foto_url || null;
+        const tiposUnicos = [...new Set(equiposDeUbicacion
+            .map(equipo => equipo.tipo_equipo)
+            .filter(Boolean)
+        )].length;
 
-      setEquipoViendo(equipoParaVer);
-      setModalDetallesAbierto(true);
+        // Equipos que NO requieren responsable
+        const equiposSinResponsablePermitido = [
+            'RADIOS_SEGURIDAD', 'DECODIFICADOR', 'VARIOS', 'CAMARA',
+            'NV_DVR', 'HUB_RECEPTOR_VIDEO', 'RAICECOM', 'ROUTER_INTERNET', 'SWITCH'
+        ];
+
+        // Arrays para guardar equipos específicos
+        const equiposConResponsableArr = [];
+        const equiposSinResponsableArr = [];
+        const equiposIncompletosArr = [];
+
+        equiposDeUbicacion.forEach(equipo => {
+            const tipo = (equipo.tipo_equipo || '').toUpperCase();
+            const necesitaResponsable = !equiposSinResponsablePermitido.includes(tipo);
+
+            // Verificar responsable (solo si lo necesita)
+            if (necesitaResponsable) {
+                const tieneResponsable = equipo.responsable &&
+                    equipo.responsable.toString().trim() !== '' &&
+                    !equipo.responsable.toString().toLowerCase().includes('sin') &&
+                    !equipo.responsable.toString().toLowerCase().includes('no asignado');
+
+                if (tieneResponsable) {
+                    equiposConResponsableArr.push(equipo);
+                } else {
+                    equiposSinResponsableArr.push(equipo);
+                }
+            }
+
+            // Verificar información incompleta (excluyendo campos opcionales)
+            const camposObligatorios = ['serie', 'marca', 'modelo', 'tipo_equipo', 'ubicacion'];
+            if (necesitaResponsable) {
+                camposObligatorios.push('responsable');
+            }
+
+            const tieneInfoIncompleta = camposObligatorios.some(campo =>
+                !equipo[campo] ||
+                equipo[campo].toString().trim() === '' ||
+                equipo[campo].toString().toLowerCase() === 'null' ||
+                equipo[campo].toString().toLowerCase() === 'undefined'
+            );
+
+            if (tieneInfoIncompleta) {
+                equiposIncompletosArr.push(equipo);
+            }
+        });
+
+        return {
+            total: equiposDeUbicacion.length,
+            tiposDiferentes: tiposUnicos,
+            responsablesAsignados: equiposConResponsableArr.length,
+            informacionIncompleta: equiposIncompletosArr.length,
+            // ✅ NUEVO: Guardar los equipos específicos
+            equipos_con_responsable: equiposConResponsableArr,
+            equipos_sin_responsable: equiposSinResponsableArr,
+            equipos_incompletos: equiposIncompletosArr
+        };
     };
 
-    // FUNCIÓN NUEVA: Cerrar modal de detalles
-    const handleCerrarModalDetalles = () => {
-      setModalDetallesAbierto(false);
-      setEquipoViendo(null);
+    // ✅ FUNCIÓN PARA ABRIR MODAL DE ESTADÍSTICA
+    const abrirModalEstadistica = (tipo, titulo) => {
+        const estadisticas = calcularEstadisticas();
+        let equiposFiltrados = [];
+
+        switch (tipo) {
+            case 'informacion_incompleta':
+                equiposFiltrados = estadisticas.equipos_incompletos || [];
+                break;
+            case 'responsables_asignados':
+                equiposFiltrados = estadisticas.equipos_con_responsable || [];
+                break;
+            case 'sin_responsable':
+                equiposFiltrados = estadisticas.equipos_sin_responsable || [];
+                break;
+            default:
+                equiposFiltrados = [];
+        }
+
+        setTipoEstadistica(tipo);
+        setEquiposFiltradosEstadistica(equiposFiltrados);
+        setTituloModalEstadistica(titulo);
+        setModalEstadisticaAbierto(true);
     };
 
-    // ✅ FUNCIÓN MEJORADA: Obtener ubicaciones únicas desde datos reales
+    // ✅ FUNCIÓN PARA CERRAR MODAL DE ESTADÍSTICA
+    const cerrarModalEstadistica = () => {
+        setModalEstadisticaAbierto(false);
+        setEquiposFiltradosEstadistica([]);
+        setTituloModalEstadistica('');
+    };
+
+    // ✅ MEJORADA: Función para formatear valores
+    const formatearValorDinamico = (valor, tipo = 'texto') => {
+        if (valor === null || valor === undefined || valor === '') {
+            return '-';
+        }
+
+        if (typeof valor === 'string') {
+            const valorLower = valor.toLowerCase().trim();
+            if (valorLower === 'undefined' || valorLower === 'null' ||
+                valorLower === '"undefined"' || valorLower === "'undefined'") {
+                return '-';
+            }
+        }
+
+        switch (tipo) {
+            case 'imagen':
+                return tieneImagenValida(valor) ? (
+                    <img src={valor} alt="Equipo" className="imagen-tabla"
+                        onError={(e) => {
+                            e.target.style.display = 'none';
+                            if (e.target.nextSibling) {
+                                e.target.nextSibling.style.display = 'inline';
+                            }
+                        }}
+                    />
+                ) : (
+                    <span className="sin-imagen">📷</span>
+                );
+
+            case 'fecha':
+                try {
+                    const fecha = new Date(valor);
+                    if (!isNaN(fecha.getTime())) {
+                        return fecha.toLocaleDateString('es-ES');
+                    }
+                    return valor;
+                } catch {
+                    return valor;
+                }
+
+            case 'estado':
+                const estado = String(valor).toLowerCase();
+                if (estado.includes('activo')) return '✅ Activo';
+                if (estado.includes('inactivo')) return '❌ Inactivo';
+                if (estado.includes('baja')) return '🚩 Baja';
+                if (estado.includes('mantenimiento')) return '🔧 Mantenimiento';
+                if (estado.includes('pendiente')) return '🟡 Pendiente';
+                return valor;
+
+            case 'boolean':
+                if (valor === true || valor === 'true' || valor === 'SI' || valor === 'si') return '✅ Sí';
+                if (valor === false || valor === 'false' || valor === 'NO' || valor === 'no') return '❌ No';
+                return valor;
+
+            case 'ip':
+                if (typeof valor === 'string' && valor.match(/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/)) {
+                    return valor;
+                }
+                return valor;
+
+            default:
+                return String(valor).trim();
+        }
+    };
+
+    const tieneImagenValida = (fotoUrl) => {
+        if (!fotoUrl) return false;
+        if (typeof fotoUrl !== 'string') return false;
+        if (fotoUrl === 'null' || fotoUrl === 'undefined' || fotoUrl === '') return false;
+
+        const urlPattern = /\.(jpg|jpeg|png|gif|webp|svg)(\?.*)?$/i;
+        const esUrlValida = urlPattern.test(fotoUrl) || fotoUrl.startsWith('/') || fotoUrl.startsWith('http') || fotoUrl.startsWith('blob:');
+
+        return esUrlValida;
+    };
+
+    // ✅ Obtener ubicaciones únicas
     const obtenerUbicacionesUnicas = () => {
-        // Obtener ubicaciones de los equipos existentes (API)
         const ubicacionesEquipos = [...new Set(equipos
             .map(equipo => equipo.ubicacion)
-            .filter(ubicacion => 
-                ubicacion && 
-                ubicacion !== 'null' && 
+            .filter(ubicacion =>
+                ubicacion &&
+                ubicacion !== 'null' &&
                 ubicacion !== 'undefined' &&
                 !ubicacion.toLowerCase().includes('sin ubicacion')
             )
         )];
-        
-        // Combinar con ubicaciones predeterminadas y eliminar duplicados
+
         let todasUbicaciones = [...new Set([
             'TODAS',
             ...ubicacionesPredeterminadas,
             ...ubicacionesEquipos
         ])].sort((a, b) => a.localeCompare(b, 'es'));
-        
-        // Aplicar filtro si existe
+
         if (filtroUbicacion) {
             todasUbicaciones = todasUbicaciones.filter(ubicacion =>
                 ubicacion.toLowerCase().includes(filtroUbicacion.toLowerCase())
             );
         }
-        
+
         return todasUbicaciones;
     };
 
-    // Obtener tipos de equipo únicos para filtros
+    // Obtener tipos de equipo únicos
     const obtenerTiposEquipoUnicos = () => {
         return [...new Set(equipos.map(equipo => equipo.tipo_equipo).filter(Boolean))].sort();
     };
 
-//-------------------------------------------------------------------------------------
-
-    // ✅ MEJORADA: Función para formatear valores de la tabla
-const formatearValorDinamico = (valor, tipo = 'texto') => {
-  // Si el valor es undefined, null o vacío
-  if (valor === null || valor === undefined || valor === '') {
-    return '-';
-  }
-  
-  // Si es un string "undefined" o "null"
-  if (typeof valor === 'string') {
-    const valorLower = valor.toLowerCase().trim();
-    if (valorLower === 'undefined' || valorLower === 'null' || 
-        valorLower === '"undefined"' || valorLower === "'undefined'") {
-      return '-';
-    }
-  }
-  
-  // Formatear según el tipo
-  switch (tipo) {
-    case 'imagen':
-      return tieneImagenValida(valor) ? (
-        <img 
-          src={valor} 
-          alt="Equipo" 
-          className="imagen-tabla"
-          onError={(e) => {
-            e.target.style.display = 'none';
-            if (e.target.nextSibling) {
-              e.target.nextSibling.style.display = 'inline';
-            }
-          }}
-        />
-      ) : (
-        <span className="sin-imagen">📷</span>
-      );
-    
-    case 'fecha':
-      try {
-        // Intentar parsear la fecha
-        const fecha = new Date(valor);
-        if (!isNaN(fecha.getTime())) {
-          return fecha.toLocaleDateString('es-ES');
-        }
-        return valor;
-      } catch {
-        return valor;
-      }
-    
-    case 'estado':
-      const estado = String(valor).toLowerCase();
-      if (estado.includes('activo')) return '✅ Activo';
-      if (estado.includes('inactivo')) return '❌ Inactivo';
-      if (estado.includes('baja')) return '🚩 Baja';
-      if (estado.includes('mantenimiento')) return '🔧 Mantenimiento';
-      if (estado.includes('pendiente')) return '🟡 Pendiente';
-      return valor;
-    
-    case 'boolean':
-      if (valor === true || valor === 'true' || valor === 'SI' || valor === 'si') return '✅ Sí';
-      if (valor === false || valor === 'false' || valor === 'NO' || valor === 'no') return '❌ No';
-      return valor;
-    
-    case 'ip':
-      // Validar formato IP básico
-      if (typeof valor === 'string' && valor.match(/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/)) {
-        return valor;
-      }
-      return valor;
-    
-    default:
-      // Para cualquier otro tipo, mostrar el valor como string
-      return String(valor).trim();
-  }
-};
-
-//-------------------------------------------------------------------------------------
-
-    // ✅ FUNCIÓN MEJORADA: Dar de baja equipo usando API REAL
+    // ✅ FUNCIÓN MEJORADA: Dar de baja equipo
     const handlePrintEquipo = async (itemId, itemData) => {
         console.log('🚩 Dar de baja equipo:', itemId, itemData);
-        
         if (!itemData) {
             alert('Error: No se pudo obtener la información del equipo');
             return;
         }
 
-        // Confirmar con el usuario
         const confirmarBaja = window.confirm(
             `¿Estás seguro de que quieres dar de baja este equipo?\n\n` +
             `Equipo: ${itemData.tipo_equipo || 'N/A'}\n` +
@@ -334,40 +364,53 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
             `Responsable: ${itemData.responsable || 'N/A'}\n\n` +
             `⚠️ El equipo se marcará como dado de baja en el sistema.`
         );
-
-        if (!confirmarBaja) {
-            console.log('❌ Usuario canceló la baja');
-            return;
-        }
+        if (!confirmarBaja) return;
 
         try {
-            // ✅ USAR LA API REAL PARA DAR DE BAJA
             const fechaBaja = new Date().toISOString().split('T')[0];
-            const resultado = await apiService.registrarBaja(
-                itemData.serie,
-                {
-                    fecha_baja: fechaBaja,
-                    equipo_reemplazo: ''
-                }
-            );
-
-            console.log('✅ Equipo dado de baja via API:', resultado);
-            
-            // Recargar la lista de equipos
+            const resultado = await apiService.registrarBaja(itemData.serie, {
+                fecha_baja: fechaBaja, equipo_reemplazo: ''
+            });
+            console.log('✅ Equipo dado de baja:', resultado);
             await cargarEquiposDesdeAPI();
-            
             alert('✅ Equipo dado de baja correctamente');
-
         } catch (error) {
-            console.error('❌ Error al dar de baja equipo:', error);
+            console.error('❌ Error al dar de baja:', error);
             alert('❌ Error al dar de baja el equipo: ' + error.message);
         }
     };
 
+    const handleViewDetails = (itemId, itemData) => {
+        console.log('🔍 Abriendo modal para VER DETALLES del equipo');
+        const equipoCompleto = equipos.find(equipo => {
+            if (equipo.serie && itemData.serie && equipo.serie === itemData.serie) return true;
+            if (equipo.placa && itemData.placa && equipo.placa === itemData.placa) return true;
+            if (equipo.tipo_equipo === itemData.tipo_equipo && equipo.serie === itemData.serie) return true;
+            return false;
+        });
+
+        const equipoParaVer = equipoCompleto ? { ...equipoCompleto } : { ...itemData };
+        equipoParaVer.tipo_equipo = equipoParaVer.tipo_equipo || 'PC';
+        equipoParaVer.responsable = equipoParaVer.responsable || '';
+        equipoParaVer.ubicacion = equipoParaVer.ubicacion || '';
+        equipoParaVer.serie = equipoParaVer.serie || '';
+        equipoParaVer.marca = equipoParaVer.marca || '';
+        equipoParaVer.modelo = equipoParaVer.modelo || '';
+        equipoParaVer.observaciones = equipoParaVer.observaciones || '';
+        equipoParaVer.estado = equipoParaVer.estado || 'ACTIVO';
+        equipoParaVer.foto_url = equipoParaVer.foto_url || null;
+
+        setEquipoViendo(equipoParaVer);
+        setModalDetallesAbierto(true);
+    };
+
+    const handleCerrarModalDetalles = () => {
+        setModalDetallesAbierto(false);
+        setEquipoViendo(null);
+    };
+
     const handleEditEquipo = (itemId, itemData) => {
         console.log('🔄 Abriendo modal para editar equipo');
-        
-        // BUSCAR EL EQUIPO CORRECTO usando múltiples identificadores
         const equipoCompleto = equipos.find(equipo => {
             if (equipo.serie && itemData.serie && equipo.serie === itemData.serie) {
                 console.log('✅ Encontrado por serie:', equipo.serie);
@@ -385,17 +428,12 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
         });
 
         let equipoParaEditar;
-
         if (equipoCompleto) {
             console.log('✅ Equipo COMPLETO encontrado:', equipoCompleto);
             equipoParaEditar = { ...equipoCompleto };
         } else {
             console.log('⚠️ Equipo no encontrado en lista, usando datos de tabla');
-            
-            // Usar los datos que vienen directamente de la tabla
             equipoParaEditar = { ...itemData };
-            
-            // Asegurarnos de que tenga todos los campos básicos
             equipoParaEditar.tipo_equipo = itemData.tipo_equipo || 'PC';
             equipoParaEditar.responsable = itemData.responsable || '';
             equipoParaEditar.ubicacion = itemData.ubicacion || '';
@@ -417,16 +455,13 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
         setEquipoEditando(null);
     };
 
-    // ✅ CORREGIDA: Función para guardar equipo usando API REAL
     const handleGuardarEquipo = async (equipoActualizado) => {
         try {
             console.log('💾 Guardando equipo actualizado via API:', equipoActualizado);
-            
             if (!equipoActualizado.serie) {
                 throw new Error('No se puede actualizar equipo sin serie');
             }
 
-            // ✅ USAR LA API REAL PARA ACTUALIZAR
             const resultado = await apiService.actualizarEquipo(
                 equipoActualizado.serie,
                 {
@@ -435,27 +470,19 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
                     foto_url: equipoActualizado.foto_url
                 }
             );
-
-            console.log('✅ Equipo actualizado via API:', resultado);
-            
-            // Recargar la lista de equipos
+            console.log('✅ Equipo actualizado:', resultado);
             await cargarEquiposDesdeAPI();
-            
             handleCerrarModal();
             alert('✅ Equipo actualizado correctamente');
-            
         } catch (error) {
-            console.error('❌ Error al guardar equipo:', error);
+            console.error('❌ Error al guardar:', error);
             alert('❌ Error al actualizar el equipo: ' + error.message);
         }
     };
 
-    // ✅ CORREGIDA: Función para agregar equipo usando API REAL
     const handleAgregarEquipo = async (nuevoEquipo) => {
         try {
-            console.log('🆕 Agregando nuevo equipo via API:', nuevoEquipo);
-
-            // ✅ USAR LA API REAL PARA CREAR
+            console.log('🆕 Agregando nuevo equipo:', nuevoEquipo);
             const resultado = await apiService.registrarEquipoRapido({
                 serie: nuevoEquipo.serie,
                 tipo_equipo: nuevoEquipo.tipo_equipo,
@@ -464,33 +491,60 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
                 ubicacion: nuevoEquipo.ubicacion,
                 foto_url: nuevoEquipo.foto_url
             });
-
-            console.log('✅ Equipo agregado via API:', resultado);
-            
-            // Recargar la lista de equipos
+            console.log('✅ Equipo agregado:', resultado);
             await cargarEquiposDesdeAPI();
-            
             setModalAgregarAbierto(false);
             alert('✅ Equipo agregado correctamente');
-            
         } catch (error) {
-            console.error('❌ Error al agregar equipo:', error);
+            console.error('❌ Error al agregar:', error);
             alert('❌ Error al agregar el equipo: ' + error.message);
         }
     };
 
-    // FUNCIONES DE IMPRESIÓN (las mismas de EquiposPage - ya usan apiService)
-    const tieneImagenValida = (fotoUrl) => {
-        // ... (código igual que antes)
+    //--------------------------------------------------------------------------------------------------------
+
+    // FUNCIONES DE IMPRESIÓN
+    const handleFotosSubidas = async (fotosSubidas) => {
+        console.log('Fotos subidas:', fotosSubidas);
     };
 
-    const handleFotosSubidas = async (fotosSubidas) => {
-        // ... (código igual que antes, ya usa apiService)
-    };
+    //--------------------------------------------------------------------------------------------------------
 
     const imprimirActaFinalConEquipos = async (equiposParaImprimir, conImagenes = true) => {
-        // ... (código igual que antes, ya usa apiService)
+        try {
+            setIsGenerandoActa(true);
+
+            // Asegurar que los equipos tengan la estructura mínima requerida
+            const equiposProcesados = equiposParaImprimir.map(equipo => ({
+                ...equipo,
+                tipo_equipo: equipo.tipo_equipo || 'IMPRESORA',
+                serie: equipo.serie || 'N/A',
+                marca: equipo.marca || 'N/A',
+                modelo: equipo.modelo || 'N/A',
+                responsable: equipo.responsable || 'Sin asignar',
+                ubicacion: equipo.ubicacion || 'Sin ubicación',
+                foto_url: equipo.foto_url || null
+            }));
+
+            console.log('📄 Equipos procesados para impresión:', equiposProcesados);
+
+            await apiService.imprimirActaEquipos(equiposProcesados, {
+                conImagenes,
+                responsable: user?.nombre_completo || 'Usuario',
+                email: user?.email || '',
+                area: user?.departamento || 'Sistemas'
+            });
+
+        } catch (error) {
+            console.error('❌ Error generando acta:', error);
+            console.error('❌ Detalles del error:', error.response || error.message);
+            alert(`Error al generar el acta: ${error.message}\n\nVer consola para más detalles.`);
+        } finally {
+            setIsGenerandoActa(false);
+        }
     };
+
+    //--------------------------------------------------------------------------------------------------------
 
     const imprimirActaFinal = async (conImagenes = true) => {
         await imprimirActaFinalConEquipos(equiposSeleccionados, conImagenes);
@@ -513,18 +567,21 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
     };
 
     const handleConfirmarSeleccion = (equiposSeleccionadosModal) => {
-        // ... (código igual que antes)
+        setEquiposSeleccionados(equiposSeleccionadosModal);
+        setShowModalSeleccion(false);
+        setShowModalOpciones(true);
     };
 
     const handleImprimirConImagenes = () => {
-        // ... (código igual que antes)
+        setShowModalOpciones(false);
+        imprimirActaFinal(true);
     };
 
     const handleImprimirSinImagenes = () => {
-        // ... (código igual que antes)
+        setShowModalOpciones(false);
+        imprimirActaFinal(false);
     };
 
-    // Limpiar filtros
     const limpiarFiltros = () => {
         setFiltros({
             area: '',
@@ -537,22 +594,194 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
         setPaginaActual(1);
     };
 
-    // ✅ EFECTO: Cargar equipos desde API al montar el componente
-    useEffect(() => {
-        cargarEquiposDesdeAPI();
-    }, []);
+//----- EXPORTAR A EXCEL ----//
 
-    // ✅ ACTUALIZADA: Filtrar equipos por ubicación y filtros (con campos reales)
+// ✅ FUNCIÓN MEJORADA: Exportar a Excel con formato profesional
+const exportarAExcel = async () => {
+    try {
+        // Verificar si hay datos
+        if (equiposFiltrados.length === 0) {
+            alert('No hay datos para exportar');
+            return;
+        }
+
+        // Importar dinámicamente para evitar problemas de carga
+        const ExcelJS = await import('exceljs');
+        const workbook = new ExcelJS.default.Workbook();
+        
+        // Configurar propiedades del documento
+        workbook.creator = 'Sistema de Inventario';
+        workbook.lastModifiedBy = 'Sistema';
+        workbook.created = new Date();
+        workbook.modified = new Date();
+        
+        // Crear hoja de trabajo
+        const nombreHoja = ubicacionSeleccionada === 'TODAS' 
+            ? 'Todos_los_Equipos' 
+            : `Equipos_${ubicacionSeleccionada.replace(/[^\w]/g, '_').substring(0, 30)}`;
+        const worksheet = workbook.addWorksheet(nombreHoja);
+
+        // ✅ DEFINIR COLUMNAS PARA UBICACIÓN (simplificado)
+        const columnasUbicacion = [
+            { label: 'UBICACIÓN', campo: 'ubicacion' },
+            { label: 'TIPO EQUIPO', campo: 'tipo_equipo' },
+            { label: 'SERIAL', campo: 'serie' },
+            { label: 'MARCA', campo: 'marca' },
+            { label: 'MODELO', campo: 'modelo' },
+            { label: 'RESPONSABLE', campo: 'responsable' },
+            { label: 'ÁREA DEPENDIENTE', campo: 'area_dependiente' },
+            { label: 'ESTADO', campo: 'estado' },
+            { label: 'OBSERVACIONES', campo: 'observaciones' }
+        ];
+        
+        // ✅ AGREGAR ENCABEZADOS
+        const headers = columnasUbicacion.map(col => col.label);
+        const headerRow = worksheet.addRow(headers);
+        
+        // Estilizar encabezados
+        headerRow.eachCell((cell) => {
+            cell.font = { 
+                bold: true, 
+                color: { argb: 'FFFFFFFF' },
+                size: 11,
+                name: 'Arial'
+            };
+            cell.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: 'FF0D4014' } // Verde oscuro de tu tema
+            };
+            cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        });
+
+        // ✅ AGREGAR DATOS
+        equiposFiltrados.forEach((equipo) => {
+            const rowData = columnasUbicacion.map(columna => {
+                const valor = equipo[columna.campo] || '';
+                
+                // Formatear valores especiales
+                if (columna.campo === 'estado') {
+                    return String(valor).toUpperCase();
+                }
+                
+                return valor;
+            });
+            
+            worksheet.addRow(rowData);
+        });
+
+        // ✅ CONFIGURAR ANCHOS DE COLUMNA
+        const columnWidths = [25, 15, 20, 15, 15, 25, 20, 12, 30];
+        worksheet.columns = columnWidths.map((width, index) => ({ 
+            width,
+            style: {
+                font: { size: 10, name: 'Arial' }
+            }
+        }));
+
+        // ✅ CONGELAR PANEL (encabezados siempre visibles)
+        worksheet.views = [
+            { state: 'frozen', xSplit: 0, ySplit: 1, activeCell: 'A2' }
+        ];
+
+        // ✅ GENERAR Y DESCARGAR ARCHIVO
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { 
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+        });
+        
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        
+        const fecha = new Date().toISOString().split('T')[0];
+        const nombreArchivo = ubicacionSeleccionada === 'TODAS' 
+            ? `Inventario_Todas_Las_Ubicaciones_${fecha}.xlsx`
+            : `Inventario_${ubicacionSeleccionada.replace(/[^\w]/g, '_')}_${fecha}.xlsx`;
+        
+        link.download = nombreArchivo;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+        
+        alert(`✅ Exportados ${equiposFiltrados.length} equipos a Excel\n\nArchivo: ${nombreArchivo}`);
+        
+    } catch (error) {
+        console.error('❌ Error exportando a Excel:', error);
+        alert('Error al exportar a Excel: ' + error.message);
+        
+        // ✅ FALLBACK: Exportar como CSV si falla Excel
+        exportarComoCSV();
+    }
+};
+
+// ✅ FUNCIÓN DE FALLBACK: Exportar como CSV
+const exportarComoCSV = () => {
+    try {
+        if (equiposFiltrados.length === 0) {
+            alert('No hay datos para exportar');
+            return;
+        }
+
+        // Definir columnas para CSV
+        const columnasCSV = [
+            { label: 'UBICACIÓN', campo: 'ubicacion' },
+            { label: 'TIPO EQUIPO', campo: 'tipo_equipo' },
+            { label: 'SERIAL', campo: 'serie' },
+            { label: 'MARCA', campo: 'marca' },
+            { label: 'MODELO', campo: 'modelo' },
+            { label: 'RESPONSABLE', campo: 'responsable' },
+            { label: 'ÁREA DEPENDIENTE', campo: 'area_dependiente' },
+            { label: 'ESTADO', campo: 'estado' },
+            { label: 'OBSERVACIONES', campo: 'observaciones' }
+        ];
+
+        const datosParaExportar = equiposFiltrados.map(equipo => {
+            const fila = {};
+            columnasCSV.forEach(columna => {
+                fila[columna.label] = equipo[columna.campo] || '';
+            });
+            return fila;
+        });
+
+        const cabeceras = Object.keys(datosParaExportar[0]).join(',');
+        const filas = datosParaExportar.map(obj => 
+            Object.values(obj).map(val => `"${String(val).replace(/"/g, '""')}"`).join(',')
+        ).join('\n');
+        
+        const csv = `${cabeceras}\n${filas}`;
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        
+        const fecha = new Date().toISOString().split('T')[0];
+        link.download = `equipos_ubicacion_${ubicacionSeleccionada === 'TODAS' ? 'todas' : ubicacionSeleccionada.replace(/[^\w]/g, '_')}_${fecha}.csv`;
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+        
+        alert(`✅ Exportados ${equiposFiltrados.length} equipos a CSV (fallback)`);
+    } catch (error) {
+        console.error('❌ Error exportando a CSV:', error);
+        alert('Error al exportar a CSV: ' + error.message);
+    }
+};
+
+//--------------------------------------------------------------------------------------------------------
+
+    // ✅ Filtrar equipos
     const equiposFiltrados = equipos.filter(equipo => {
-        // Filtro por ubicación seleccionada
         if (ubicacionSeleccionada !== 'TODAS') {
             const ubicacionEquipo = equipo.ubicacion;
             if (!ubicacionEquipo || !ubicacionEquipo.includes(ubicacionSeleccionada)) {
                 return false;
             }
         }
-        
-        // Búsqueda general
+
         if (busqueda) {
             const termino = busqueda.toLowerCase();
             return (
@@ -565,7 +794,6 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
             );
         }
 
-        // Filtros específicos
         if (filtros.responsable && equipo.responsable && !equipo.responsable.toLowerCase().includes(filtros.responsable.toLowerCase())) return false;
         if (filtros.serie && equipo.serie && !equipo.serie.toLowerCase().includes(filtros.serie.toLowerCase())) return false;
         if (filtros.tipoEquipo && equipo.tipo_equipo && !equipo.tipo_equipo.toLowerCase().includes(filtros.tipoEquipo.toLowerCase())) return false;
@@ -573,33 +801,7 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
         return true;
     });
 
-    // ✅ ACTUALIZADA: Calcular estadísticas por ubicación (con campos reales)
-    const calcularEstadisticas = () => {
-        const equiposDeUbicacion = ubicacionSeleccionada === 'TODAS' 
-            ? equiposFiltrados 
-            : equiposFiltrados.filter(equipo => 
-                equipo.ubicacion === ubicacionSeleccionada
-            );
-        
-        const tiposUnicos = [...new Set(equiposDeUbicacion.map(equipo => equipo.tipo_equipo))].length;
-        const responsablesUnicos = [...new Set(equiposDeUbicacion.map(equipo => equipo.responsable).filter(Boolean))].length;
-        
-        const informacionIncompleta = equiposDeUbicacion.filter(equipo => 
-            !equipo.responsable || 
-            !equipo.ubicacion || 
-            !equipo.serie || 
-            !equipo.marca
-        ).length;
-
-        return {
-            total: equiposDeUbicacion.length,
-            tiposDiferentes: tiposUnicos,
-            responsablesAsignados: responsablesUnicos,
-            informacionIncompleta
-        };
-    };
-
-    // Paginación (se mantiene igual)
+    // Paginación
     const indexUltimoItem = paginaActual * itemsPorPagina;
     const indexPrimerItem = indexUltimoItem - itemsPorPagina;
     const equiposPaginados = equiposFiltrados.slice(indexPrimerItem, indexUltimoItem);
@@ -610,27 +812,39 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // Función para generar datos de ejemplo (se mantiene igual)
+    // Función para generar datos de ejemplo
     const generarDatosEjemplo = () => {
-        // ... (código igual que antes)
+        const tipos = ['PC', 'MONITOR', 'IMPRESORA', 'TELEFONO', 'RADIO'];
+        const marcas = ['DELL', 'HP', 'LENOVO', 'SAMSUNG', 'CANON'];
+        const modelos = ['OptiPlex 7070', 'ProBook 450', 'ThinkPad T14', 'S24F', 'MF244dw'];
+        const ubicaciones = ['Oficina Sistemas', 'Recepción', 'Gerencia', 'Contabilidad', 'Recursos Humanos'];
+        const responsables = ['Ana García', 'Carlos López', 'María Rodríguez', 'Pedro Martínez', 'Laura Hernández'];
+
+        return Array.from({ length: 50 }, (_, i) => ({
+            id: i + 1,
+            tipo_equipo: tipos[Math.floor(Math.random() * tipos.length)],
+            serie: `SERIE-${1000 + i}`,
+            marca: marcas[Math.floor(Math.random() * marcas.length)],
+            modelo: modelos[Math.floor(Math.random() * modelos.length)],
+            ubicacion: ubicaciones[Math.floor(Math.random() * ubicaciones.length)],
+            responsable: responsables[Math.floor(Math.random() * responsables.length)],
+            estado: 'ACTIVO',
+            area_dependiente: 'Sistemas',
+            ip: i % 3 === 0 ? `192.168.1.${100 + i}` : null,
+            observaciones: i % 5 === 0 ? 'Equipo en mantenimiento preventivo' : '',
+            foto_url: i % 4 === 0 ? '/static/images/equipo-ejemplo.jpg' : null
+        }));
     };
 
-    // ✅ FUNCIÓN MEJORADA: Exportar a Excel con datos reales
-    const exportarAExcel = async () => {
-        try {
-            // ... (código similar al de EquiposPage, adaptado para ubicación)
-        } catch (error) {
-            console.error('❌ Error exportando a Excel:', error);
-            alert('Error al exportar a Excel: ' + error.message);
-            // Puedes agregar un fallback a CSV aquí si quieres
-        }
-    };
+    // Efectos
+    useEffect(() => {
+        cargarEquiposDesdeAPI();
+    }, []);
 
     const estadisticas = calcularEstadisticas();
     const ubicaciones = obtenerUbicacionesUnicas();
     const tiposEquipo = obtenerTiposEquipoUnicos();
 
-    // ✅ EL JSX SE MANTIENE IGUAL - solo cambia la lógica interna
     return (
         <DashboardLayout>
             <div className="buscar-ubicacion-container">
@@ -638,15 +852,12 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
                 <p className="buscar-ubicacion-subtitle">
                     Selecciona una ubicación para ver los equipos asignados
                 </p>
-                
+
                 <div className="buscar-ubicacion-content">
                     {error && (
                         <div className="warning-banner">
                             <p>⚠️ {error}</p>
-                            <button 
-                                className="btn-reintentar"
-                                onClick={cargarEquiposDesdeAPI}
-                            >
+                            <button className="btn-reintentar" onClick={cargarEquiposDesdeAPI}>
                                 Reintentar
                             </button>
                         </div>
@@ -657,66 +868,58 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
                         <div className="selector-header">
                             <h3>🗺️ Seleccionar Ubicación</h3>
                             <div className="contador-ubicacion">
-                                {ubicacionSeleccionada === 'TODAS' 
+                                {ubicacionSeleccionada === 'TODAS'
                                     ? `Mostrando todas las ubicaciones (${ubicaciones.length - 1})`
                                     : `Ubicación seleccionada: ${ubicacionSeleccionada}`
                                 }
                             </div>
                         </div>
-                        
+
                         <div className="selector-desplegable-container">
-                            <select
-                                value={ubicacionSeleccionada}
-                                onChange={(e) => {
-                                    setUbicacionSeleccionada(e.target.value);
-                                    setPaginaActual(1);
-                                }}
-                                className="selector-ubicacion-desplegable"
-                            >
+                            <select value={ubicacionSeleccionada}
+                                onChange={(e) => { setUbicacionSeleccionada(e.target.value); setPaginaActual(1); }}
+                                className="selector-ubicacion-desplegable">
                                 <option value="TODAS">🌍 TODAS LAS UBICACIONES</option>
-                                {ubicaciones
-                                    .filter(ubicacion => ubicacion !== 'TODAS')
-                                    .map(ubicacion => (
-                                        <option key={ubicacion} value={ubicacion}>
-                                            {ubicacion}
-                                        </option>
-                                    ))
-                                }
+                                {ubicaciones.filter(ubicacion => ubicacion !== 'TODAS').map(ubicacion => (
+                                    <option key={ubicacion} value={ubicacion}>{ubicacion}</option>
+                                ))}
                             </select>
-                            
+
                             <div className="indicador-seleccion">
                                 <span className="badge-ubicacion">
                                     📍 {ubicacionSeleccionada === 'TODAS' ? 'Todas las ubicaciones' : ubicacionSeleccionada}
                                 </span>
                             </div>
                         </div>
-                        
-                        {/* Filtro rápido para buscar en la lista */}
+
                         <div className="filtro-rapido-ubicacion">
-                            <input
-                                type="text"
-                                placeholder="🔍 Filtrar ubicaciones..."
-                                value={filtroUbicacion}
-                                onChange={(e) => setFiltroUbicacion(e.target.value)}
-                                className="input-filtro-ubicacion"
-                            />
+                            <input type="text" placeholder="🔍 Filtrar ubicaciones..."
+                                value={filtroUbicacion} onChange={(e) => setFiltroUbicacion(e.target.value)}
+                                className="input-filtro-ubicacion" />
                         </div>
                     </section>
 
-                    {/* Estadísticas */}
+                    {/* Estadísticas - CON BOTONES CLICKEABLES */}
                     <section className="estadisticas-section">
                         <div className="estadisticas-grid">
                             <div className="stat-card ">
                                 <div className="stat-number">{estadisticas.total}</div>
                                 <div className="stat-label">Total Equipos</div>
                             </div>
-                            <div className="stat-card responsable">
+                            <div className="stat-card responsable clickable"
+                                onClick={() => abrirModalEstadistica('responsables_asignados', 'Equipos con Responsable Asignado')}>
                                 <div className="stat-number">{estadisticas.responsablesAsignados}</div>
-                                <div className="stat-label">Responsables</div>
+                                <div className="stat-label">Responsables <span className="click-icon">👁️</span></div>
                             </div>
-                            <div className="stat-card warning">
+                            <div className="stat-card warning clickable"
+                                onClick={() => abrirModalEstadistica('informacion_incompleta', 'Equipos con Información Incompleta')}>
                                 <div className="stat-number">{estadisticas.informacionIncompleta}</div>
-                                <div className="stat-label">Información Incompleta</div>
+                                <div className="stat-label">Información Incompleta <span className="click-icon">👁️</span></div>
+                            </div>
+                            <div className="stat-card info clickable"
+                                onClick={() => abrirModalEstadistica('sin_responsable', 'Equipos sin Responsable')}>
+                                <div className="stat-number">{estadisticas.equipos_sin_responsable?.length || 0}</div>
+                                <div className="stat-label">Sin Responsable <span className="click-icon">👁️</span></div>
                             </div>
                         </div>
                     </section>
@@ -726,68 +929,34 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
                         <div className="filtros-header">
                             <h3>Filtros y Búsqueda</h3>
                             <div className="filtros-actions">
-                                <button className="btn-limpiar" onClick={limpiarFiltros}>
-                                    🗑️ Limpiar Filtros
-                                </button>
-                                <button className="btn-exportar" onClick={exportarAExcel}>
-                                    📊 Exportar a Excel
-                                </button>
+                                <button className="btn-limpiar" onClick={limpiarFiltros}>🗑️ Limpiar Filtros</button>
+                                <button className="btn-exportar" onClick={exportarAExcel}>📊 Exportar a Excel</button>
                             </div>
                         </div>
-                        
+
                         <div className="busqueda-rapida">
-                            <input
-                                type="text"
-                                placeholder="🔍 Buscar en todos los campos..."
-                                value={busqueda}
-                                onChange={(e) => {
-                                    setBusqueda(e.target.value);
-                                    setPaginaActual(1);
-                                }}
-                                className="input-busqueda"
-                            />
+                            <input type="text" placeholder="🔍 Buscar en todos los campos..."
+                                value={busqueda} onChange={(e) => { setBusqueda(e.target.value); setPaginaActual(1); }}
+                                className="input-busqueda" />
                         </div>
 
                         <div className="filtros-avanzados">
-                            <div className="filtro-group">
-                                <label>Responsable:</label>
-                                <input
-                                    type="text"
-                                    value={filtros.responsable}
-                                    onChange={(e) => {
-                                        setFiltros(prev => ({ ...prev, responsable: e.target.value }));
-                                        setPaginaActual(1);
-                                    }}
-                                    placeholder="Filtrar por responsable..."
-                                />
-                            </div>
-                            <div className="filtro-group">
-                                <label>Serial:</label>
-                                <input
-                                    type="text"
-                                    value={filtros.serie}
-                                    onChange={(e) => {
-                                        setFiltros(prev => ({ ...prev, serie: e.target.value }));
-                                        setPaginaActual(1);
-                                    }}
-                                    placeholder="Filtrar por serial..."
-                                />
-                            </div>
-                            <div className="filtro-group">
-                                <label>Tipo de Equipo:</label>
-                                <select
-                                    value={filtros.tipoEquipo}
-                                    onChange={(e) => {
-                                        setFiltros(prev => ({ ...prev, tipoEquipo: e.target.value }));
-                                        setPaginaActual(1);
-                                    }}
-                                >
+                            <div className="filtro-group"><label>Responsable:</label>
+                                <input type="text" value={filtros.responsable}
+                                    onChange={(e) => { setFiltros(prev => ({ ...prev, responsable: e.target.value })); setPaginaActual(1); }}
+                                    placeholder="Filtrar por responsable..." /></div>
+                            <div className="filtro-group"><label>Serial:</label>
+                                <input type="text" value={filtros.serie}
+                                    onChange={(e) => { setFiltros(prev => ({ ...prev, serie: e.target.value })); setPaginaActual(1); }}
+                                    placeholder="Filtrar por serial..." /></div>
+                            <div className="filtro-group"><label>Tipo de Equipo:</label>
+                                <select value={filtros.tipoEquipo}
+                                    onChange={(e) => { setFiltros(prev => ({ ...prev, tipoEquipo: e.target.value })); setPaginaActual(1); }}>
                                     <option value="">Todos los tipos</option>
                                     {tiposEquipo.map(tipo => (
                                         <option key={tipo} value={tipo}>{tipo}</option>
                                     ))}
-                                </select>
-                            </div>
+                                </select></div>
                         </div>
                     </section>
 
@@ -796,25 +965,15 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
                         <div className="acciones-card">
                             <h3>¿Deseas Agregar otro Equipo? O Imprimir un Acta?</h3>
                             <div className="acciones-buttons">
-                                <button 
-                                    className="btn-agregar"
-                                    onClick={() => setModalAgregarAbierto(true)}
-                                    disabled={isGenerandoActa}
-                                >
-                                    ➕ Agregar Equipo
-                                </button>
-                                <button 
-                                    className="btn-imprimir"
-                                    onClick={handleImprimirClick}
-                                    disabled={isGenerandoActa || equiposFiltrados.length === 0}
-                                >
+                                <button className="btn-agregar" onClick={() => setModalAgregarAbierto(true)}
+                                    disabled={isGenerandoActa}>➕ Agregar Equipo</button>
+                                <button className="btn-imprimir" onClick={handleImprimirClick}
+                                    disabled={isGenerandoActa || equiposFiltrados.length === 0}>
                                     {isGenerandoActa ? '🔄 Generando...' : '🖨️ Imprimir Acta'}
                                 </button>
                             </div>
                             {isGenerandoActa && (
-                                <div className="generando-info">
-                                    ⏳ Generando acta, por favor espere...
-                                </div>
+                                <div className="generando-info">⏳ Generando acta, por favor espere...</div>
                             )}
                         </div>
                     </section>
@@ -828,7 +987,7 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
                                 <span className="scroll-hint">← Desliza horizontalmente para ver más columnas →</span>
                             </div>
                         </div>
-                        
+
                         {loading ? (
                             <div className="loading">
                                 <div className="spinner"></div>
@@ -856,9 +1015,7 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
                                         </thead>
                                         <tbody>
                                             {equiposPaginados.map((equipo, index) => (
-                                                <tr key={index} className={
-                                                    (!equipo.responsable) ? 'fila-pendiente' : ''
-                                                }>
+                                                <tr key={index} className={(!equipo.responsable) ? 'fila-pendiente' : ''}>
                                                     <td>{equipo.ubicacion || 'Sin ubicación'}</td>
                                                     <td>{equipo.tipo_equipo}</td>
                                                     <td>{equipo.serie}</td>
@@ -868,11 +1025,11 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
                                                     <td>{formatearValorDinamico(equipo.estado || 'PENDIENTE', 'estado')}</td>
                                                     <td className="columna-acciones">
                                                         <div className="acciones-tabla">
-                                                            <ActionMenu 
-                                                                onView={handleViewDetails}  
+                                                            <ActionMenu
+                                                                onView={handleViewDetails}
                                                                 onEdit={handleEditEquipo}
                                                                 onPrint={handlePrintEquipo}
-                                                                itemId={equipo.serie}  
+                                                                itemId={equipo.serie}
                                                                 itemData={equipo}
                                                             />
                                                         </div>
@@ -883,53 +1040,36 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
                                     </table>
                                 </div>
 
-                                {/* Paginación */}
                                 {totalPaginas > 1 && (
                                     <div className="paginacion-mejorada">
                                         <div className="info-paginacion">
-                                            Página {paginaActual} de {totalPaginas} • 
+                                            Página {paginaActual} de {totalPaginas} •
                                             Equipos {indexPrimerItem + 1}-{Math.min(indexUltimoItem, equiposFiltrados.length)} de {equiposFiltrados.length}
                                         </div>
-                                        
+
                                         <div className="controles-paginacion">
-                                            <button 
-                                                onClick={() => cambiarPagina(paginaActual - 1)}
-                                                disabled={paginaActual === 1}
-                                                className="btn-paginacion"
-                                            >
-                                                ◀ Anterior
-                                            </button>
-                                            
+                                            <button onClick={() => cambiarPagina(paginaActual - 1)}
+                                                disabled={paginaActual === 1} className="btn-paginacion">◀ Anterior</button>
+
                                             <div className="numeros-pagina">
                                                 {Array.from({ length: Math.min(totalPaginas, 5) }, (_, i) => {
                                                     let pagina;
-                                                    if (totalPaginas <= 5) {
-                                                        pagina = i + 1;
-                                                    } else if (paginaActual <= 3) {
-                                                        pagina = i + 1;
-                                                    } else if (paginaActual >= totalPaginas - 2) {
-                                                        pagina = totalPaginas - 4 + i;
-                                                    } else {
-                                                        pagina = paginaActual - 2 + i;
-                                                    }
-                                                    
+                                                    if (totalPaginas <= 5) pagina = i + 1;
+                                                    else if (paginaActual <= 3) pagina = i + 1;
+                                                    else if (paginaActual >= totalPaginas - 2) pagina = totalPaginas - 4 + i;
+                                                    else pagina = paginaActual - 2 + i;
+
                                                     return (
-                                                        <button
-                                                            key={pagina}
-                                                            onClick={() => cambiarPagina(pagina)}
-                                                            className={`btn-pagina ${paginaActual === pagina ? 'active' : ''}`}
-                                                        >
+                                                        <button key={pagina} onClick={() => cambiarPagina(pagina)}
+                                                            className={`btn-pagina ${paginaActual === pagina ? 'active' : ''}`}>
                                                             {pagina}
                                                         </button>
                                                     );
                                                 })}
                                             </div>
-                                            
-                                            <button 
-                                                onClick={() => cambiarPagina(paginaActual + 1)}
-                                                disabled={paginaActual === totalPaginas}
-                                                className="btn-paginacion"
-                                            >
+
+                                            <button onClick={() => cambiarPagina(paginaActual + 1)}
+                                                disabled={paginaActual === totalPaginas} className="btn-paginacion">
                                                 Siguiente ▶
                                             </button>
                                         </div>
@@ -940,58 +1080,105 @@ const formatearValorDinamico = (valor, tipo = 'texto') => {
                     </section>
                 </div>
 
-                {/* MODALES */}
-                <ModalEmergente
-                    isOpen={modalAbierto}
-                    onClose={handleCerrarModal}
-                    equipo={equipoEditando}
-                    modo="gestionar"
-                    onGuardar={handleGuardarEquipo}
-                />
-
-                {/* NUEVO MODAL PARA VER DETALLES */}
-                <ModalEmergente
-                    isOpen={modalDetallesAbierto}
-                    onClose={handleCerrarModalDetalles}
-                    equipo={equipoViendo}
-                    modo="ver"  
-                    onGuardar={null}
-                />
-
-                <ModalAgregarEquipo
-                    isOpen={modalAgregarAbierto}
-                    onClose={() => setModalAgregarAbierto(false)}
-                    onGuardar={handleAgregarEquipo}
-                    tipoEquipoSeleccionado={filtros.tipoEquipo || 'PC'}
-                />
-
-                <ModalSeleccionEquipos
-                    isOpen={showModalSeleccion}
-                    onClose={handleCancelarImpresion}
-                    equipos={equiposFiltrados}
-                    onConfirm={handleConfirmarSeleccion}
-                />
-
-                <ModalOpcionesImpresion
-                    isOpen={showModalOpciones}
-                    onClose={handleCancelarImpresion}
-                    equipos={equiposSeleccionados}
-                    onImprimir={handleImprimirConImagenes}
+                {/* MODALES EXISTENTES */}
+                <ModalEmergente isOpen={modalAbierto} onClose={handleCerrarModal}
+                    equipo={equipoEditando} modo="gestionar" onGuardar={handleGuardarEquipo} />
+                <ModalEmergente isOpen={modalDetallesAbierto} onClose={handleCerrarModalDetalles}
+                    equipo={equipoViendo} modo="ver" onGuardar={null} />
+                <ModalAgregarEquipo isOpen={modalAgregarAbierto} onClose={() => setModalAgregarAbierto(false)}
+                    onGuardar={handleAgregarEquipo} tipoEquipoSeleccionado={filtros.tipoEquipo || 'PC'} />
+                <ModalSeleccionEquipos isOpen={showModalSeleccion} onClose={handleCancelarImpresion}
+                    equipos={equiposFiltrados} onConfirm={handleConfirmarSeleccion} />
+                <ModalOpcionesImpresion isOpen={showModalOpciones} onClose={handleCancelarImpresion}
+                    equipos={equiposSeleccionados} onImprimir={handleImprimirConImagenes}
                     onContinuarSinImagen={handleImprimirSinImagenes}
-                    modoFormularioDirecto={equiposSeleccionados.length > 0 && equiposSeleccionados.every(equipo => 
-                        equipo.foto_url && 
-                        equipo.foto_url !== '' && 
-                        equipo.foto_url !== 'null' && 
-                        equipo.foto_url !== null
-                    )}
-                />
+                    modoFormularioDirecto={equiposSeleccionados.length > 0 && equiposSeleccionados.every(equipo =>
+                        equipo.foto_url && equipo.foto_url !== '' && equipo.foto_url !== 'null' && equipo.foto_url !== null
+                    )} />
+                <ModalSubirFotos isOpen={showModalSubirFotos} onClose={handleCancelarImpresion}
+                    equipos={equiposParaSubirFotos} onFotosSubidas={handleFotosSubidas} />
 
-                <ModalSubirFotos
-                    isOpen={showModalSubirFotos}
-                    onClose={handleCancelarImpresion}
-                    equipos={equiposParaSubirFotos}
-                    onFotosSubidas={handleFotosSubidas}
-                />
+                {/* ✅ NUEVO MODAL PARA ESTADÍSTICAS */}
+                {modalEstadisticaAbierto && (
+                    <div className="modal-estadistica-overlay">
+                        <div className="modal-estadistica-contenedor">
+                            <div className="modal-estadistica-header">
+                                <h3>{tituloModalEstadistica} ({equiposFiltradosEstadistica.length})</h3>
+                                <button className="btn-cerrar-modal" onClick={cerrarModalEstadistica}>×</button>
+                            </div>
+
+                            <div className="modal-estadistica-body">
+                                {equiposFiltradosEstadistica.length === 0 ? (
+                                    <div className="sin-equipos">
+                                        <p>🎉 ¡Excelente! No hay equipos en esta categoría.</p>
+                                    </div>
+                                ) : (
+                                    <div className="lista-equipos-estadistica">
+                                        {equiposFiltradosEstadistica.map((equipo, index) => {
+                                            // Determinar tipo de problema
+                                            let problema = '';
+                                            let color = '';
+                                            if (tipoEstadistica === 'informacion_incompleta') {
+                                                problema = 'Información incompleta';
+                                                color = '#f59e0b';
+                                            } else if (tipoEstadistica === 'responsables_asignados') {
+                                                problema = 'Con responsable';
+                                                color = '#10b981';
+                                            } else if (tipoEstadistica === 'sin_responsable') {
+                                                problema = 'Sin responsable';
+                                                color = '#ef4444';
+                                            }
+
+                                            return (
+                                                <div key={index} className="equipo-item-estadistica">
+                                                    <div className="equipo-item-header">
+                                                        <h4>{equipo.tipo_equipo || 'EQUIPO'}</h4>
+                                                        <span className="badge-estadistica" style={{ backgroundColor: color }}>
+                                                            {problema}
+                                                        </span>
+                                                    </div>
+
+                                                    <div className="equipo-item-info">
+                                                        <div><strong>Serial:</strong> {equipo.serie || 'N/A'}</div>
+                                                        <div><strong>Marca/Modelo:</strong> {equipo.marca || 'N/A'} {equipo.modelo || 'N/A'}</div>
+                                                        <div><strong>Responsable:</strong> {equipo.responsable || 'No asignado'}</div>
+                                                        <div><strong>Ubicación:</strong> {equipo.ubicacion || 'No asignada'}</div>
+                                                        {equipo.observaciones && (
+                                                            <div><strong>Observaciones:</strong> {equipo.observaciones}</div>
+                                                        )}
+                                                    </div>
+
+                                                    <div className="equipo-item-actions">
+                                                        <button className="btn-accion-pequeno"
+                                                            onClick={() => {
+                                                                cerrarModalEstadistica();
+                                                                handleEditEquipo(equipo.serie, equipo);
+                                                            }}>
+                                                            ✏️ Editar
+                                                        </button>
+                                                        <button className="btn-accion-pequeno"
+                                                            onClick={() => {
+                                                                cerrarModalEstadistica();
+                                                                handleViewDetails(equipo.serie, equipo);
+                                                            }}>
+                                                            👁️ Ver
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="modal-estadistica-footer">
+                                <button className="btn-cerrar" onClick={cerrarModalEstadistica}>
+                                    Cerrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
         </DashboardLayout>
     );

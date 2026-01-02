@@ -1077,3 +1077,229 @@
 }
 
 
+
+/* ===== MODAL PARA ESTADÍSTICAS ===== */
+.modal-estadistica-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999999;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.modal-estadistica-contenedor {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    width: 90%;
+    max-width: 800px;
+    max-height: 80vh;
+    overflow: hidden;
+    animation: slideIn 0.3s ease-out;
+}
+
+.modal-estadistica-header {
+    background: linear-gradient(135deg, var(--forest-green) 0%, #1a5c23 100%);
+    color: white;
+    padding: 20px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-estadistica-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.btn-cerrar-modal {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background 0.3s;
+}
+
+.btn-cerrar-modal:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.modal-estadistica-body {
+    padding: 20px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.lista-equipos-estadistica {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.equipo-item-estadistica {
+    border: 1px solid var(--medium-gray);
+    border-radius: 10px;
+    padding: 15px;
+    background: var(--light-gray);
+    transition: all 0.3s ease;
+}
+
+.equipo-item-estadistica:hover {
+    border-color: var(--green-yellow);
+    box-shadow: 0 4px 12px rgba(180, 191, 94, 0.2);
+}
+
+.equipo-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--medium-gray);
+}
+
+.equipo-item-header h4 {
+    margin: 0;
+    color: var(--forest-green);
+    font-size: 1.1rem;
+}
+
+.badge-estadistica {
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.equipo-item-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.equipo-item-info div {
+    font-size: 0.9rem;
+    color: var(--vampire-black);
+}
+
+.equipo-item-info strong {
+    color: var(--forest-green);
+    margin-right: 5px;
+}
+
+.equipo-item-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.btn-accion-pequeno {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    background: var(--olive-drab);
+    color: white;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.btn-accion-pequeno:hover {
+    background: var(--forest-green);
+    transform: translateY(-2px);
+}
+
+.modal-estadistica-footer {
+    padding: 15px 25px;
+    border-top: 1px solid var(--medium-gray);
+    text-align: right;
+}
+
+.btn-cerrar {
+    padding: 10px 20px;
+    background: var(--dark-gray);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-cerrar:hover {
+    background: #374151;
+}
+
+.sin-equipos {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--olive-drab);
+    font-size: 1.1rem;
+}
+
+/* ===== ESTILOS PARA CARDS CLICKEABLES ===== */
+.stat-card.clickable {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.stat-card.clickable:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    border-color: var(--green-yellow);
+}
+
+.click-icon {
+    margin-left: 5px;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+.stat-card.clickable:hover .click-icon {
+    opacity: 1;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+/* Animaciones */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideIn {
+    from { 
+        opacity: 0;
+        transform: scale(0.9) translateY(-20px);
+    }
+    to { 
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}

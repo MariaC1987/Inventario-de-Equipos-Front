@@ -3,6 +3,8 @@ import DashboardLayout from '../../components/layout/DashboardLayout';
 import { obtenerEstructura } from '../Dashboard/components/config/estructurasEquipos';
 import './AgregarEquipoPage.css';
 
+import apiService from '../../services/apiService';  // <-- ¡AQUÍ FALTA!
+
 const AgregarEquipoPage = () => {
   const [formData, setFormData] = useState({});
   const [estructura, setEstructura] = useState(null);
@@ -49,68 +51,105 @@ const AgregarEquipoPage = () => {
     }
   };
 
+// 
+
+//---------------------------------------------------------------------------
 
 
-
-
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
   e.preventDefault();
   setLoading(true);
   setMensaje('');
 
   try {
-    // Preparar datos completos - GUARDAR EN AMBOS CAMPOS
+    console.log('📝 Preparando datos para registro universal...');
+    
+    // ✅ 1. Validar campos mínimos
+    if (!formData.serie) {
+      throw new Error('El campo "Número de Serie" es obligatorio');
+    }
+    if (!tipoEquipo) {
+      throw new Error('Debe seleccionar un tipo de equipo');
+    }
+
+    // ✅ 2. Preparar datos COMPLETOS para enviar
     const datosCompletos = {
-      id: Date.now(),
-      fecha_creacion: new Date().toISOString(),
-      estado: 'ACTIVO',
-      novedad: 'ACTIVO',
-      verificado_por_activos: 'NO',
-      ...formData,
+      // Campos básicos obligatorios
+      serie: formData.serie,
       tipo_equipo: tipoEquipo,
-      foto_url: formData.foto_url || null,
-      // ✅ GUARDAR EN AMBOS CAMPOS PARA COMPATIBILIDAD
+      marca: formData.marca || '',
+      modelo: formData.modelo || '',
+      ubicacion: formData.ubicacion_general || '',
       ubicacion_general: formData.ubicacion_general || '',
-      ubicacion: formData.ubicacion_general || '', // ← Mismo valor en ambos campos
+      
+      // Campos de estado por defecto
+      estado: formData.estado || 'ACTIVO',
+      novedad: formData.novedad || 'ACTIVO',
+      verificado_por_activos: formData.verificado_por_activos || 'NO',
+      estado_registro: 'COMPLETO',
+      
+      // Otros campos del formulario
+      ...formData,
+      
+      // Campos específicos por tipo (si existen)
+      responsable: formData.responsable || '',
+      area_dependiente: formData.area_dependiente || '',
+      foto_url: formData.foto_url || null,
+      
+      // Fecha de creación
+      fecha_creacion: new Date().toISOString().split('T')[0]
     };
 
-    console.log('📦 Datos a guardar:', datosCompletos);
-    console.log('📍 Ubicación guardada:', {
-      ubicacion_general: datosCompletos.ubicacion_general,
-      ubicacion: datosCompletos.ubicacion
+    // ✅ 3. Limpiar datos (remover undefined, null, strings vacíos que no sean necesarios)
+    Object.keys(datosCompletos).forEach(key => {
+      if (datosCompletos[key] === undefined || datosCompletos[key] === null) {
+        delete datosCompletos[key];
+      }
     });
 
-    // Guardar en localStorage (luego puedes cambiar por API)
-    const equiposExistentes = JSON.parse(localStorage.getItem('equipos_actualizados') || '[]');
-    const nuevosEquipos = [...equiposExistentes, datosCompletos];
-    localStorage.setItem('equipos_actualizados', JSON.stringify(nuevosEquipos));
+    console.log('🚀 Datos completos a enviar:', datosCompletos);
 
-    setMensaje('✅ Equipo agregado correctamente');
+    // ✅ 4. Llamar al NUEVO endpoint universal
+    const resultado = await apiService.registrarEquipoUniversal(datosCompletos);
     
-    // Limpiar formulario después de guardar
-    setFormData({
-      tipo_equipo: tipoEquipo,
-      estado: 'ACTIVO',
-      novedad: 'ACTIVO',
-      verificado_por_activos: 'NO',
-      ubicacion_general: '' // ← Limpiar también este campo
-    });
-    setImagenPreview(null);
+    console.log('✅ Registro exitoso:', resultado);
 
+    // ✅ 5. Mostrar mensaje de éxito
+    setMensaje(`✅ ${resultado.message}`);
+    
+    // ✅ 6. Limpiar formulario completamente
     setTimeout(() => {
+      // Resetear a valores iniciales
+      setFormData({
+        tipo_equipo: tipoEquipo,
+        estado: 'ACTIVO',
+        novedad: 'ACTIVO',
+        verificado_por_activos: 'NO',
+        ubicacion_general: ''
+      });
+      setImagenPreview(null);
       setMensaje('');
-    }, 3000);
+      
+      // Opcional: Mostrar mensaje adicional
+      alert(`🎉 Equipo ${datosCompletos.serie} registrado exitosamente!\n\nPuedes editarlo en cualquier momento desde la página de equipos.`);
+      
+    }, 2000);
 
   } catch (error) {
     console.error('❌ Error al guardar equipo:', error);
-    setMensaje('❌ Error al guardar el equipo');
+    setMensaje(`❌ ${error.message}`);
+    
+    // Mostrar error detallado en consola
+    if (error.response) {
+      console.error('Detalles del error:', error.response.data);
+    }
   } finally {
     setLoading(false);
   }
 };
 
 
-
+//---------------------------------------------------------------------------
 
   const renderCampo = (campo) => {
     const valor = formData[campo.nombre] || '';

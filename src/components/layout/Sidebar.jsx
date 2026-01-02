@@ -91,9 +91,7 @@ const Sidebar = () => {
     };
 
     // ✅ DEBUG: Verificar qué datos tenemos del usuario
-    console.log('🔍 Sidebar - User data:', user);
-    console.log('🔍 Sidebar - User rol:', user?.rol);
-    console.log('🔍 Sidebar - Avatar:', getUserAvatar());
+ 
 
     // ✅ Obtener avatar del usuario según su rol
     const userAvatar = getUserAvatar();

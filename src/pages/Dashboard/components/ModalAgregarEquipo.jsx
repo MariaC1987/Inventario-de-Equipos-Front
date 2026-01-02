@@ -77,45 +77,57 @@ const ModalAgregarEquipo = ({
     }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+//-------------------------------------------------------------------------------------------------------------------
+  
+const handleSubmit = (e) => {
+  e.preventDefault();
+  
+  console.log('📦 Datos del formulario:', formData);
+  
+  // ✅ Preparar datos para registro universal
+  const datosParaAPI = {
+    // Campos básicos obligatorios
+    serie: formData.serie || formData.Serie || '',
+    tipo_equipo: formData.tipo_equipo || tipoActual,
+    marca: formData.marca || formData.Marca || '',
+    modelo: formData.modelo || formData.Modelo || '',
+    ubicacion: formData.ubicacion_general || formData.ubicacion || '',
+    ubicacion_general: formData.ubicacion_general || formData.ubicacion || '',
     
-    console.log('📦 Datos del formulario antes de guardar:', formData);
+    // Campos de estado
+    estado: 'ACTIVO',
+    novedad: 'ACTIVO',
+    verificado_por_activos: 'NO',
+    estado_registro: 'COMPLETO',
     
-    // ✅ Preparar datos completos con valores por defecto
-    const datosCompletos = {
-      // Datos básicos por defecto
-      id: Date.now(),
-      fecha_creacion: new Date().toISOString(),
-      estado: 'PENDIENTE',
-      novedad: 'PENDIENTE',
-      verificado_por_activos: 'NO',
-      
-      // ✅ Sobrescribir con los datos del formulario
-      ...formData,
-      
-      // ✅ Asegurar campos críticos
-      tipo_equipo: formData.tipo_equipo || tipoActual,
-      
-      // ✅ Manejar campos de imagen de manera consistente
-      foto_url: formData.foto_url || formData.foto || null,
-      foto: formData.foto || formData.foto_url || null,
-    };
+    // Otros campos del formulario
+    ...formData,
     
-    // ✅ Limpiar campos undefined o null
-    Object.keys(datosCompletos).forEach(key => {
-      if (datosCompletos[key] === undefined || datosCompletos[key] === null) {
-        datosCompletos[key] = '';
-      }
-    });
+    // Asegurar campos importantes
+    responsable: formData.responsable || formData.Responsable || '',
+    foto_url: formData.foto_url || formData.foto || null,
     
-    console.log('🚀 Datos finales a guardar:', datosCompletos);
-    
-    // ✅ LIMPIAR FORMULARIO DESPUÉS DE GUARDAR
-    limpiarFormulario();
-    
-    onGuardar(datosCompletos);
+    // Fecha
+    fecha_creacion: new Date().toISOString().split('T')[0]
   };
+  
+  // Limpiar datos undefined/null
+  Object.keys(datosParaAPI).forEach(key => {
+    if (datosParaAPI[key] === undefined || datosParaAPI[key] === null) {
+      delete datosParaAPI[key];
+    }
+  });
+  
+  console.log('🚀 Enviando a API universal:', datosParaAPI);
+  
+  // ✅ Llamar a onGuardar (que debería usar registrarEquipoUniversal)
+  onGuardar(datosParaAPI);
+  
+  // ✅ Limpiar formulario
+  limpiarFormulario();
+};
+
+//-------------------------------------------------------------------------------------------------------------------
 
   // ✅ FUNCIÓN PARA MANEJAR CAMBIO DE TIPO DESDE EL SELECTOR
   const handleCambioTipo = (nuevoTipo) => {

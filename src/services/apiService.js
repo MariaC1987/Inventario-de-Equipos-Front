@@ -480,15 +480,81 @@ export const registrarEquipoCompleto = async (data) => {
     }
 };
 
+//-----------------------------------------------------------------------------------------------------
+
 export const actualizarEquipo = async (serie, datosActualizados) => {
     try {
-        const response = await axios.put(API_URL + `/equipos/${serie}`, datosActualizados);
+        console.log(`🔄 ACTUALIZAR EQUIPO ${serie}:`, datosActualizados);
+        
+        // Validar que tenemos serie
+        if (!serie) {
+            throw new Error('No se especificó el número de serie del equipo');
+        }
+        
+        // Validar datos mínimos
+        if (!datosActualizados || typeof datosActualizados !== 'object') {
+            throw new Error('Datos de actualización inválidos');
+        }
+        
+        // Asegurar que la serie en los datos coincida
+        if (datosActualizados.serie && datosActualizados.serie !== serie) {
+            console.warn(`⚠️ Serie en datos (${datosActualizados.serie}) no coincide con URL (${serie})`);
+        }
+        
+        // Limpiar datos: convertir undefined/null a string vacío
+        const datosLimpios = {};
+        Object.keys(datosActualizados).forEach(key => {
+            const valor = datosActualizados[key];
+            if (valor === undefined || valor === null) {
+                datosLimpios[key] = '';
+            } else {
+                datosLimpios[key] = valor;
+            }
+        });
+        
+        console.log(`📤 Enviando PUT a ${API_URL}/equipos/${serie}:`, datosLimpios);
+        
+        const response = await axios.put(
+            API_URL + `/equipos/${encodeURIComponent(serie)}`, 
+            datosLimpios,
+            {
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                timeout: 30000
+            }
+        );
+        
+        console.log('✅ Equipo actualizado exitosamente:', response.data);
         return response.data;
+        
     } catch (error) {
-        console.error(`❌ Error actualizando equipo ${serie}:`, error);
-        throw error;
+        console.error(`❌ ERROR DETALLADO en actualizarEquipo ${serie}:`, {
+            error: error.message,
+            status: error.response?.status,
+            datosEnviados: datosActualizados,
+            errorRespuesta: error.response?.data
+        });
+        
+        if (error.response?.status === 404) {
+            throw new Error('Equipo no encontrado en el servidor');
+        } else if (error.response?.status === 400) {
+            throw new Error(`Datos inválidos: ${error.response.data.error || 'Error del servidor'}`);
+        } else if (error.response?.status === 500) {
+            throw new Error(`Error interno del servidor: ${error.response.data.error || 'Intente más tarde'}`);
+        } else if (error.response?.data?.error) {
+            throw new Error(error.response.data.error);
+        } else if (!error.response) {
+            throw new Error('Error de conexión con el servidor');
+        } else {
+            throw new Error(`Error al actualizar equipo: ${error.message}`);
+        }
     }
 };
+
+// 
+
+// ----------------------------------------------------------------------
 
 export const registrarBaja = async (serie, data) => {
     try {
@@ -1218,6 +1284,71 @@ export const diagnosticarConexion = async () => {
     }
 };
 
+
+//=============================================================================================
+
+export const registrarEquipoUniversal = async (data) => {
+    try {
+        console.log('🌍 REGISTRO UNIVERSAL - Enviando datos:', data);
+        
+        // ✅ Validar campos obligatorios
+        if (!data.serie) throw new Error('El número de serie es obligatorio');
+        if (!data.tipo_equipo) throw new Error('El tipo de equipo es obligatorio');
+        
+        // ✅ Preparar datos limpios (solo los que tenemos, sin campos vacíos)
+        const datosParaEnviar = {};
+        
+        // Lista de campos que SI queremos enviar (aunque estén vacíos)
+        const camposPermitidos = [
+            'serie', 'tipo_equipo', 'marca', 'modelo', 'ubicacion', 'ubicacion_general',
+            'placa', 'placa_2014', 'placa_homologada', 'nombre_equipo', 'ip',
+            'responsable', 'area_dependiente', 'observaciones', 'foto_url',
+            'usuario_red', 'sistema_operativo', 'office', 'ram', 'disco_duro'
+        ];
+        
+        // Solo incluir campos que tienen valor O son importantes
+        camposPermitidos.forEach(campo => {
+            if (data[campo] !== undefined && data[campo] !== null && data[campo] !== '') {
+                datosParaEnviar[campo] = data[campo];
+            }
+        });
+        
+        // Campos obligatorios SIEMPRE
+        datosParaEnviar.serie = data.serie;
+        datosParaEnviar.tipo_equipo = data.tipo_equipo;
+        
+        console.log('📤 Datos a enviar (limpios):', datosParaEnviar);
+        
+        const response = await axios.post(
+            API_URL + '/equipos/registro-universal',
+            datosParaEnviar,
+            {
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                timeout: 30000
+            }
+        );
+        
+        console.log('✅ Registro universal exitoso:', response.data);
+        return response.data;
+        
+    } catch (error) {
+        console.error('❌ Error en registro universal:', error);
+        
+        if (error.response?.status === 409) {
+            throw new Error('Ya existe un equipo con este número de serie');
+        } else if (error.response?.status === 400) {
+            throw new Error(`Datos inválidos: ${error.response.data.error || 'Faltan campos obligatorios'}`);
+        } else if (error.response?.data?.error) {
+            throw new Error(error.response.data.error);
+        } else {
+            throw new Error(`Error al registrar equipo: ${error.message}`);
+        }
+    }
+};
+
+
 // ----------------------------------------------------------------------
 // --- G. Exportación Única ---------------------------------------------
 // ----------------------------------------------------------------------
@@ -1265,6 +1396,7 @@ const apiService = {
     obtenerResponsables,
     healthCheck,
     diagnosticarConexion,
+    registrarEquipoUniversal,
 
     // Equipos - BAJAS (nuevas)
     listarEquiposBaja,

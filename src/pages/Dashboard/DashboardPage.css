@@ -9,6 +9,16 @@
   --light-gray: #F8FAFC;
   --medium-gray: #E2E8F0;
   --dark-gray: #4A5568;
+
+    /* ✅ NUEVOS: Colores para estados de pendientes */
+  --pendiente-instalar: #f59e0b;
+  --pendiente-reparar: #ef4444;
+  --pendiente-gestionar: #3b82f6;
+  --informacion-incompleta: #8b5cf6;
+  --sin-responsable: #ec4899;
+  --sin-ubicacion: #f97316;
+  --datos-incompletos: #6366f1;
+  --pendiente-revisar: #6b7280;
 }
 
 /* ===== DASHBOARD PAGE CONTENT ===== */
@@ -16,6 +26,10 @@
   width: 100%;
   height: 100%;
   overflow-y: auto;
+      display: flex;
+    flex-direction: column;
+    gap: 30px;
+  padding: 40px 60px;
 }
 
 /* ===== WARNING BANNER ===== */
@@ -44,6 +58,7 @@
   margin-bottom: 30px;
   box-shadow: 0 8px 30px rgba(6, 9, 13, 0.1);
   border: 2px solid var(--dark-vanilla);
+
 }
 
 .progress-section h2 {
@@ -52,13 +67,18 @@
   text-align: center;
   font-size: 1.8rem;
   font-weight: bold;
+
 }
 
 .progress-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 25px;
+
 }
+
+
+
 
 .progress-card {
   background: linear-gradient(135deg, var(--white) 0%, var(--light-gray) 100%);
@@ -68,12 +88,22 @@
   box-shadow: 0 4px 15px rgba(6, 9, 13, 0.08);
   transition: transform 0.3s ease;
   border: 2px solid var(--dark-vanilla);
+   display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-height: 220px;
+    justify-content: space-between;
 }
+
+
 
 .progress-card:hover {
   transform: translateY(-5px);
   box-shadow: 0 8px 25px rgba(6, 9, 13, 0.15);
 }
+
+
 
 .total-card {
   background: linear-gradient(135deg, var(--olive-drab) 0%, var(--forest-green) 100%);
@@ -83,7 +113,21 @@
   border-radius: 15px;
   box-shadow: 0 8px 25px rgba(114, 140, 20, 0.3);
   border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
 }
+
+.total-number {
+    font-size: 4rem; /* Aumentado */
+    font-weight: bold;
+    margin: 15px 0;
+    text-shadow: 2px 2px 4px rgba(6, 9, 13, 0.3);
+    line-height: 1;
+}
+
 
 .total-card .total-number {
   font-size: 3.5rem;
@@ -92,16 +136,23 @@
   text-shadow: 2px 2px 4px rgba(6, 9, 13, 0.3);
 }
 
+
 .progress-card h3, .total-card h3 {
   margin: 0 0 20px 0;
   font-size: 1.1rem;
   color: var(--forest-green);
   font-weight: 600;
+      text-align: center;
+    width: 100%;
 }
+
 
 .total-card h3 {
   color: var(--white);
   font-size: 1.2rem;
+      margin: 0 0 20px 0;
+    font-weight: 600;
+    text-align: center;
 }
 
 .progress-bar-container {
@@ -111,6 +162,7 @@
   margin-bottom: 15px;
   overflow: hidden;
   box-shadow: inset 0 2px 4px rgba(6, 9, 13, 0.1);
+   width: 100%;
 }
 
 .progress-bar {
@@ -127,7 +179,24 @@
   font-size: 14px;
   font-weight: 500;
   color: var(--vampire-black);
+      width: 100%;
+    margin-top: 15px;
 }
+
+.progress-stats span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    flex: 1;
+}
+
+.progress-stats strong {
+    display: block;
+    margin-top: 3px;
+    font-size: 1.1rem;
+}
+
 
 /* ===== EQUIPOS PENDIENTES SECTION ===== */
 .pendientes-section {
@@ -388,6 +457,8 @@
   }
 }
 
+
+/* Responsive para móviles */
 @media (max-width: 768px) {
   .progress-grid {
     grid-template-columns: 1fr;
@@ -419,15 +490,7 @@
   --medium-gray: #E2E8F0;
   --dark-gray: #4A5568;
   
-  /* ✅ NUEVOS: Colores para estados de pendientes */
-  --pendiente-instalar: #f59e0b;
-  --pendiente-reparar: #ef4444;
-  --pendiente-gestionar: #3b82f6;
-  --informacion-incompleta: #8b5cf6;
-  --sin-responsable: #ec4899;
-  --sin-ubicacion: #f97316;
-  --datos-incompletos: #6366f1;
-  --pendiente-revisar: #6b7280;
+
 }
 
 /* ===== MEJORAS PARA LOS BADGES DE ESTADO ===== */
@@ -748,3 +811,553 @@
   background: var(--green-yellow);
 }
   
+
+
+/* Agrega al final de DashboardPage.css */
+.estado-badge {
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(6, 9, 13, 0.2);
+    text-align: center;
+    min-width: 120px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Indicador de urgencia en borde superior */
+.equipo-card[data-urgencia="alta"] {
+    border-top: 4px solid #ef4444;
+}
+
+.equipo-card[data-urgencia="media"] {
+    border-top: 4px solid #f59e0b;
+}
+
+.equipo-card[data-urgencia="baja"] {
+    border-top: 4px solid #3b82f6;
+}
+
+
+
+
+/* ===== MODAL PARA ESTADÍSTICAS ===== */
+.modal-estadistica-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999999;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.modal-estadistica-contenedor {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    width: 90%;
+    max-width: 800px;
+    max-height: 80vh;
+    overflow: hidden;
+    animation: slideIn 0.3s ease-out;
+}
+
+.modal-estadistica-header {
+    background: linear-gradient(135deg, var(--forest-green) 0%, #1a5c23 100%);
+    color: white;
+    padding: 20px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-estadistica-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.btn-cerrar-modal {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background 0.3s;
+}
+
+.btn-cerrar-modal:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.modal-estadistica-body {
+    padding: 20px;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.lista-equipos-estadistica {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.equipo-item-estadistica {
+    border: 1px solid var(--medium-gray);
+    border-radius: 10px;
+    padding: 15px;
+    background: var(--light-gray);
+    transition: all 0.3s ease;
+}
+
+.equipo-item-estadistica:hover {
+    border-color: var(--green-yellow);
+    box-shadow: 0 4px 12px rgba(180, 191, 94, 0.2);
+}
+
+.equipo-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--medium-gray);
+}
+
+.equipo-item-header h4 {
+    margin: 0;
+    color: var(--forest-green);
+    font-size: 1.1rem;
+}
+
+.badge-estadistica {
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.equipo-item-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.equipo-item-info div {
+    font-size: 0.9rem;
+    color: var(--vampire-black);
+}
+
+.equipo-item-info strong {
+    color: var(--forest-green);
+    margin-right: 5px;
+}
+
+.equipo-item-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.btn-accion-pequeno {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    background: var(--olive-drab);
+    color: white;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.btn-accion-pequeno:hover {
+    background: var(--forest-green);
+    transform: translateY(-2px);
+}
+
+.modal-estadistica-footer {
+    padding: 15px 25px;
+    border-top: 1px solid var(--medium-gray);
+    text-align: right;
+}
+
+.btn-cerrar {
+    padding: 10px 20px;
+    background: var(--dark-gray);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-cerrar:hover {
+    background: #374151;
+}
+
+.sin-equipos {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--olive-drab);
+    font-size: 1.1rem;
+}
+
+/* ===== ESTILOS PARA CARDS CLICKEABLES ===== */
+.progress-card.clickable {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.progress-card.clickable:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(6, 9, 13, 0.2);
+    border-color: var(--green-yellow);
+}
+
+.clickable-text {
+    cursor: pointer;
+    color: var(--olive-drab);
+    font-weight: bold;
+    transition: color 0.3s;
+}
+
+.clickable-text:hover {
+    color: var(--forest-green);
+    text-decoration: underline;
+}
+
+/* ===== NUEVOS ESTILOS PARA DASHBOARD CORREGIDO ===== */
+.ver-todos-card {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, var(--light-gray) 0%, var(--dark-vanilla) 100%);
+    border: 2px dashed var(--green-yellow);
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.ver-todos-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.ver-todos-content h3 {
+    color: var(--forest-green);
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.ver-todos-content p {
+    color: var(--dark-gray);
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.btn-ver-todos {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, var(--olive-drab) 0%, var(--forest-green) 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+}
+
+.btn-ver-todos:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(114, 140, 20, 0.3);
+}
+
+/* Estilo para badges de problemas */
+.estado-badge.problema {
+    animation: pulse-badge 2s infinite;
+}
+
+@keyframes pulse-badge {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+/* Mejoras para las cards de problemas */
+.equipo-card[data-problema="grave"] {
+    border-left: 6px solid #ef4444;
+}
+
+.equipo-card[data-problema="medio"] {
+    border-left: 6px solid #f59e0b;
+}
+
+.equipo-card[data-problema="leve"] {
+    border-left: 6px solid #3b82f6;
+}
+
+/* Indicador de gravedad */
+.gravedad-indicator {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.gravedad-indicator.grave { background: #ef4444; }
+.gravedad-indicator.medio { background: #f59e0b; }
+.gravedad-indicator.leve { background: #3b82f6; }
+
+/* Total card mejorada */
+
+.total-subinfo {
+    margin-top: 20px;
+    font-size: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+    width: 100%;
+}
+
+.total-subinfo div {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.15);
+    text-align: center;
+    margin: 0 auto;
+    max-width: 80%;
+}
+
+.total-card .total-subinfo div {
+    margin: 5px 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.total-card .total-subinfo div:first-child {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+    border: 1px solid #10b981;
+}
+
+.total-card .total-subinfo div:nth-child(2) {
+    background: rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+    border: 1px solid #f59e0b;
+}
+
+.total-card .total-subinfo div:nth-child(3) {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    border: 1px solid #ef4444;
+}
+
+
+
+/* ===== CORRECCIONES PARA CENTRAR FICHAS DE ESTADÍSTICAS ===== */
+
+/* Fichas de estadísticas principales */
+.stat-card {
+    background: var(--white);
+    padding: 25px 20px;
+    border-radius: 12px;
+    text-align: center;
+    border-left: 6px solid var(--green-yellow);
+    box-shadow: 0 4px 15px rgba(6, 9, 13, 0.08);
+    border: 2px solid var(--medium-gray);
+    transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+}
+
+/* Número grande centrado */
+.stat-number {
+    font-size: 3rem; /* Aumentado para mejor visibilidad */
+    font-weight: 800;
+    color: var(--forest-green);
+    margin-bottom: 10px;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    line-height: 1;
+    text-align: center;
+    width: 100%;
+}
+
+/* Etiqueta centrada */
+.stat-label {
+    font-size: 1rem; /* Aumentado */
+    color: var(--dark-gray);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: center;
+    width: 100%;
+    margin-top: 5px;
+}
+
+/* Icono de clic */
+.click-icon {
+    margin-left: 8px;
+    font-size: 1rem;
+    opacity: 0.7;
+    vertical-align: middle;
+}
+
+/* Fichas clickeables */
+.stat-card.clickable:hover .stat-label {
+    color: var(--forest-green);
+}
+
+/* Colores específicos para cada tipo de ficha */
+.stat-card.warning .stat-number {
+    color: #f59e0b;
+}
+
+.stat-card.danger .stat-number {
+    color: #ef4444;
+}
+
+.stat-card.info .stat-number {
+    color: #10b981;
+}
+
+.stat-card.responsable .stat-number {
+    color: #3b82f6;
+}
+
+/* Grid de estadísticas mejorado */
+.estadisticas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+    align-items: stretch;
+}
+
+/* Porcentaje info centrado */
+.porcentaje-info {
+    margin-top: 15px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--forest-green);
+    text-align: center;
+    background: rgba(180, 191, 94, 0.1);
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--green-yellow);
+    width: 90%;
+}
+
+
+@media (max-width: 768px) {
+    .estadisticas-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .stat-card {
+        min-height: 150px;
+        padding: 20px 15px;
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+    }
+    
+    .progress-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .progress-card {
+        min-height: 200px;
+        padding: 20px;
+    }
+    
+    .total-card {
+        min-height: 200px;
+        padding: 25px 20px;
+    }
+    
+    .total-number {
+        font-size: 3rem;
+    }
+    
+    .progress-stats {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .progress-stats span {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 5px 0;
+        border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+}
+
+/* Para pantallas muy pequeñas */
+@media (max-width: 480px) {
+    .stat-number {
+        font-size: 2.2rem;
+    }
+    
+    .total-number {
+        font-size: 2.5rem;
+    }
+    
+    .progress-card h3,
+    .total-card h3 {
+        font-size: 1rem;
+    }
+}
+
+/* Animación suave para hover */
+.stat-card, .progress-card, .total-card {
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.stat-card:hover, .progress-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+
+.progress-section, .estadisticas-section {
+    width: 100%;
+    margin: 0 auto;
+    
+}

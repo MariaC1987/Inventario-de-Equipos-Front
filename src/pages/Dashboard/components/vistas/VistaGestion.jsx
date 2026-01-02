@@ -6,14 +6,102 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
   const [formData, setFormData] = useState({});
   const [estructura, setEstructura] = useState(null);
   const [imagenPreview, setImagenPreview] = useState(null);
+  const [cargando, setCargando] = useState(false);
+
+  // Función para transformar datos frontend → backend
+  const transformarDatosParaBackend = (datosFrontend) => {
+    console.log('🔄 Transformando datos frontend → backend', datosFrontend);
+    
+    // Hacer una copia para no modificar el original
+    const datosBackend = { ...datosFrontend };
+    
+    // 1. Mapeo de nombres específicos que el backend espera
+    const mapeoNombres = {
+      // Campos de la tabla principal (Equipos)
+      'ubicacion_general': 'ubicacion',
+      'ubicacion': 'ubicacion',
+      'responsable': 'responsable',
+      'nombre_responsable': 'responsable',
+      'area_dependiente': 'area_dependiente',
+      
+      // Campos para tablas específicas
+      'usuario_red': 'usuario_red',
+      'ip': 'ip',
+      'observaciones': 'observaciones',
+      'novedad': 'novedad',
+      'ubicacion_especifica': 'ubicacion_especifica',
+      
+      // Campos PC específicos
+      'sistema_operativo': 'sistema_operativo',
+      'office': 'office',
+      'ram': 'ram',
+      'disco_duro': 'disco_duro',
+      
+      // Campos de placas
+      'placa': 'placa',
+      'placa_2014': 'placa_2014',
+      'placa_homologada': 'placa_homologada',
+      'nombre_equipo': 'nombre_equipo',
+      
+      // Estado y registro
+      'estado': 'estado',
+      'estado_registro': 'estado_registro'
+    };
+    
+    // 2. Aplicar mapeo de nombres
+    Object.keys(mapeoNombres).forEach(frontendKey => {
+      if (datosBackend[frontendKey] !== undefined && datosBackend[frontendKey] !== null) {
+        const backendKey = mapeoNombres[frontendKey];
+        datosBackend[backendKey] = datosBackend[frontendKey];
+        
+        // Si el nombre es diferente, eliminar el original
+        if (frontendKey !== backendKey) {
+          delete datosBackend[frontendKey];
+        }
+      }
+    });
+    
+    // 3. Asegurar que campos críticos no sean undefined/null
+    const camposCriticos = [
+      'serie', 'tipo_equipo', 'marca', 'modelo', 
+      'ubicacion', 'responsable', 'estado'
+    ];
+    
+    camposCriticos.forEach(campo => {
+      if (datosBackend[campo] === undefined || datosBackend[campo] === null) {
+        datosBackend[campo] = '';
+      }
+    });
+    
+    // 4. Convertir valores booleanos a strings si es necesario
+    Object.keys(datosBackend).forEach(key => {
+      const valor = datosBackend[key];
+      if (typeof valor === 'boolean') {
+        datosBackend[key] = valor ? 'SI' : 'NO';
+      }
+    });
+    
+    // 5. Remover campos que no deben ir al backend
+    delete datosBackend.archivo_imagen;
+    
+    console.log('✅ Datos transformados para backend:', datosBackend);
+    return datosBackend;
+  };
 
   useEffect(() => {
     if (equipo) {
+      console.log('🔍 Equipo recibido para editar:', equipo);
+      
       // ✅ NORMALIZAR ANTES DE USAR
       const equipoNormalizado = normalizarCampoEquipo(equipo);
+      console.log('🔍 Equipo normalizado:', equipoNormalizado);
+      
       setFormData(equipoNormalizado);
       
+      // Obtener estructura según tipo de equipo
       const estructuraEquipo = obtenerEstructura(equipoNormalizado.tipo_equipo);
+      console.log('🔍 Estructura encontrada:', estructuraEquipo);
+      
       setEstructura(estructuraEquipo);
       setImagenPreview(equipoNormalizado.foto_url || null);
     }
@@ -43,18 +131,54 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log('💾 Iniciando guardado de cambios...');
     
-    // ✅ DESNORMALIZAR SI ES NECESARIO (para el backend)
-    const equipoParaGuardar = { ...formData };
-    
-    // Si el backend espera ubicacion_general en lugar de ubicacion
-    if (equipoParaGuardar.ubicacion && !equipoParaGuardar.ubicacion_general) {
-      equipoParaGuardar.ubicacion_general = equipoParaGuardar.ubicacion;
+    if (cargando) {
+      console.log('⏳ Ya se está guardando, espera...');
+      return;
     }
     
-    onGuardar(equipoParaGuardar);
+    setCargando(true);
+    
+    try {
+      // 1. Transformar datos para el backend
+      const datosTransformados = transformarDatosParaBackend(formData);
+      
+      // 2. Validar datos mínimos
+      if (!datosTransformados.serie) {
+        throw new Error('El número de serie es obligatorio');
+      }
+      
+      // 3. Preparar datos finales (limpiar valores)
+      const datosFinales = {};
+      Object.keys(datosTransformados).forEach(key => {
+        const valor = datosTransformados[key];
+        // Solo enviar campos que tienen valor
+        if (valor !== undefined && valor !== null && valor !== '') {
+          datosFinales[key] = valor;
+        }
+      });
+      
+      // 4. Asegurar campos obligatorios
+      datosFinales.serie = datosFinales.serie || equipo.serie;
+      datosFinales.tipo_equipo = datosFinales.tipo_equipo || equipo.tipo_equipo;
+      
+      console.log('📤 Datos listos para enviar al backend:', datosFinales);
+      console.log('🔑 Serie del equipo:', datosFinales.serie);
+      
+      // 5. Llamar a onGuardar con los datos transformados
+      await onGuardar(datosFinales);
+      
+      console.log('✅ Datos enviados correctamente');
+      
+    } catch (error) {
+      console.error('❌ Error en handleSubmit:', error);
+      alert(`Error al preparar datos: ${error.message}`);
+    } finally {
+      setCargando(false);
+    }
   };
 
   const renderCampo = (campo) => {
@@ -70,6 +194,7 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
               placeholder={`Ingrese ${campo.etiqueta.toLowerCase()}...`}
               rows="4"
               className="input-editable textarea-large"
+              disabled={cargando}
             />
           );
 
@@ -79,6 +204,7 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
               value={valor}
               onChange={(e) => handleInputChange(campo.nombre, e.target.value)}
               className="input-editable"
+              disabled={cargando}
             >
               <option value="">Seleccione...</option>
               {campo.opciones?.map(opcion => (
@@ -98,6 +224,7 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
                 onChange={(e) => handleInputChange(campo.nombre, e.target.value)}
                 placeholder={`Seleccione ${campo.etiqueta.toLowerCase()}...`}
                 className="input-editable"
+                disabled={cargando}
               />
               <datalist id={`${campo.nombre}-list`}>
                 {campo.opciones?.map(opcion => (
@@ -114,6 +241,7 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
               value={valor}
               onChange={(e) => handleInputChange(campo.nombre, e.target.value)}
               className="input-editable"
+              disabled={cargando}
             />
           );
 
@@ -130,6 +258,7 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
                       setImagenPreview(null);
                       handleInputChange(campo.nombre, '');
                     }}
+                    disabled={cargando}
                   >
                     ✕
                   </button>
@@ -142,6 +271,7 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
                     onChange={handleImagenChange}
                     className="file-input"
                     id={`file-upload-${campo.nombre}`}
+                    disabled={cargando}
                   />
                   <label htmlFor={`file-upload-${campo.nombre}`} className="file-upload-label">
                     📷 Subir foto
@@ -159,6 +289,7 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
               onChange={(e) => handleInputChange(campo.nombre, e.target.value)}
               placeholder={`Ingrese ${campo.etiqueta.toLowerCase()}...`}
               className="input-editable"
+              disabled={cargando}
             />
           );
       }
@@ -174,7 +305,6 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
     );
   };
 
-  // ✅ CORRECCIÓN: MOSTRAR TODAS LAS SECCIONES
   const renderSeccion = (seccion, index) => {
     return (
       <div key={index} className="seccion-gestion">
@@ -187,33 +317,49 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
   };
 
   if (!equipo || !estructura) {
-    return <div>Cargando formulario...</div>;
+    return (
+      <div className="cargando-gestion">
+        <p>Cargando formulario de edición...</p>
+      </div>
+    );
   }
 
   return (
     <div className="vista-gestion-completa">
-      {/* HEADER SIMPLIFICADO - SIN FOTO */}
+      {/* HEADER */}
       <div className="header-informacion-mejorado">
         <div className="titulo-principal">
-          <h1 className="titulo-superior">GESTIONAR EQUIPO</h1>
-          <h2 className="nombre-equipo">{estructura.nombre || formData.tipo_equipo || 'Equipo'}</h2>
+          <h1 className="titulo-superior">EDITAR EQUIPO</h1>
+          <h2 className="nombre-equipo">{formData.tipo_equipo || 'Equipo'} - {formData.serie || 'Sin serie'}</h2>
         </div>
       </div>
 
-      {/* SECCIONES DINÁMICAS EDITABLES - AHORA MUESTRA TODAS */}
-      <div className="secciones-informacion-mejoradas">
-        {estructura.secciones.map(renderSeccion)}
-      </div>
+      {/* FORMULARIO */}
+      <form onSubmit={handleSubmit} className="formulario-gestion">
+        {/* SECCIONES EDITABLES */}
+        <div className="secciones-informacion-mejoradas">
+          {estructura.secciones.map(renderSeccion)}
+        </div>
 
-      {/* BOTONES DE ACCIÓN */}
-      <div className="botones-accion-gestion">
-        <button type="button" onClick={onCancelar} className="btn-cancelar">
-          Cancelar
-        </button>
-        <button type="button" onClick={handleSubmit} className="btn-guardar">
-          Guardar Cambios
-        </button>
-      </div>
+        {/* BOTONES DE ACCIÓN */}
+        <div className="botones-accion-gestion">
+          <button 
+            type="button" 
+            onClick={onCancelar} 
+            className="btn-cancelar"
+            disabled={cargando}
+          >
+            Cancelar
+          </button>
+          <button 
+            type="submit" 
+            className="btn-guardar"
+            disabled={cargando}
+          >
+            {cargando ? 'Guardando...' : 'Guardar Cambios'}
+          </button>
+        </div>
+      </form>
     </div>
   );
 };
