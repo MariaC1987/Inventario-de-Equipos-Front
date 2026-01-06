@@ -374,6 +374,21 @@ const handleGuardarCambios = async (equipoActualizado) => {
     try {
         console.log('💾 DashboardPage: Guardando cambios recibidos:', equipoActualizado);
         
+
+// ✅ TEMPORAL: Verificar campos específicos
+        console.log('🔍 VERIFICACIÓN DE CAMPOS:', {
+            tieneUbicacion: 'ubicacion' in equipoActualizado,
+            ubicacionValor: equipoActualizado.ubicacion,
+            tieneUbicacionGeneral: 'ubicacion_general' in equipoActualizado,
+            ubicacionGeneralValor: equipoActualizado.ubicacion_general,
+            tieneMarca: 'marca' in equipoActualizado,
+            tieneModelo: 'modelo' in equipoActualizado,
+            tieneTipoEquipo: 'tipo_equipo' in equipoActualizado,
+            totalCampos: Object.keys(equipoActualizado).length,
+            listaCampos: Object.keys(equipoActualizado)
+        });
+
+
         // Validar que tenemos datos
         if (!equipoActualizado) {
             throw new Error('No se recibieron datos para guardar');

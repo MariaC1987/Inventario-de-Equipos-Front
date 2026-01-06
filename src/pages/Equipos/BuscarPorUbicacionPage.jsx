@@ -455,30 +455,76 @@ const BuscarPorUbicacionPage = () => {
         setEquipoEditando(null);
     };
 
-    const handleGuardarEquipo = async (equipoActualizado) => {
-        try {
-            console.log('💾 Guardando equipo actualizado via API:', equipoActualizado);
-            if (!equipoActualizado.serie) {
-                throw new Error('No se puede actualizar equipo sin serie');
-            }
+//--------------------------------------------------------------------------------------------------------
 
-            const resultado = await apiService.actualizarEquipo(
-                equipoActualizado.serie,
-                {
-                    nueva_ubicacion: equipoActualizado.ubicacion,
-                    responsable: equipoActualizado.responsable,
-                    foto_url: equipoActualizado.foto_url
-                }
-            );
-            console.log('✅ Equipo actualizado:', resultado);
-            await cargarEquiposDesdeAPI();
-            handleCerrarModal();
-            alert('✅ Equipo actualizado correctamente');
-        } catch (error) {
-            console.error('❌ Error al guardar:', error);
-            alert('❌ Error al actualizar el equipo: ' + error.message);
+const handleGuardarEquipo = async (equipoActualizado) => {
+    try {
+        console.log('💾 Guardando equipo actualizado:', equipoActualizado);
+        
+        if (!equipoActualizado.serie) {
+            throw new Error('No se puede actualizar equipo sin serie');
         }
-    };
+        
+        // ✅ 1. Buscar el equipo original para datos no editados
+        const equipoOriginal = equipos.find(e => e.serie === equipoActualizado.serie);
+        
+        // ✅ 2. Combinar datos: mantener originales y sobreescribir con actualizados
+        const datosCompletos = {
+            // Primero, todos los datos originales
+            ...equipoOriginal,
+            
+            // Luego, sobreescribir con los actualizados
+            ...equipoActualizado,
+            
+            // ✅ 3. Campos especiales que siempre deben sincronizarse
+            serie: equipoActualizado.serie,
+            tipo_equipo: equipoActualizado.tipo_equipo || equipoOriginal?.tipo_equipo,
+            
+            // ✅ 4. Sincronizar ubicación entre tablas
+            ubicacion: equipoActualizado.ubicacion || equipoActualizado.ubicacion_general || equipoOriginal?.ubicacion,
+            ubicacion_general: equipoActualizado.ubicacion_general || equipoActualizado.ubicacion || equipoOriginal?.ubicacion_general,
+            
+            // ✅ 5. Sincronizar responsable entre tablas
+            responsable: equipoActualizado.responsable || equipoActualizado.nombre_responsable || equipoOriginal?.responsable,
+            nombre_responsable: equipoActualizado.nombre_responsable || equipoActualizado.responsable || equipoOriginal?.nombre_responsable
+        };
+        
+        // ✅ 6. Limpiar datos (convertir undefined/null a string vacío)
+        Object.keys(datosCompletos).forEach(key => {
+            if (datosCompletos[key] === undefined || datosCompletos[key] === null) {
+                datosCompletos[key] = '';
+            }
+        });
+        
+        console.log('📤 Enviando datos completos:', {
+            serie: datosCompletos.serie,
+            campos: Object.keys(datosCompletos).length,
+            datos: datosCompletos
+        });
+        
+        // ✅ 7. Enviar al backend
+        const resultado = await apiService.actualizarEquipo(
+            equipoActualizado.serie, 
+            datosCompletos
+        );
+        
+        console.log('✅ Equipo actualizado:', resultado);
+        
+        // Recargar datos
+        await cargarEquiposDesdeAPI();
+        
+        // Cerrar modal
+        handleCerrarModal();
+        
+        alert('✅ Equipo actualizado correctamente');
+        
+    } catch (error) {
+        console.error('❌ Error al guardar:', error);
+        alert('❌ Error al actualizar el equipo: ' + error.message);
+    }
+};
+
+ //--------------------------------------------------------------------------------------------------------
 
     const handleAgregarEquipo = async (nuevoEquipo) => {
         try {

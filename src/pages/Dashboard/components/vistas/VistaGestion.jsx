@@ -8,85 +8,97 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
   const [imagenPreview, setImagenPreview] = useState(null);
   const [cargando, setCargando] = useState(false);
 
+//-----------------------------------------------------------------------------------------------
+
   // Función para transformar datos frontend → backend
-  const transformarDatosParaBackend = (datosFrontend) => {
+const transformarDatosParaBackend = (datosFrontend) => {
     console.log('🔄 Transformando datos frontend → backend', datosFrontend);
     
-    // Hacer una copia para no modificar el original
     const datosBackend = { ...datosFrontend };
     
-    // 1. Mapeo de nombres específicos que el backend espera
+    // ✅ CORRECCIÓN: Limpiar estado si tiene emojis
+    if (datosBackend.estado && typeof datosBackend.estado === 'string') {
+        // Remover emojis comunes
+        const estadoLimpio = datosBackend.estado
+            .replace(/[\u{1F7E1}\u{2705}\u{274C}\u{1F6A9}\u{1F527}\u{26A1}\u{1F504}]/gu, '')
+            .trim()
+            .toUpperCase();
+        
+        // Si quedó vacío o no es un estado válido, usar PENDIENTE
+        if (!estadoLimpio || 
+            !['ACTIVO', 'INACTIVO', 'PENDIENTE', 'BAJA', 'MANTENIMIENTO'].includes(estadoLimpio)) {
+            datosBackend.estado = 'PENDIENTE';
+        } else {
+            datosBackend.estado = estadoLimpio;
+        }
+        
+        console.log(`🔧 Estado limpiado: "${datosFrontend.estado}" → "${datosBackend.estado}"`);
+    }
+    
+    // ✅ 1. Mapeo CORREGIDO y SIMPLIFICADO
     const mapeoNombres = {
-      // Campos de la tabla principal (Equipos)
-      'ubicacion_general': 'ubicacion',
-      'ubicacion': 'ubicacion',
-      'responsable': 'responsable',
-      'nombre_responsable': 'responsable',
-      'area_dependiente': 'area_dependiente',
-      
-      // Campos para tablas específicas
-      'usuario_red': 'usuario_red',
-      'ip': 'ip',
-      'observaciones': 'observaciones',
-      'novedad': 'novedad',
-      'ubicacion_especifica': 'ubicacion_especifica',
-      
-      // Campos PC específicos
-      'sistema_operativo': 'sistema_operativo',
-      'office': 'office',
-      'ram': 'ram',
-      'disco_duro': 'disco_duro',
-      
-      // Campos de placas
-      'placa': 'placa',
-      'placa_2014': 'placa_2014',
-      'placa_homologada': 'placa_homologada',
-      'nombre_equipo': 'nombre_equipo',
-      
-      // Estado y registro
-      'estado': 'estado',
-      'estado_registro': 'estado_registro'
+        // Campos principales (Equipos)
+        'serie': 'serie',
+        'tipo_equipo': 'tipo_equipo',
+        'marca': 'marca',
+        'modelo': 'modelo',
+        'ubicacion': 'ubicacion',
+        'responsable': 'responsable',
+        'estado': 'estado',
+        'placa': 'placa',
+        'foto_url': 'foto_url',
+        
+        // Campos específicos (para tablas hijas)
+        'ubicacion_general': 'ubicacion_general',
+        'area_dependiente': 'area_dependiente',
+        'nombre_responsable': 'nombre_responsable',
+        'usuario_red': 'usuario_red',
+        'ip': 'ip',
+        'observaciones': 'observaciones',
+        'novedad': 'novedad',
+        'ubicacion_especifica': 'ubicacion_especifica',
+        
+        // Campos PC
+        'sistema_operativo': 'sistema_operativo',
+        'office': 'office',
+        'ram': 'ram',
+        'disco_duro': 'disco_duro'
     };
     
-    // 2. Aplicar mapeo de nombres
-    Object.keys(mapeoNombres).forEach(frontendKey => {
-      if (datosBackend[frontendKey] !== undefined && datosBackend[frontendKey] !== null) {
-        const backendKey = mapeoNombres[frontendKey];
-        datosBackend[backendKey] = datosBackend[frontendKey];
-        
-        // Si el nombre es diferente, eliminar el original
-        if (frontendKey !== backendKey) {
-          delete datosBackend[frontendKey];
-        }
-      }
-    });
+    // ✅ 2. Aplicar transformaciones CRÍTICAS
+    // Sincronizar responsable
+    if (datosBackend.responsable && !datosBackend.nombre_responsable) {
+        datosBackend.nombre_responsable = datosBackend.responsable;
+    }
+    if (datosBackend.nombre_responsable && !datosBackend.responsable) {
+        datosBackend.responsable = datosBackend.nombre_responsable;
+    }
     
-    // 3. Asegurar que campos críticos no sean undefined/null
+    // Sincronizar ubicación
+    if (datosBackend.ubicacion && !datosBackend.ubicacion_general) {
+        datosBackend.ubicacion_general = datosBackend.ubicacion;
+    }
+    if (datosBackend.ubicacion_general && !datosBackend.ubicacion) {
+        datosBackend.ubicacion = datosBackend.ubicacion_general;
+    }
+    
+    // ✅ 3. Asegurar que campos críticos no sean undefined
     const camposCriticos = [
-      'serie', 'tipo_equipo', 'marca', 'modelo', 
-      'ubicacion', 'responsable', 'estado'
+        'serie', 'tipo_equipo', 'marca', 'modelo', 
+        'ubicacion', 'responsable', 'estado'
     ];
     
     camposCriticos.forEach(campo => {
-      if (datosBackend[campo] === undefined || datosBackend[campo] === null) {
-        datosBackend[campo] = '';
-      }
+        if (datosBackend[campo] === undefined || datosBackend[campo] === null) {
+            datosBackend[campo] = '';
+        }
     });
-    
-    // 4. Convertir valores booleanos a strings si es necesario
-    Object.keys(datosBackend).forEach(key => {
-      const valor = datosBackend[key];
-      if (typeof valor === 'boolean') {
-        datosBackend[key] = valor ? 'SI' : 'NO';
-      }
-    });
-    
-    // 5. Remover campos que no deben ir al backend
-    delete datosBackend.archivo_imagen;
     
     console.log('✅ Datos transformados para backend:', datosBackend);
     return datosBackend;
-  };
+};
+
+//-----------------------------------------------------------------------------------------------
 
   useEffect(() => {
     if (equipo) {
@@ -131,56 +143,129 @@ const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    console.log('💾 Iniciando guardado de cambios...');
-    
-    if (cargando) {
-      console.log('⏳ Ya se está guardando, espera...');
-      return;
-    }
-    
-    setCargando(true);
-    
-    try {
-      // 1. Transformar datos para el backend
-      const datosTransformados = transformarDatosParaBackend(formData);
-      
-      // 2. Validar datos mínimos
-      if (!datosTransformados.serie) {
-        throw new Error('El número de serie es obligatorio');
-      }
-      
-      // 3. Preparar datos finales (limpiar valores)
-      const datosFinales = {};
-      Object.keys(datosTransformados).forEach(key => {
-        const valor = datosTransformados[key];
-        // Solo enviar campos que tienen valor
-        if (valor !== undefined && valor !== null && valor !== '') {
-          datosFinales[key] = valor;
-        }
-      });
-      
-      // 4. Asegurar campos obligatorios
-      datosFinales.serie = datosFinales.serie || equipo.serie;
-      datosFinales.tipo_equipo = datosFinales.tipo_equipo || equipo.tipo_equipo;
-      
-      console.log('📤 Datos listos para enviar al backend:', datosFinales);
-      console.log('🔑 Serie del equipo:', datosFinales.serie);
-      
-      // 5. Llamar a onGuardar con los datos transformados
-      await onGuardar(datosFinales);
-      
-      console.log('✅ Datos enviados correctamente');
-      
-    } catch (error) {
-      console.error('❌ Error en handleSubmit:', error);
-      alert(`Error al preparar datos: ${error.message}`);
-    } finally {
-      setCargando(false);
-    }
-  };
+//-----------------------------------------------------------------------------------------------
 
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  console.log('💾 Iniciando guardado de cambios...');
+  
+  if (cargando) {
+    console.log('⏳ Ya se está guardando, espera...');
+    return;
+  }
+  
+  setCargando(true);
+  
+  try {
+    console.log('📋 Datos del formulario (formData):', formData);
+    console.log('🔍 DEBUG: Contenido de formData:');
+    Object.keys(formData).forEach(key => {
+    console.log(`   ${key}: ${formData[key]}`);
+    });
+    
+    // 1. Asegurar que todos los campos del formulario estén en formData
+    const todosLosCampos = { ...formData };
+    
+    // ✅ AGREGAR: Si hay campos que no están en formData pero sí en estructura
+    if (estructura) {
+      estructura.secciones.forEach(seccion => {
+        seccion.campos.forEach(campo => {
+          // Si el campo existe en el HTML pero no en formData, agregarlo
+          if (!(campo.nombre in todosLosCampos)) {
+            // Buscar el elemento en el DOM
+            const inputElement = document.querySelector(`[name="${campo.nombre}"]`);
+            if (inputElement) {
+              todosLosCampos[campo.nombre] = inputElement.value;
+            } else if (campo.tipo === 'textarea') {
+              const textareaElement = document.querySelector(`textarea[name="${campo.nombre}"]`);
+              if (textareaElement) {
+                todosLosCampos[campo.nombre] = textareaElement.value;
+              }
+            }
+          }
+        });
+      });
+    }
+    
+    console.log('📋 Todos los campos capturados:', todosLosCampos);
+    
+    // 2. Transformar datos para el backend
+    const datosTransformados = transformarDatosParaBackend(todosLosCampos);
+    
+    // 3. Validar datos mínimos
+    if (!datosTransformados.serie) {
+      throw new Error('El número de serie es obligatorio');
+    }
+    
+    // 4. Preparar datos finales
+    const datosFinales = { ...datosTransformados };
+    
+    // 5. Incluir también campos del equipo original
+    const equipoOriginal = equipo || {};
+    const camposVacios = [];
+    const camposImportantes = [
+      'serie', 'tipo_equipo', 'marca', 'modelo', 'ubicacion', 
+      'responsable', 'estado', 'placa', 'foto_url', 'ip',
+      'observaciones', 'novedad', 'usuario_red', 'sistema_operativo',
+      'office', 'ram', 'disco_duro', 'area_dependiente'
+    ];
+    
+    // Agregar campos que existen en el equipo original pero no en datosFinales
+    camposImportantes.forEach(campo => {
+      if (!formData[campo]) {
+        camposVacios.push(campo);
+      }
+    });
+    
+    // 6. Sincronizar campos críticos
+    if (camposVacios.length > 0) {
+      console.warn(`⚠️ Campos importantes vacíos: ${camposVacios.join(', ')}`);
+    }
+
+    if (datosFinales.responsable && !datosFinales.nombre_responsable) {
+      datosFinales.nombre_responsable = datosFinales.responsable;
+    }
+    if (datosFinales.nombre_responsable && !datosFinales.responsable) {
+      datosFinales.responsable = datosFinales.nombre_responsable;
+    }
+    
+    if (datosFinales.ubicacion && !datosFinales.ubicacion_general) {
+      datosFinales.ubicacion_general = datosFinales.ubicacion;
+    }
+    if (datosFinales.ubicacion_general && !datosFinales.ubicacion) {
+      datosFinales.ubicacion = datosFinales.ubicacion_general;
+    }
+    
+    // 7. Convertir undefined/null a string vacío
+    Object.keys(datosFinales).forEach(key => {
+      const valor = datosFinales[key];
+      if (valor === undefined || valor === null) {
+        datosFinales[key] = '';
+      }
+    });
+    
+    console.log('📤 Datos FINALES para enviar al backend:', {
+      cantidadCampos: Object.keys(datosFinales).length,
+      primeros10Campos: Object.keys(datosFinales).slice(0, 10),
+      datos: datosFinales
+    });
+    
+    // 8. Llamar a onGuardar (pasando por ModalEmergente)
+    await onGuardar(datosFinales);
+    
+    console.log('✅ Datos enviados correctamente');
+    
+  } catch (error) {
+    console.error('❌ Error en handleSubmit:', error);
+    alert(`Error al guardar cambios: ${error.message}`);
+  } finally {
+    setCargando(false);
+  }
+};
+
+// -----------------------------------------------------------------------------------------------
+  
   const renderCampo = (campo) => {
     const valor = formData[campo.nombre] || '';
 
