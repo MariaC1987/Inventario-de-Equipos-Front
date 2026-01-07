@@ -361,6 +361,8 @@ const cargarEquiposDesdeAPI = async () => {
         }
     };
 
+//-------------------------------------------------------------------------------------------------------------
+
     const handleDeleteEquipo = async (itemId, itemData) => {
         console.log('🗑️ Eliminando equipo:', itemId, itemData);
         if (user?.rol !== 'Desarrolladora') {

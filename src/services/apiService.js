@@ -1265,7 +1265,7 @@ export const diagnosticarConexion = async () => {
 
 //=============================================================================================
 
-// En apiService.js - FUNCIÓN COMPLETA ACTUALIZADA
+
 export const registrarEquipoUniversal = async (data) => {
     try {
         console.log('🌍 REGISTRO UNIVERSAL - Enviando datos:', data);
@@ -1298,6 +1298,10 @@ export const registrarEquipoUniversal = async (data) => {
         if (tipo === 'PC') {
             datosParaEnviar.nombre_equipo = data.nombre_equipo || '';
             datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.placa_2014 = data.placa_2014 || '';
+            datosParaEnviar.placa_homologada = data.placa_homologada || '';
+            datosParaEnviar.nombre_responsable = data.responsable || '';
+            datosParaEnviar.responsable = data.responsable || ''; // También enviar para tabla Equipos
             datosParaEnviar.usuario_red = data.usuario_red || '';
             datosParaEnviar.usuario_red3 = data.usuario_red3 || '';
             datosParaEnviar.sistema_operativo = data.sistema_operativo || '';
@@ -1495,6 +1499,10 @@ export const registrarEquipoUniversal = async (data) => {
         }
     }
 };
+
+//=============================================================================================
+
+
 
 
 // ----------------------------------------------------------------------
