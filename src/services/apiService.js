@@ -182,29 +182,27 @@ export const logout = () => {
 // --- B. GESTIÓN DE EQUIPOS -------------------------------------------
 // ----------------------------------------------------------------------
 
+// En apiService.js, en la función normalizarCamposEquipo, agrega esto al mapeo:
 const normalizarCamposEquipo = (equipo) => {
   if (!equipo || typeof equipo !== 'object') return equipo || {};
   
   const normalizado = {};
   
-  // 1. Copiar TODOS los campos y convertir undefined/null a string vacío
+  // 1. Copiar TODOS los campos
   Object.keys(equipo).forEach(key => {
     const valor = equipo[key];
-    
-    // Convertir cualquier valor "indefinido" a string vacío
     if (valor === undefined || valor === null) {
       normalizado[key] = '';
-    } else if (valor === 'null' || valor === 'undefined' || 
-               valor === 'NULL' || valor === 'UNDEFINED') {
+    } else if (valor === 'null' || valor === 'undefined') {
       normalizado[key] = '';
     } else {
       normalizado[key] = valor;
     }
   });
   
-  // 2. Mapeo de nombres (solo si el campo destino no existe)
+  // 2. Mapeo de nombres - ¡AGREGA IP AQUÍ!
   const mapeoCampos = {
-    // Backend → Frontend (en minúsculas)
+    // Backend → Frontend
     'Ubicacion': 'ubicacion',
     'ubicacion': 'ubicacion_general',
     'Responsable': 'responsable',
@@ -215,24 +213,25 @@ const normalizarCamposEquipo = (equipo) => {
     'Estado': 'estado',
     'Observaciones': 'observaciones',
     'Novedad': 'novedad',
-    'IP': 'ip',
+    'IP': 'ip',  // ← ¡AGREGADO!
     'Placa': 'placa',
-    // Campos específicos para PC
     'area_dependiente': 'area_dependiente',
     'Area_Dependiente': 'area_dependiente',
     'usuario_red': 'usuario_red',
     'Usuario_Red': 'usuario_red',
     'office': 'office',
-    'Office': 'office'
+    'Office': 'office',
+    'Nombre_Equipo': 'nombre_equipo',  // ← ¡AGREGADO!
+    'ubicacion_general': 'ubicacion_general',  // ← ¡AGREGADO!
+    'Ubicacion_General': 'ubicacion_general'  // ← ¡AGREGADO!
   };
   
-  // Aplicar mapeo manteniendo ambos nombres si existen
+  // Aplicar mapeo
   Object.keys(mapeoCampos).forEach(backendKey => {
     if (equipo[backendKey] !== undefined) {
       const valor = equipo[backendKey];
       const campoFrontend = mapeoCampos[backendKey];
       
-      // Si el valor no es undefined/null, asignarlo
       if (valor !== undefined && valor !== null && 
           valor !== 'undefined' && valor !== 'null') {
         normalizado[campoFrontend] = valor;
@@ -240,28 +239,7 @@ const normalizarCamposEquipo = (equipo) => {
     }
   });
   
-  // 3. Asegurar campos críticos con valores por defecto si están vacíos
-  const camposCriticos = {
-    'serie': equipo.serie || equipo.Serie || equipo.id || '',
-    'tipo_equipo': equipo.tipo_equipo || equipo.Tipo_Equipo || 'EQUIPO',
-    'marca': equipo.marca || equipo.Marca || '',
-    'modelo': equipo.modelo || equipo.Modelo || '',
-    'ubicacion': equipo.ubicacion || equipo.Ubicacion || '',
-    'ubicacion_general': equipo.ubicacion_general || equipo.ubicacion || equipo.Ubicacion || '',
-    'responsable': equipo.responsable || equipo.Responsable || '',
-    'area_dependiente': equipo.area_dependiente || equipo.Area_Dependiente || '',
-    'usuario_red': equipo.usuario_red || equipo.Usuario_Red || '',
-    'office': equipo.office || equipo.Office || '',
-    'estado': equipo.estado || equipo.Estado || 'ACTIVO'
-  };
-  
-  Object.keys(camposCriticos).forEach(campo => {
-    if (!normalizado[campo] || normalizado[campo] === '') {
-      normalizado[campo] = camposCriticos[campo];
-    }
-  });
-  
-  // 4. Para PC específicamente, asegurar campos de la estructura de tabla
+  // 3. Para PC específicamente, asegurar campos incluyendo IP
   const tipo = (equipo.tipo_equipo || '').toUpperCase();
   if (tipo === 'PC' || tipo === 'CPU') {
     const camposPC = [
@@ -286,7 +264,7 @@ const normalizarCamposEquipo = (equipo) => {
   return normalizado;
 };
 
-
+// --------------------------------------------------------------------------------------------
 
 // Luego MODIFICA tu función obtenerTodosLosEquipos:
 export const obtenerTodosLosEquipos = async () => {
@@ -1287,37 +1265,207 @@ export const diagnosticarConexion = async () => {
 
 //=============================================================================================
 
+// En apiService.js - FUNCIÓN COMPLETA ACTUALIZADA
 export const registrarEquipoUniversal = async (data) => {
     try {
         console.log('🌍 REGISTRO UNIVERSAL - Enviando datos:', data);
         
-        // ✅ Validar campos obligatorios
+        // ✅ Validar campos obligatorios para TODOS
         if (!data.serie) throw new Error('El número de serie es obligatorio');
         if (!data.tipo_equipo) throw new Error('El tipo de equipo es obligatorio');
         
-        // ✅ Preparar datos limpios (solo los que tenemos, sin campos vacíos)
-        const datosParaEnviar = {};
+        const tipo = data.tipo_equipo.toUpperCase();
+        let datosParaEnviar = {};
         
-        // Lista de campos que SI queremos enviar (aunque estén vacíos)
-        const camposPermitidos = [
-            'serie', 'tipo_equipo', 'marca', 'modelo', 'ubicacion', 'ubicacion_general',
-            'placa', 'placa_2014', 'placa_homologada', 'nombre_equipo', 'ip',
-            'responsable', 'area_dependiente', 'observaciones', 'foto_url',
-            'usuario_red', 'sistema_operativo', 'office', 'ram', 'disco_duro'
-        ];
+        // 📝 CAMPOS BÁSICOS PARA TODOS LOS EQUIPOS
+        datosParaEnviar.serie = data.serie || '';
+        datosParaEnviar.tipo_equipo = tipo;
+        datosParaEnviar.marca = data.marca || '';
+        datosParaEnviar.modelo = data.modelo || '';
+        datosParaEnviar.ubicacion = data.ubicacion_general || data.ubicacion || '';
+        datosParaEnviar.responsable = data.responsable || data.nombre_responsable || '';
+        datosParaEnviar.estado = data.estado || 'ACTIVO';
+        datosParaEnviar.foto_url = data.foto_url || null;
+        datosParaEnviar.placa = data.placa || data.placa_2014 || data.placa_homologada || '';
+        datosParaEnviar.observaciones = data.observaciones || '';
         
-        // Solo incluir campos que tienen valor O son importantes
-        camposPermitidos.forEach(campo => {
-            if (data[campo] !== undefined && data[campo] !== null && data[campo] !== '') {
-                datosParaEnviar[campo] = data[campo];
-            }
+        // 📍 Campos de ubicación (consistencia entre todas las tablas)
+        datosParaEnviar.ubicacion_general = data.ubicacion_general || data.ubicacion || '';
+        datosParaEnviar.ubicacion_especifica = data.ubicacion_especifica || '';
+        datosParaEnviar.ubicacion_anterior = data.ubicacion_anterior || '';
+        
+        // 🖥️ 1. CAMPOS ESPECÍFICOS PARA PC (el más complejo)
+        if (tipo === 'PC') {
+            datosParaEnviar.nombre_equipo = data.nombre_equipo || '';
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.usuario_red = data.usuario_red || '';
+            datosParaEnviar.usuario_red3 = data.usuario_red3 || '';
+            datosParaEnviar.sistema_operativo = data.sistema_operativo || '';
+            datosParaEnviar.office = data.office || '';
+            datosParaEnviar.ram = data.ram || '';
+            datosParaEnviar.disco_duro = data.disco_duro || '';
+            datosParaEnviar.procesador = data.procesador || '';
+            datosParaEnviar.antivirus = data.antivirus || '';
+            datosParaEnviar.licencia_windows = data.licencia_windows || '';
+            datosParaEnviar.software_zeus = data.software_zeus || '';
+            datosParaEnviar.dominio = data.dominio || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            datosParaEnviar.correo = data.correo || '';
+            datosParaEnviar.nombre_quien_entrega = data.nombre_quien_entrega || '';
+            datosParaEnviar.version = data.version || '';
+            datosParaEnviar.version2 = data.version2 || '';
+            datosParaEnviar.verificacion_antiv = data.verificacion_antiv || '';
+            datosParaEnviar.activado = data.activado || 'NO';
+            datosParaEnviar.activo = data.activo || 'SI';
+            datosParaEnviar.tipo_disco = data.tipo_disco || '';
+            datosParaEnviar.backup_claro = data.backup_claro || 'NO';
+            datosParaEnviar.limpieza_temporales = data.limpieza_temporales || '';
+            datosParaEnviar.actualizacion_general = data.actualizacion_general || '';
+            datosParaEnviar.actualizacion_antivirus = data.actualizacion_antivirus || '';
+            datosParaEnviar.fecha_inicio_garantia = data.fecha_inicio_garantia || '';
+            datosParaEnviar.tiempo_garantia = data.tiempo_garantia || '';
+            datosParaEnviar.fin_garantia = data.fin_garantia || '';
+            datosParaEnviar.formato_entrega = data.formato_entrega || 'NO';
+            datosParaEnviar.formato_traslado = data.formato_traslado || 'NO';
+            datosParaEnviar.novedad = data.novedad || 'ACTIVO';
+            datosParaEnviar.verificado = data.verificado || 'PENDIENTE';
+        }
+        
+        // 📻 2. CAMPOS PARA RADIO GENERAL
+        else if (tipo === 'RADIO') {
+            datosParaEnviar.nombre = data.nombre || '';
+            datosParaEnviar.acta_entrega = data.acta_entrega || '';
+            datosParaEnviar.traslado = data.traslado || '';
+            datosParaEnviar.para_revisar_placa = data.para_revisar_placa || '';
+            datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+        }
+        
+        // 🔒 3. CAMPOS PARA RADIOS SEGURIDAD
+        else if (tipo === 'RADIOS_SEGURIDAD') {
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+        }
+        
+        // 🖨️ 4. CAMPOS PARA IMPRESORAS
+        else if (tipo === 'IMPRESORA') {
+            datosParaEnviar.nombre = data.nombre || '';
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.acta_entrega = data.acta_entrega || '';
+            datosParaEnviar.acta_traslado = data.acta_traslado || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
+            datosParaEnviar.placa_2014 = data.placa_2014 || '';
+            datosParaEnviar.placa_homologada = data.placa_homologada || '';
+        }
+        
+        // 🖥️ 5. CAMPOS PARA MONITOR
+        else if (tipo === 'MONITOR') {
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
+            datosParaEnviar.placa_2014 = data.placa_2014 || '';
+            datosParaEnviar.placa_homologada = data.placa_homologada || '';
+        }
+        
+        // 🔌 6. CAMPOS PARA UPS
+        else if (tipo === 'UPS') {
+            datosParaEnviar.cabidades = data.cabidades || '';
+            datosParaEnviar.acta_entrega = data.acta_entrega || '';
+            datosParaEnviar.verificado = data.verificado || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            datosParaEnviar.placa_2014 = data.placa_2014 || '';
+            datosParaEnviar.placa_homologada = data.placa_homologada || '';
+        }
+        
+        // 📺 7. CAMPOS PARA DECODIFICADOR
+        else if (tipo === 'DECODIFICADOR') {
+            datosParaEnviar.numero_tarjeta = data.numero_tarjeta || '';
+            datosParaEnviar.id = data.id || '';
+            datosParaEnviar.suscripcion = data.suscripcion || '';
+            datosParaEnviar.placa_2014 = data.placa_2014 || '';
+            datosParaEnviar.placa_homologada = data.placa_homologada || '';
+        }
+        
+        // 🎯 8. CAMPOS PARA VARIOS
+        else if (tipo === 'VARIOS') {
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.dependencia = data.dependencia || data.area_dependiente || '';
+        }
+        
+        // 📹 9. CAMPOS PARA CÁMARAS
+        else if (tipo === 'CAMARA') {
+            datosParaEnviar.ip = data.ip || '';
+        }
+        
+        // 📼 10. CAMPOS PARA NV_DVR
+        else if (tipo === 'NV_DVR') {
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.dependencia = data.dependencia || data.area_dependiente || '';
+        }
+        
+        // 🔗 11. CAMPOS PARA HUB_RECEPTOR_VIDEO
+        else if (tipo === 'HUB_RECEPTOR_VIDEO' || tipo === 'HUB') {
+            datosParaEnviar.ip = data.ip || '';
+        }
+        
+        // 🌐 12. CAMPOS PARA RAICECOM
+        else if (tipo === 'RAICECOM') {
+            datosParaEnviar.ip = data.ip || '';
+        }
+        
+        // 🌐 13. CAMPOS PARA ROUTER_INTERNET
+        else if (tipo === 'ROUTER_INTERNET' || tipo === 'ROUTER') {
+            datosParaEnviar.ip = data.ip || '';
+        }
+        
+        // 🔌 14. CAMPOS PARA SWITCH
+        else if (tipo === 'SWITCH') {
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.sistema_operativo = data.sistema_operativo || '';
+            datosParaEnviar.verificado = data.verificado || '';
+            datosParaEnviar.placa_homologada = data.placa_homologada || '';
+        }
+        
+        // 📞 15. CAMPOS PARA TELEFONOS
+        else if (tipo === 'TELEFONO' || tipo === 'TELEFONOS') {
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            datosParaEnviar.placa_2014 = data.placa_2014 || '';
+        }
+        
+        // 📱 16. CAMPOS PARA TABLETS
+        else if (tipo === 'TABLET' || tipo === 'TABLETS') {
+            datosParaEnviar.nombre = data.nombre || '';
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.imei = data.imei || '';
+            datosParaEnviar.ram = data.ram || '';
+            datosParaEnviar.disco_duro = data.disco_duro || '';
+            datosParaEnviar.tipo_disco = data.tipo_disco || '';
+            datosParaEnviar.sistema_operativo = data.sistema_operativo || '';
+            datosParaEnviar.licencia_windows = data.licencia_windows || '';
+            datosParaEnviar.software = data.software || '';
+            datosParaEnviar.office = data.office || '';
+            datosParaEnviar.version = data.version || '';
+            datosParaEnviar.antivirus = data.antivirus || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
+            datosParaEnviar.placa_homologada = data.placa_homologada || '';
+        }
+        
+        // 📊 17. CAMPOS PARA LECTOR_CODIGOS
+        else if (tipo === 'LECTOR_CODIGOS') {
+            datosParaEnviar.acta_entrega = data.acta_entrega || '';
+            datosParaEnviar.traslado = data.traslado || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
+        }
+        
+        // 🔍 DEPURACIÓN: Ver qué estamos enviando
+        console.log(`📤 Datos para tipo "${tipo}":`, {
+            totalCampos: Object.keys(datosParaEnviar).length,
+            camposEspecificos: Object.keys(datosParaEnviar).filter(k => 
+                !['serie', 'tipo_equipo', 'marca', 'modelo', 'ubicacion', 'responsable', 'estado', 'foto_url', 'placa'].includes(k)
+            )
         });
-        
-        // Campos obligatorios SIEMPRE
-        datosParaEnviar.serie = data.serie;
-        datosParaEnviar.tipo_equipo = data.tipo_equipo;
-        
-        console.log('📤 Datos a enviar (limpios):', datosParaEnviar);
         
         const response = await axios.post(
             API_URL + '/equipos/registro-universal',

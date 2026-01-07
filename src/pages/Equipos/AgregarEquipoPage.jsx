@@ -151,6 +151,40 @@ const handleSubmit = async (e) => {
 
 //---------------------------------------------------------------------------
 
+// Función para diagnosticar qué campos se están enviando
+const diagnosticarEnvio = (data, tipo) => {
+    console.log('🔍 DIAGNÓSTICO DE ENVÍO:');
+    console.log(`📋 Tipo: ${tipo}`);
+    console.log(`📦 Total campos: ${Object.keys(data).length}`);
+    
+    // Mostrar campos específicos por tipo
+    const camposEspeciales = Object.keys(data).filter(key => {
+        const camposBasicos = ['serie', 'tipo_equipo', 'marca', 'modelo', 'ubicacion_general'];
+        return !camposBasicos.includes(key) && data[key];
+    });
+    
+    console.log('🎯 Campos especiales enviados:', camposEspeciales);
+    
+    // Verificar campos obligatorios por tipo
+    const errores = [];
+    if (!data.serie) errores.push('❌ FALTA: serie');
+    if (!data.tipo_equipo) errores.push('❌ FALTA: tipo_equipo');
+    if (!data.marca) errores.push('⚠️ ADVERTENCIA: marca (puede estar vacío)');
+    if (!data.modelo) errores.push('⚠️ ADVERTENCIA: modelo (puede estar vacío)');
+    
+    if (tipo === 'PC' && !data.ip) console.warn('⚠️ PC sin IP (se puede agregar después)');
+    if (['RADIO', 'IMPRESORA', 'TELEFONO', 'TABLET'].includes(tipo) && !data.responsable) 
+        console.warn(`⚠️ ${tipo} sin responsable (agregar después)`);
+    
+    if (errores.length > 0) {
+        console.log('🚨 Errores/Advertencias:', errores);
+    }
+    
+    return errores.length === 0;
+};
+
+//---------------------------------------------------------------------------
+
   const renderCampo = (campo) => {
     const valor = formData[campo.nombre] || '';
 

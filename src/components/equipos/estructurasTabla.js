@@ -345,6 +345,8 @@ export const estructurasTabla = {
   ]
 };
 
+//-------------------------------------------------------------------------------------------
+
 // Función helper para obtener estructura por tipo
 export const obtenerEstructuraPorTipo = (tipo) => {
   // Si el tipo existe exactamente en la estructura
@@ -367,6 +369,8 @@ export const obtenerEstructuraPorTipo = (tipo) => {
   return estructurasTabla.PC || [];
 };
 
+//-------------------------------------------------------------------------------------------
+
 // Función para obtener solo columnas fijas
 export const obtenerColumnasFijas = (tipo) => {
   const estructura = obtenerEstructuraPorTipo(tipo);
@@ -379,7 +383,9 @@ export const obtenerColumnasDinamicas = (tipo) => {
   return estructura.filter(col => !col.fija);
 };
 
-// ✅ NUEVA FUNCIÓN: Obtener columnas dinámicas para tipo (SIMPLIFICADA)
+//-------------------------------------------------------------------------------------------
+
+// ✅ FUNCIÓN MODIFICADA: Asegurar que columnas importantes SIEMPRE estén visibles
 export const obtenerColumnasDinamicasParaTipo = (tipoInterfaz, datosEjemplo = []) => {
   console.log(`🔍 Obteniendo columnas para: ${tipoInterfaz}`);
   
@@ -388,14 +394,36 @@ export const obtenerColumnasDinamicasParaTipo = (tipoInterfaz, datosEjemplo = []
   
   console.log(`📋 Columnas totales para ${tipoInterfaz}: ${todasLasColumnas.length}`);
   
-  // Para no sobrecargar la tabla, mostrar máximo 15 columnas
-  const columnasLimitadas = todasLasColumnas.slice(0, 15);
+  // ✅ DEFINIR COLUMNAS CRÍTICAS que SIEMPRE deben mostrarse
+  const columnasCriticas = [
+    'serie', 'marca', 'modelo', 'ubicacion', 'responsable', 
+    'estado', 'placa', 'ip', 'nombre_equipo', 'area_dependiente'
+  ];
   
-  console.log(`📊 Mostrando ${columnasLimitadas.length} columnas`);
-  console.log('🎯 Columnas a mostrar:', columnasLimitadas.map(c => c.campo));
+  // Filtrar columnas críticas que existen en la estructura
+  const columnasCriticasFiltradas = todasLasColumnas.filter(col => 
+    columnasCriticas.includes(col.campo)
+  );
   
-  return columnasLimitadas;
+  // Obtener otras columnas (no críticas)
+  const otrasColumnas = todasLasColumnas.filter(col => 
+    !columnasCriticas.includes(col.campo)
+  );
+  
+  // Para no sobrecargar, tomar algunas columnas no críticas
+  const otrasColumnasLimitadas = otrasColumnas.slice(0, 10);
+  
+  // Combinar: críticas + algunas no críticas
+  const columnasFinales = [...columnasCriticasFiltradas, ...otrasColumnasLimitadas];
+  
+  console.log(`📊 Mostrando ${columnasFinales.length} columnas totales`);
+  console.log(`🎯 Columnas críticas (${columnasCriticasFiltradas.length}):`, columnasCriticasFiltradas.map(c => c.campo));
+  console.log(`🎯 Otras columnas (${otrasColumnasLimitadas.length}):`, otrasColumnasLimitadas.map(c => c.campo));
+  
+  return columnasFinales;
 };
+
+//-------------------------------------------------------------------------------------------
 
 // ✅ FUNCIÓN SIMPLIFICADA: Para obtener todas las columnas sin filtrar
 export const obtenerTodasLasColumnasParaTipo = (tipoInterfaz) => {

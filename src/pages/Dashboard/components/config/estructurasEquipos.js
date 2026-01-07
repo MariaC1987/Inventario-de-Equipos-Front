@@ -90,7 +90,7 @@ export const estructurasEquipos = {
       {
         titulo: "💻 Configuración de Software y Sistema",
         campos: [
-          { nombre: "dominio", etiqueta: "Dominio", tipo: "text" },
+          { nombre: "dominio", etiqueta: "Dominio", tipo: "select", opciones: ["SI","NO"] },
           { nombre: "sistema_operativo", etiqueta: "Sistema Operativo", tipo: "text" },
           { nombre: "licencia_windows", etiqueta: "Licencia De Windows", tipo: "text" },
           { nombre: "software_zeus", etiqueta: "Software Zeus", tipo: "text" },
@@ -132,8 +132,8 @@ export const estructurasEquipos = {
       {
         titulo: "📄 Formatos y Procesos Administrativos",
         campos: [
-          { nombre: "formato_entrega", etiqueta: "Formato De Entrega", tipo: "text" },
-          { nombre: "formato_traslado", etiqueta: "Formato De Traslado", tipo: "text" }
+          { nombre: "formato_entrega", etiqueta: "Formato De Entrega", tipo: "select", opciones: ["SI","NO"] },
+          { nombre: "formato_traslado", etiqueta: "Formato De Traslado", tipo: "select", opciones: ["SI","NO"] }
         ]
       },
       {

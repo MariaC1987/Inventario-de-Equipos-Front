@@ -1187,7 +1187,8 @@ const exportarComoCSV = () => {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {equiposPaginados.map((equipo, index) => (
+                                            {equiposPaginados.map((equipo, index) => {
+                                                return (
                                                 <tr key={index} className={(!equipo.responsable) ? 'fila-pendiente' : ''}>
                                                     {obtenerEstructuraPorTipo(tipoSeleccionado).map((columna, colIndex) => (
                                                         <td key={`celda-${index}-${colIndex}`} 
@@ -1208,7 +1209,8 @@ const exportarComoCSV = () => {
                                                         </div>
                                                     </td>
                                                 </tr>
-                                            ))}
+                                                );
+                                            })}
                                             
                                             {equiposPaginados.length < itemsPorPagina && 
                                                 Array.from({ length: itemsPorPagina - equiposPaginados.length }).map((_, index) => (
