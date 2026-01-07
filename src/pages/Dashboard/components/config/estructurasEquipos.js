@@ -36,7 +36,7 @@ export const estructurasEquipos = {
         titulo: "📋 Datos Básicos del Equipo",
         campos: [
           { nombre: "nombre_equipo", etiqueta: "Nombre Equipo", tipo: "text" },
-          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "select", opciones: ["PC", "CPU", "CPU MINI PC", "TODO EN UNO", "PORTATIL", "LAPTOP","SERVIDOR" ]  },
           { nombre: "marca", etiqueta: "Marca", tipo: "text" },
           { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
           { nombre: "serie", etiqueta: "Serial", tipo: "text" },
@@ -199,7 +199,7 @@ export const estructurasEquipos = {
         titulo: "👤 Usuario y Gestión",
         campos: [
           { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" },
-          { nombre: "acta_entrega", etiqueta: "Acta De Entrega", tipo: "text" },
+          { nombre: "acta_entrega", etiqueta: "Acta De Entrega", tipo: "select", opciones: ["SI","NO"] },
           { nombre: "traslado", etiqueta: "Traslado", tipo: "text" }
         ]
       },
@@ -287,7 +287,10 @@ export const estructurasEquipos = {
         titulo: "📋 Datos Básicos del Equipo",
         campos: [
           { nombre: "nombre", etiqueta: "Nombre", tipo: "text" },
-          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "tipo_equipo",
+            etiqueta: "Tipo De Equipo",
+            tipo: "select",
+            opciones: ["IMPRESORA","IMPRESORA DE ETIQUETAS","IMPRESORA DIGITAL","IMPRESORA ECO TANK","IMPRESORA FOTOGRAFICA","IMPRESORA MATRICIAL","IMPRESORA MULTIFUNCIONAL","IMPRESORA TERMICA" ] },
           { nombre: "marca", etiqueta: "Marca", tipo: "text" },
           { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
           { nombre: "serie", etiqueta: "Serial", tipo: "text" }
@@ -331,8 +334,8 @@ export const estructurasEquipos = {
         titulo: "👤 Usuario y Gestión",
         campos: [
           { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" },
-          { nombre: "acta_entrega", etiqueta: "Acta De Entrega", tipo: "text" },
-          { nombre: "acta_traslado", etiqueta: "Acta De Traslado", tipo: "text" },
+          { nombre: "acta_entrega", etiqueta: "Acta De Entrega",  tipo: "select", opciones: ["SI", "NO"] },
+          { nombre: "acta_traslado", etiqueta: "Acta De Traslado",  tipo: "select", opciones: ["SI", "NO"] },
           { nombre: "ip", etiqueta: "IP del equipo", tipo: "text" }
         ]
       },
@@ -363,7 +366,7 @@ export const estructurasEquipos = {
         titulo: "📋 Datos Básicos del Equipo",
         campos: [
           { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" },
-          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "select", opciones: ["MONITOR","MONITOR / TELEVISOR","MONITOR INDUSTRIAL"] },
           { nombre: "marca", etiqueta: "Marca", tipo: "text" },
           { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
           { nombre: "serie", etiqueta: "Serial", tipo: "text" }
@@ -474,7 +477,7 @@ export const estructurasEquipos = {
         titulo: "👤 Usuario y Gestión",
         campos: [
           { nombre: "nombre_responsable", etiqueta: "Nombre Responsable", tipo: "text" },
-          { nombre: "acta_entrega", etiqueta: "Acta De Entrega", tipo: "text" }
+          { nombre: "acta_entrega", etiqueta: "Acta De Entrega",  tipo: "select", opciones: ["SI", "NO"] }
         ]
       },
       {
@@ -793,7 +796,7 @@ export const estructurasEquipos = {
       {
         titulo: "📋 Datos Básicos del Equipo",
         campos: [
-          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "text" },
+          { nombre: "tipo_equipo", etiqueta: "Tipo De Equipo", tipo: "select", opciones: ["ACCESS POINT", "FIREWALL", "ROUTER"] },
           { nombre: "marca", etiqueta: "Marca", tipo: "text" },
           { nombre: "modelo", etiqueta: "Modelo", tipo: "text" },
           { nombre: "serie", etiqueta: "Serial", tipo: "text" },
@@ -1078,7 +1081,7 @@ export const estructurasEquipos = {
         titulo: "👤 Usuario y Gestión",
         campos: [
           { nombre: "nombre_responsable", etiqueta: "Responsable", tipo: "text" },
-          { nombre: "acta_entrega", etiqueta: "Acta De Entrega", tipo: "text" },
+          { nombre: "acta_entrega", etiqueta: "Acta De Entrega",  tipo: "select", opciones: ["SI", "NO"] },
           { nombre: "traslado", etiqueta: "Traslado", tipo: "text" }
         ]
       },
@@ -1110,13 +1113,13 @@ export const tiposCampo = {
   DATE: "date"
 };
 
-// ✅ FUNCIÓN DE MAPEO CORREGIDA
+
+// ✅ FUNCIÓN DE MAPEO CORREGIDA - VERSIÓN MEJORADA
 export const mapearTipoBDaInterfaz = (tipoBD) => {
   if (!tipoBD) return 'PC';
   
   const tipoUpper = tipoBD.trim().toUpperCase();
   
-  // ✅ MAPEO CORREGIDO Y COMPLETO
   const mapeo = {
     // PC y variantes
     'PC': 'PC',
@@ -1125,13 +1128,20 @@ export const mapearTipoBDaInterfaz = (tipoBD) => {
     'TODO EN UNO': 'PC',
     'PORTATIL': 'PC',
     'LAPTOP': 'PC',
-    'SERVIDOR': 'PC', // ¡NUEVO! Mapear SERVIDOR a PC
+    'SERVIDOR': 'PC',
     
-    // RADIOS
-    'RADIO': 'RADIO',
-    'RADIO GENERAL': 'RADIO',
+    // 🔒 PRIMERO: RADIOS SEGURIDAD (MÁS ESPECÍFICO)
     'RADIO SEGURIDAD': 'RADIOS_SEGURIDAD',
     'RADIOS SEGURIDAD': 'RADIOS_SEGURIDAD',
+    'RADIO_SEGURIDAD': 'RADIOS_SEGURIDAD',
+    'RADIOS_SEGURIDAD': 'RADIOS_SEGURIDAD',
+    'RADIOSEGURIDAD': 'RADIOS_SEGURIDAD',
+    'RADIO-SEGURIDAD': 'RADIOS_SEGURIDAD',
+    
+    // 📻 LUEGO: RADIOS GENERALES (MENOS ESPECÍFICO)
+    'RADIO GENERAL': 'RADIO',
+    'RADIO': 'RADIO',
+    'RADIOS': 'RADIO',
     
     // IMPRESORAS
     'IMPRESORA': 'IMPRESORA',
@@ -1147,7 +1157,7 @@ export const mapearTipoBDaInterfaz = (tipoBD) => {
     'DECODIFICADOR': 'DECODIFICADOR',
     'DECODIFICADORES': 'DECODIFICADOR',
     
-    // VARIOS - ¡ESTO ES CRÍTICO!
+    // VARIOS
     'ANTENA': 'VARIOS',
     'BOCINA': 'VARIOS',
     'MAQUINA PLASTIFICADORA': 'VARIOS',
@@ -1162,7 +1172,7 @@ export const mapearTipoBDaInterfaz = (tipoBD) => {
     'CÁMARA': 'CAMARA',
     'CAMARA / MINIDOMO': 'CAMARA',
     
-    // NV_DVR - ¡ESTO ES CRÍTICO!
+    // NV_DVR
     'DVR': 'NV_DVR',
     'NVR': 'NV_DVR',
     'NV_DVR': 'NV_DVR',
@@ -1202,23 +1212,38 @@ export const mapearTipoBDaInterfaz = (tipoBD) => {
   
   // 1. Coincidencia exacta primero
   if (mapeo[tipoUpper]) {
-    
     return mapeo[tipoUpper];
   }
   
-  // 2. Coincidencia parcial
+  // 2. Coincidencia parcial - CON ORDEN DE PRIORIDAD
+  if (tipoUpper.includes('SEGURIDAD') || tipoUpper.includes('SEGUR')) {
+    for (const [key, value] of Object.entries(mapeo)) {
+      if (key.includes('SEGURIDAD') && tipoUpper.includes(key.replace('SEGURIDAD', '').trim())) {
+        return value;
+      }
+    }
+  }
+  
+  // Luego buscar "RADIO" (menos específico)
+  if (tipoUpper.includes('RADIO')) {
+    for (const [key, value] of Object.entries(mapeo)) {
+      if (key.includes('RADIO') && tipoUpper.includes(key)) {
+        return value;
+      }
+    }
+  }
+  
+  // 3. Para otros tipos (no radios)
   for (const [key, value] of Object.entries(mapeo)) {
     if (tipoUpper.includes(key) || key.includes(tipoUpper)) {
-      
       return value;
     }
   }
   
-  // 3. Si no encuentra, usar el tipo con underscores
-  const resultado = tipoUpper.replace(/ /g, '_');
-  console.warn(`⚠️ Sin mapeo, devolviendo: "${resultado}"`);
-  return resultado;
+  // 4. Si no encuentra, usar el tipo con underscores
+  return tipoUpper.replace(/ /g, '_');
 };
+
 
 //------------------------------------------------------------------------------------------------- 
 // EN estructurasEquipos.js, ACTUALIZA LA FUNCIÓN normalizarCampoEquipo:

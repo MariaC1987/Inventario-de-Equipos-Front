@@ -54,7 +54,7 @@ const EquiposPage = () => {
     const [equiposFiltradosEstadistica, setEquiposFiltradosEstadistica] = useState([]);
     const [tituloModalEstadistica, setTituloModalEstadistica] = useState('');
 
-    const tiposEquipos = ['TODOS', 'PC', 'RADIO', 'RADIOS_SEGURIDAD', 'IMPRESORA', 'MONITOR', 
+    const tiposEquipos = ['PC', 'RADIO', 'RADIOS_SEGURIDAD', 'IMPRESORA', 'MONITOR', 
         'UPS', 'DECODIFICADOR', 'VARIOS', 'CAMARA', 'NV_DVR',
         'HUB_RECEPTOR_VIDEO', 'RAICECOM', 'ROUTER_INTERNET', 'SWITCH',
         'TELEFONO', 'TABLET', 'LECTOR_CODIGOS'];
@@ -65,6 +65,8 @@ const EquiposPage = () => {
     };
 
 //-------------------------------------------------------------------------------------------------------------
+
+//REEMPLAZA toda tu función actual cargarEquiposDesdeAPI con esta versión depurada
 
 const cargarEquiposDesdeAPI = async () => {
     try {
@@ -77,7 +79,6 @@ const cargarEquiposDesdeAPI = async () => {
         
         // ✅ 2. Cargar equipos pendientes de localStorage
         const equiposPendientes = JSON.parse(localStorage.getItem('equipos_pendientes_completar') || '[]');
-        console.log('✅ Equipos pendientes en localStorage:', equiposPendientes.length);
         
         // ✅ 3. Combinar (priorizando los de la API si hay duplicados por serie)
         const todosEquipos = [...equiposAPI];
@@ -109,14 +110,14 @@ const cargarEquiposDesdeAPI = async () => {
 
 //-------------------------------------------------------------------------------------------------------------
 
-    // ✅ CORREGIDA: Filtrar equipos usando el mapeo
-    const equiposFiltrados = equipos.filter(equipo => {
-        if (tipoSeleccionado !== 'TODOS') {
-            const tipoNormalizado = mapearTipoBDaInterfaz(equipo.tipo_equipo);
-            if (tipoSeleccionado && tipoNormalizado !== tipoSeleccionado) {
-                return false;
-            }
+// ✅ CORREGIDA: Filtrar equipos usando el mapeo - CON DEPURACIÓN
+const equiposFiltrados = equipos.filter(equipo => {
+    if (tipoSeleccionado !== 'TODOS') {
+        const tipoNormalizado = mapearTipoBDaInterfaz(equipo.tipo_equipo);
+        if (tipoSeleccionado && tipoNormalizado !== tipoSeleccionado) {
+            return false;
         }
+    }
         
         if (busqueda) {
             const termino = busqueda.toLowerCase();
@@ -1135,6 +1136,8 @@ const exportarComoCSV = () => {
                         </div>
                     </section>
 
+
+
                     {/* Acciones Rápidas */}
                     <section className="acciones-rapidas-section">
                         <div className="acciones-card">
@@ -1152,6 +1155,8 @@ const exportarComoCSV = () => {
                             )}
                         </div>
                     </section>
+
+
 
                     {/* Lista de Equipos */}
                     <section className="lista-equipos-section">

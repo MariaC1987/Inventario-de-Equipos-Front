@@ -1270,38 +1270,40 @@ export const registrarEquipoUniversal = async (data) => {
     try {
         console.log('🌍 REGISTRO UNIVERSAL - Enviando datos:', data);
         
-        // ✅ Validar campos obligatorios para TODOS
         if (!data.serie) throw new Error('El número de serie es obligatorio');
         if (!data.tipo_equipo) throw new Error('El tipo de equipo es obligatorio');
         
         const tipo = data.tipo_equipo.toUpperCase();
         let datosParaEnviar = {};
         
-        // 📝 CAMPOS BÁSICOS PARA TODOS LOS EQUIPOS
+        // 📝 CAMPOS BÁSICOS PARA TODOS (¡IMPORTANTE!)
         datosParaEnviar.serie = data.serie || '';
         datosParaEnviar.tipo_equipo = tipo;
         datosParaEnviar.marca = data.marca || '';
         datosParaEnviar.modelo = data.modelo || '';
         datosParaEnviar.ubicacion = data.ubicacion_general || data.ubicacion || '';
-        datosParaEnviar.responsable = data.responsable || data.nombre_responsable || '';
         datosParaEnviar.estado = data.estado || 'ACTIVO';
         datosParaEnviar.foto_url = data.foto_url || null;
-        datosParaEnviar.placa = data.placa || data.placa_2014 || data.placa_homologada || '';
         datosParaEnviar.observaciones = data.observaciones || '';
         
-        // 📍 Campos de ubicación (consistencia entre todas las tablas)
+        // 📍 CAMPOS CRÍTICOS QUE TODOS DEBERÍAN TENER
+        datosParaEnviar.responsable = data.responsable || ''; // Para tabla Equipos
+        datosParaEnviar.nombre_responsable = data.responsable || data.nombre_responsable || ''; // Para tablas específicas
+        
+        // 📍 Campos de ubicación
         datosParaEnviar.ubicacion_general = data.ubicacion_general || data.ubicacion || '';
         datosParaEnviar.ubicacion_especifica = data.ubicacion_especifica || '';
         datosParaEnviar.ubicacion_anterior = data.ubicacion_anterior || '';
         
-        // 🖥️ 1. CAMPOS ESPECÍFICOS PARA PC (el más complejo)
+        // 📍 Campos de placas (para los que los necesiten)
+        datosParaEnviar.placa = data.placa || '';
+        datosParaEnviar.placa_2014 = data.placa_2014 || '';
+        datosParaEnviar.placa_homologada = data.placa_homologada || '';
+        
+        // 🖥️ 1. CAMPOS ESPECÍFICOS PARA PC (ya funciona)
         if (tipo === 'PC') {
             datosParaEnviar.nombre_equipo = data.nombre_equipo || '';
             datosParaEnviar.ip = data.ip || '';
-            datosParaEnviar.placa_2014 = data.placa_2014 || '';
-            datosParaEnviar.placa_homologada = data.placa_homologada || '';
-            datosParaEnviar.nombre_responsable = data.responsable || '';
-            datosParaEnviar.responsable = data.responsable || ''; // También enviar para tabla Equipos
             datosParaEnviar.usuario_red = data.usuario_red || '';
             datosParaEnviar.usuario_red3 = data.usuario_red3 || '';
             datosParaEnviar.sistema_operativo = data.sistema_operativo || '';
@@ -1331,7 +1333,7 @@ export const registrarEquipoUniversal = async (data) => {
             datosParaEnviar.fin_garantia = data.fin_garantia || '';
             datosParaEnviar.formato_entrega = data.formato_entrega || 'NO';
             datosParaEnviar.formato_traslado = data.formato_traslado || 'NO';
-            datosParaEnviar.novedad = data.novedad || 'ACTIVO';
+            datosParaEnviar.novedad = data.novedad || 'PENDIENTE';
             datosParaEnviar.verificado = data.verificado || 'PENDIENTE';
         }
         
@@ -1343,6 +1345,7 @@ export const registrarEquipoUniversal = async (data) => {
             datosParaEnviar.para_revisar_placa = data.para_revisar_placa || '';
             datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
             datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            // ✅ nombre_responsable YA está definido arriba para TODOS
         }
         
         // 🔒 3. CAMPOS PARA RADIOS SEGURIDAD
@@ -1358,16 +1361,16 @@ export const registrarEquipoUniversal = async (data) => {
             datosParaEnviar.acta_traslado = data.acta_traslado || '';
             datosParaEnviar.area_dependiente = data.area_dependiente || '';
             datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
-            datosParaEnviar.placa_2014 = data.placa_2014 || '';
-            datosParaEnviar.placa_homologada = data.placa_homologada || '';
+            // ✅ placa_2014 y placa_homologada YA están definidos arriba
+            // ✅ nombre_responsable YA está definido arriba
         }
         
         // 🖥️ 5. CAMPOS PARA MONITOR
         else if (tipo === 'MONITOR') {
             datosParaEnviar.area_dependiente = data.area_dependiente || '';
             datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
-            datosParaEnviar.placa_2014 = data.placa_2014 || '';
-            datosParaEnviar.placa_homologada = data.placa_homologada || '';
+            // ✅ placa_2014 y placa_homologada YA están definidos arriba
+            // ✅ nombre_responsable YA está definido arriba
         }
         
         // 🔌 6. CAMPOS PARA UPS
@@ -1376,8 +1379,8 @@ export const registrarEquipoUniversal = async (data) => {
             datosParaEnviar.acta_entrega = data.acta_entrega || '';
             datosParaEnviar.verificado = data.verificado || '';
             datosParaEnviar.area_dependiente = data.area_dependiente || '';
-            datosParaEnviar.placa_2014 = data.placa_2014 || '';
-            datosParaEnviar.placa_homologada = data.placa_homologada || '';
+            // ✅ placa_2014 y placa_homologada YA están definidos arriba
+            // ✅ nombre_responsable YA está definido arriba
         }
         
         // 📺 7. CAMPOS PARA DECODIFICADOR
@@ -1452,7 +1455,8 @@ export const registrarEquipoUniversal = async (data) => {
             datosParaEnviar.antivirus = data.antivirus || '';
             datosParaEnviar.area_dependiente = data.area_dependiente || '';
             datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
-            datosParaEnviar.placa_homologada = data.placa_homologada || '';
+            // ✅ placa_homologada YA está definido arriba
+            // ✅ nombre_responsable YA está definido arriba
         }
         
         // 📊 17. CAMPOS PARA LECTOR_CODIGOS
@@ -1461,15 +1465,15 @@ export const registrarEquipoUniversal = async (data) => {
             datosParaEnviar.traslado = data.traslado || '';
             datosParaEnviar.area_dependiente = data.area_dependiente || '';
             datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
+            // ✅ nombre_responsable YA está definido arriba
         }
         
-        // 🔍 DEPURACIÓN: Ver qué estamos enviando
-        console.log(`📤 Datos para tipo "${tipo}":`, {
-            totalCampos: Object.keys(datosParaEnviar).length,
-            camposEspecificos: Object.keys(datosParaEnviar).filter(k => 
-                !['serie', 'tipo_equipo', 'marca', 'modelo', 'ubicacion', 'responsable', 'estado', 'foto_url', 'placa'].includes(k)
-            )
-        });
+        // 🔍 DEPURACIÓN: Verificar campos críticos
+        console.log(`✅ Campos críticos para ${tipo}:`);
+        console.log(`   - responsable: ${datosParaEnviar.responsable}`);
+        console.log(`   - nombre_responsable: ${datosParaEnviar.nombre_responsable}`);
+        console.log(`   - placa_2014: ${datosParaEnviar.placa_2014}`);
+        console.log(`   - placa_homologada: ${datosParaEnviar.placa_homologada}`);
         
         const response = await axios.post(
             API_URL + '/equipos/registro-universal',
@@ -1487,16 +1491,7 @@ export const registrarEquipoUniversal = async (data) => {
         
     } catch (error) {
         console.error('❌ Error en registro universal:', error);
-        
-        if (error.response?.status === 409) {
-            throw new Error('Ya existe un equipo con este número de serie');
-        } else if (error.response?.status === 400) {
-            throw new Error(`Datos inválidos: ${error.response.data.error || 'Faltan campos obligatorios'}`);
-        } else if (error.response?.data?.error) {
-            throw new Error(error.response.data.error);
-        } else {
-            throw new Error(`Error al registrar equipo: ${error.message}`);
-        }
+        throw error;
     }
 };
 
