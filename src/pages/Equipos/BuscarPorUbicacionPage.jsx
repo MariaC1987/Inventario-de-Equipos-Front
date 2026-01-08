@@ -52,28 +52,80 @@ const BuscarPorUbicacionPage = () => {
     const [equiposFiltradosEstadistica, setEquiposFiltradosEstadistica] = useState([]);
     const [tituloModalEstadistica, setTituloModalEstadistica] = useState('');
 
+
+//--------------------------------------------------------------------------------------------------------
+
     // ✅ Cargar equipos desde API
-    const cargarEquiposDesdeAPI = async () => {
-        try {
-            setLoading(true);
-            setError('');
+const cargarEquiposDesdeAPI = async (forzarRecarga = false) => {
+    try {
+        setLoading(true);
+        setError('');
+        
+        console.log('🔍 Cargando equipos desde API...' + (forzarRecarga ? ' (forzado)' : ''));
+        
+        // ✅ LLAMAR A LA API con opción de forzar recarga
+        const equiposAPI = await apiService.obtenerTodosLosEquipos(forzarRecarga);
+        
+        console.log('✅ Equipos cargados desde API:', equiposAPI.length);
+        
+        // ✅ CRÍTICO: Filtrar equipos eliminados/duplicados
+        const equiposUnicos = [];
+        const seriesVistas = new Set();
+        
+        equiposAPI.forEach(equipo => {
+            // Verificar que el equipo sea válido
+            if (!equipo.serie || 
+                equipo.serie === 'null' || 
+                equipo.serie === 'undefined' ||
+                equipo.serie.trim() === '') {
+                console.warn(`⚠️ Ignorando equipo sin serie válida:`, equipo);
+                return;
+            }
+            
+            // Verificar que no sea un duplicado
+            if (seriesVistas.has(equipo.serie)) {
+                console.warn(`⚠️ Ignorando equipo duplicado: ${equipo.serie}`);
+                return;
+            }
+            
+            // Verificar que no esté eliminado
+            if (equipo.estado === 'ELIMINADO' || 
+                equipo.estado === 'BAJA_PERMANENTE' ||
+                (equipo.fuente === 'localStorage' && equipo.estado === 'BAJA')) {
+                console.log(`🗑️ Ignorando equipo eliminado: ${equipo.serie}`);
+                return;
+            }
+            
+            seriesVistas.add(equipo.serie);
+            equiposUnicos.push(equipo);
+        });
+        
+        console.log(`✅ ${equiposUnicos.length} equipos únicos y válidos`);
+        
+        setEquipos(equiposUnicos);
+        
+    } catch (err) {
+        console.error('❌ Error cargando equipos:', err);
+        setError('Error al cargar los equipos: ' + err.message);
+        
+        // ✅ En caso de error, solo usar localStorage
+        const equiposPendientes = JSON.parse(localStorage.getItem('equipos_pendientes_completar') || '[]');
+        const equiposValidos = equiposPendientes.filter(equipo => 
+            equipo.estado !== 'ELIMINADO'
+        );
+        
+        console.log(`⚠️ Usando ${equiposValidos.length} equipos de respaldo`);
+        setEquipos(equiposValidos);
+    } finally {
+        setLoading(false);
+    }
+};
 
-            console.log('🔍 Cargando equipos desde API...');
-            const equiposAPI = await apiService.obtenerTodosLosEquipos();
-            console.log('✅ Equipos cargados desde API:', equiposAPI.length);
+//----------------------------------------------------------------------------------------
 
-            setEquipos(equiposAPI);
 
-        } catch (err) {
-            console.error('❌ Error cargando equipos desde API:', err);
-            setError('Error al cargar los equipos: ' + err.message);
 
-            const datosEjemplo = generarDatosEjemplo();
-            setEquipos(datosEjemplo);
-        } finally {
-            setLoading(false);
-        }
-    };
+//--------------------------------------------------------------------------------------------------------
 
     // ActionMenu
     const ActionMenu = ({ onView, onEdit, onPrint, itemId, itemData }) => {
@@ -103,6 +155,25 @@ const BuscarPorUbicacionPage = () => {
             window.addEventListener('scroll', handleScroll, true);
             return () => window.removeEventListener('scroll', handleScroll, true);
         }, []);
+    
+    //-----    
+
+        useEffect(() => {
+        // Escuchar evento de actualización de equipo
+            const handleEquipoActualizado = async (event) => {
+                console.log('🔄 Evento recibido: equipoActualizado', event.detail);
+                // Recargar los datos desde la API
+                await cargarEquiposDesdeAPI();
+            };
+
+            window.addEventListener('equipoActualizado', handleEquipoActualizado);
+  
+            return () => {
+                window.removeEventListener('equipoActualizado', handleEquipoActualizado);
+            };
+        }, []);
+
+    //----    
 
         const getDropdownStyle = () => {
             if (!triggerRef.current || !isOpen) return {};
@@ -458,70 +529,45 @@ const BuscarPorUbicacionPage = () => {
 //--------------------------------------------------------------------------------------------------------
 
 const handleGuardarEquipo = async (equipoActualizado) => {
-    try {
-        console.log('💾 Guardando equipo actualizado:', equipoActualizado);
-        
-        if (!equipoActualizado.serie) {
-            throw new Error('No se puede actualizar equipo sin serie');
-        }
-        
-        // ✅ 1. Buscar el equipo original para datos no editados
-        const equipoOriginal = equipos.find(e => e.serie === equipoActualizado.serie);
-        
-        // ✅ 2. Combinar datos: mantener originales y sobreescribir con actualizados
-        const datosCompletos = {
-            // Primero, todos los datos originales
-            ...equipoOriginal,
-            
-            // Luego, sobreescribir con los actualizados
-            ...equipoActualizado,
-            
-            // ✅ 3. Campos especiales que siempre deben sincronizarse
-            serie: equipoActualizado.serie,
-            tipo_equipo: equipoActualizado.tipo_equipo || equipoOriginal?.tipo_equipo,
-            
-            // ✅ 4. Sincronizar ubicación entre tablas
-            ubicacion: equipoActualizado.ubicacion || equipoActualizado.ubicacion_general || equipoOriginal?.ubicacion,
-            ubicacion_general: equipoActualizado.ubicacion_general || equipoActualizado.ubicacion || equipoOriginal?.ubicacion_general,
-            
-            // ✅ 5. Sincronizar responsable entre tablas
-            responsable: equipoActualizado.responsable || equipoActualizado.nombre_responsable || equipoOriginal?.responsable,
-            nombre_responsable: equipoActualizado.nombre_responsable || equipoActualizado.responsable || equipoOriginal?.nombre_responsable
-        };
-        
-        // ✅ 6. Limpiar datos (convertir undefined/null a string vacío)
-        Object.keys(datosCompletos).forEach(key => {
-            if (datosCompletos[key] === undefined || datosCompletos[key] === null) {
-                datosCompletos[key] = '';
-            }
-        });
-        
-        console.log('📤 Enviando datos completos:', {
-            serie: datosCompletos.serie,
-            campos: Object.keys(datosCompletos).length,
-            datos: datosCompletos
-        });
-        
-        // ✅ 7. Enviar al backend
-        const resultado = await apiService.actualizarEquipo(
-            equipoActualizado.serie, 
-            datosCompletos
-        );
-        
-        console.log('✅ Equipo actualizado:', resultado);
-        
-        // Recargar datos
-        await cargarEquiposDesdeAPI();
-        
-        // Cerrar modal
-        handleCerrarModal();
-        
-        alert('✅ Equipo actualizado correctamente');
-        
-    } catch (error) {
-        console.error('❌ Error al guardar:', error);
-        alert('❌ Error al actualizar el equipo: ' + error.message);
+  try {
+    console.log('💾 Guardando equipo actualizado:', equipoActualizado);
+    
+    // ✅ SIMPLIFICADO: Solo manejar caso de edición exitosa
+    if (equipoActualizado.success && equipoActualizado.message?.includes('actualizado')) {
+      console.log('✅ Ya editado por editarEquipoUniversal');
+      
+      // Recargar datos
+      await cargarEquiposDesdeAPI();
+      
+      // Cerrar modal
+      handleCerrarModal();
+      
+      alert('✅ ' + equipoActualizado.message);
+      return;
     }
+    
+    // ✅ Si llegamos aquí, es una edición manual que necesita procesarse
+    if (!equipoActualizado.serie) {
+      throw new Error('No se puede actualizar equipo sin serie');
+    }
+    
+    // Usar la función de edición universal
+    const resultado = await apiService.editarEquipoUniversal(equipoActualizado);
+    
+    console.log('✅ Equipo actualizado:', resultado);
+    
+    // Recargar datos
+    await cargarEquiposDesdeAPI();
+    
+    // Cerrar modal
+    handleCerrarModal();
+    
+    alert('✅ Equipo actualizado correctamente');
+    
+  } catch (error) {
+    console.error('❌ Error actualizando equipo:', error);
+    alert('❌ Error al actualizar el equipo: ' + error.message);
+  }
 };
 
  //--------------------------------------------------------------------------------------------------------
@@ -1074,7 +1120,7 @@ const exportarComoCSV = () => {
                                                             <ActionMenu
                                                                 onView={handleViewDetails}
                                                                 onEdit={handleEditEquipo}
-                                                                onPrint={handlePrintEquipo}
+                                                                onPrint={handleDarDeBaja}
                                                                 itemId={equipo.serie}
                                                                 itemData={equipo}
                                                             />

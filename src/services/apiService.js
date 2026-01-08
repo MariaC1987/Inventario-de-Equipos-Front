@@ -34,7 +34,7 @@ axios.interceptors.response.use(
 // --- A. AUTENTICACIÓN Y RECUPERACIÓN ---------------------------------
 // ----------------------------------------------------------------------
 
-export const login = async (username, password) => {
+const login = async (username, password) => {
     try {
         console.log('🔐 Iniciando sesión para usuario:', username);
         
@@ -264,13 +264,17 @@ const normalizarCamposEquipo = (equipo) => {
   return normalizado;
 };
 
+
 // --------------------------------------------------------------------------------------------
 
-// Luego MODIFICA tu función obtenerTodosLosEquipos:
-export const obtenerTodosLosEquipos = async () => {
+
+export const obtenerTodosLosEquipos = async (forzarRecarga = false) => {
     try {
-        console.log('🔍 Obteniendo todos los equipos...');
-        const response = await axios.get(API_URL + '/equipos');
+        console.log('🔍 Obteniendo todos los equipos...' + (forzarRecarga ? ' (forzado)' : ''));
+        
+        // ✅ AGREGAR timestamp para evitar caché del navegador
+        const timestamp = forzarRecarga ? `?t=${Date.now()}` : '';
+        const response = await axios.get(API_URL + '/equipos' + timestamp);
         
         console.log('📦 Respuesta completa del backend:', response.data);
         
@@ -290,64 +294,87 @@ export const obtenerTodosLosEquipos = async () => {
             }
         }
         
-        // ✅ NUEVO: Normalizar campos de cada equipo
-        const equiposNormalizados = equipos.map((equipo, index) => {
+        // ✅ CRÍTICO: VERIFICAR QUE LOS EQUIPOS TENGAN SERIE VÁLIDA
+        const equiposValidos = equipos.filter(equipo => {
+            const tieneSerieValida = equipo.serie && 
+                equipo.serie !== 'null' && 
+                equipo.serie !== 'undefined' && 
+                equipo.serie.trim() !== '';
+            
+            const noEsEliminado = equipo.estado !== 'ELIMINADO' && 
+                equipo.estado !== 'BAJA_PERMANENTE';
+            
+            return tieneSerieValida && noEsEliminado;
+        });
+        
+        console.log(`✅ ${equiposValidos.length} equipos válidos de ${equipos.length} totales`);
+        
+        // ✅ NORMALIZAR campos de cada equipo
+        const equiposNormalizados = equiposValidos.map((equipo, index) => {
             let equipoNormalizado = normalizarCamposEquipo(equipo);
             
             // Si aún no tiene campos básicos después de normalizar
             equipoNormalizado = {
-                id: equipoNormalizado.id || equipoNormalizado.serie || index,
-                serie: equipoNormalizado.serie || `SERIE-${index}`,
+                id: equipoNormalizado.id || equipoNormalizado.serie || `temp-${index}`,
+                serie: equipoNormalizado.serie || '',
                 tipo_equipo: equipoNormalizado.tipo_equipo || equipoNormalizado.Tipo_Equipo || 'EQUIPO',
-                marca: equipoNormalizado.marca || equipoNormalizado.Marca || 'MARCA NO ESPECIFICADA',
-                modelo: equipoNormalizado.modelo || equipoNormalizado.Modelo || 'MODELO NO ESPECIFICADO',
-                ubicacion: equipoNormalizado.ubicacion || equipoNormalizado.Ubicacion || 'UBICACIÓN NO ESPECIFICADA',
-                ubicacion_general: equipoNormalizado.ubicacion_general || equipoNormalizado.ubicacion || 'UBICACIÓN NO ESPECIFICADA',
-                responsable: equipoNormalizado.responsable || equipoNormalizado.Responsable || 'NO ASIGNADO',
+                marca: equipoNormalizado.marca || equipoNormalizado.Marca || '',
+                modelo: equipoNormalizado.modelo || equipoNormalizado.Modelo || '',
+                ubicacion: equipoNormalizado.ubicacion || equipoNormalizado.Ubicacion || '',
+                ubicacion_general: equipoNormalizado.ubicacion_general || equipoNormalizado.ubicacion || '',
+                responsable: equipoNormalizado.responsable || equipoNormalizado.Responsable || '',
                 estado: equipoNormalizado.estado || equipoNormalizado.Estado || 'ACTIVO',
                 foto_url: equipoNormalizado.foto_url || equipoNormalizado.foto || null,
+                // Marcar como proveniente de la BD
+                fuente: 'bd',
                 ...equipoNormalizado
             };
-            
-            // Debug: verificar campos importantes
-            if (index < 3) { // Solo para primeros 3 equipos
-                console.log(`🔍 Equipo ${index} normalizado:`, {
-                    serie: equipoNormalizado.serie,
-                    tipo_equipo: equipoNormalizado.tipo_equipo,
-                    ubicacion_general: equipoNormalizado.ubicacion_general,
-                    marca: equipoNormalizado.marca,
-                    tieneCamposExtra: Object.keys(equipoNormalizado).length > 10
-                });
-            }
             
             return equipoNormalizado;
         });
         
         console.log(`✅ ${equiposNormalizados.length} equipos normalizados listos para usar`);
         
-        // Verificar distribución de tipos
-        const tipos = [...new Set(equiposNormalizados.map(e => e.tipo_equipo))];
-        console.log('📊 Tipos únicos encontrados:', tipos);
+        // ✅ IMPORTANTE: LIMPIAR localStorage si la API responde correctamente
+        if (equiposNormalizados.length > 0) {
+            console.log('🧹 Limpiando equipos pendientes obsoletos...');
+            
+            // Obtener equipos pendientes actuales
+            const equiposPendientes = JSON.parse(localStorage.getItem('equipos_pendientes_completar') || '[]');
+            
+            // Filtrar solo los que NO existen en la BD
+            const pendientesFiltrados = equiposPendientes.filter(pendiente => {
+                const existeEnBD = equiposNormalizados.some(bdEquipo => 
+                    bdEquipo.serie === pendiente.serie
+                );
+                return !existeEnBD && pendiente.estado !== 'ELIMINADO';
+            });
+            
+            // Guardar solo los pendientes válidos
+            localStorage.setItem('equipos_pendientes_completar', JSON.stringify(pendientesFiltrados));
+            console.log(`🧹 Mantenidos ${pendientesFiltrados.length} equipos pendientes válidos`);
+        }
         
         return equiposNormalizados;
         
     } catch (error) {
         console.error('❌ Error obteniendo todos los equipos:', error);
         
-        console.log('🔄 Usando datos de ejemplo para desarrollo...');
-        return [
-            {
-                id: 1,
-                serie: 'EXAMPLE-001',
-                tipo_equipo: 'PC',
-                marca: 'DELL',
-                modelo: 'OptiPlex 7070',
-                ubicacion: 'Oficina Sistemas',
-                responsable: 'Usuario Demo',
-                estado: 'ACTIVO',
-                foto_url: null
-            }
-        ];
+        // ✅ MODIFICADO: NO usar datos de ejemplo, solo localStorage
+        console.log('⚠️ API no disponible, usando solo equipos pendientes...');
+        
+        const equiposPendientes = JSON.parse(localStorage.getItem('equipos_pendientes_completar') || '[]');
+        const equiposValidos = equiposPendientes.filter(equipo => 
+            equipo.estado !== 'ELIMINADO' && 
+            equipo.estado !== 'BAJA_PERMANENTE'
+        );
+        
+        console.log(`📦 ${equiposValidos.length} equipos pendientes válidos`);
+        
+        return equiposValidos.map(equipo => ({
+            ...equipo,
+            fuente: 'localStorage'
+        }));
     }
 };
 
@@ -460,89 +487,46 @@ export const registrarEquipoCompleto = async (data) => {
 
 //-----------------------------------------------------------------------------------------------------
 
-export const actualizarEquipo = async (serie, datosActualizados) => {
-    try {
-        console.log(`🔄 ACTUALIZAR EQUIPO ${serie}:`, datosActualizados);
-        
-        // Validar que tenemos serie
-        if (!serie) {
-            throw new Error('No se especificó el número de serie del equipo');
-        }
-        
-        // Validar datos mínimos
-        if (!datosActualizados || typeof datosActualizados !== 'object') {
-            throw new Error('Datos de actualización inválidos');
-        }
-        
-        // Asegurar que la serie en los datos coincida
-        if (datosActualizados.serie && datosActualizados.serie !== serie) {
-            console.warn(`⚠️ Serie en datos (${datosActualizados.serie}) no coincide con URL (${serie})`);
-        }
-        
-        // Limpiar datos: convertir undefined/null a string vacío
-        const datosLimpios = {};
-        Object.keys(datosActualizados).forEach(key => {
-            const valor = datosActualizados[key];
-            if (valor === undefined || valor === null) {
-                datosLimpios[key] = '';
-            } else {
-                datosLimpios[key] = valor;
-            }
-        });
-        
-        console.log(`📤 Enviando PUT a ${API_URL}/equipos/${serie}:`, datosLimpios);
-        
-        const response = await axios.put(
-            API_URL + `/equipos/${encodeURIComponent(serie)}`, 
-            datosLimpios,
-            {
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                timeout: 30000
-            }
-        );
-        
-        console.log('✅ Equipo actualizado exitosamente:', response.data);
-        return response.data;
-        
-    } catch (error) {
-        console.error(`❌ ERROR DETALLADO en actualizarEquipo ${serie}:`, {
-            error: error.message,
-            status: error.response?.status,
-            datosEnviados: datosActualizados,
-            errorRespuesta: error.response?.data
-        });
-        
-        if (error.response?.status === 404) {
-            throw new Error('Equipo no encontrado en el servidor');
-        } else if (error.response?.status === 400) {
-            throw new Error(`Datos inválidos: ${error.response.data.error || 'Error del servidor'}`);
-        } else if (error.response?.status === 500) {
-            throw new Error(`Error interno del servidor: ${error.response.data.error || 'Intente más tarde'}`);
-        } else if (error.response?.data?.error) {
-            throw new Error(error.response.data.error);
-        } else if (!error.response) {
-            throw new Error('Error de conexión con el servidor');
-        } else {
-            throw new Error(`Error al actualizar equipo: ${error.message}`);
-        }
-    }
-};
 
-// 
 
 // ----------------------------------------------------------------------
 
-export const registrarBaja = async (serie, data) => {
+// ✅ FUNCIÓN 1: Dar de baja (para todos los usuarios)
+export const darDeBajaEquipo = async (serie, data) => {
     try {
-        const response = await axios.delete(API_URL + `/equipos/${serie}`, { data });
+        console.log(`📉 Dando de baja equipo ${serie}:`, data);
+        const response = await axios.post(
+            `${API_URL}/equipos/${serie}/baja`, 
+            data
+        );
+        console.log('✅ Equipo dado de baja:', response.data);
         return response.data;
     } catch (error) {
-        console.error(`❌ Error registrando baja para equipo ${serie}:`, error);
+        console.error(`❌ Error dando de baja equipo ${serie}:`, error);
         throw error;
     }
 };
+
+// ✅ FUNCIÓN 2: Eliminar permanentemente (solo Desarrollador)
+export const eliminarEquipoPermanentemente = async (serie) => {
+    try {
+        console.log(`🗑️ Eliminando PERMANENTEMENTE equipo ${serie}`);
+        const response = await axios.delete(
+            `${API_URL}/equipos/${serie}/eliminar`
+        );
+        console.log('✅ Equipo eliminado permanentemente:', response.data);
+        return response.data;
+    } catch (error) {
+        console.error(`❌ Error eliminando equipo ${serie} permanentemente:`, error);
+        throw error;
+    }
+};
+
+// ⚠️ MANTÉN la función original registrarbaja por compatibilidad (o elimínala si no se usa)
+export const registrarBaja = darDeBajaEquipo; // Para compatibilidad con código existente
+
+
+// ----------------------------------------------------------------------
 
 export const subirImagen = async (file) => {
     console.log('📤 Subiendo imagen:', {
@@ -1495,10 +1479,249 @@ export const registrarEquipoUniversal = async (data) => {
     }
 };
 
+
+//--------------------------------------------------------------
+
+//=============================================================================================
+//--- G. EDICIÓN UNIVERSAL DE EQUIPOS -------------------------------------------------------
 //=============================================================================================
 
-
-
+// Función para editar equipo universal
+export const editarEquipoUniversal = async (data) => {
+    try {
+        console.log('🔄 EDICIÓN UNIVERSAL - Enviando datos:', data);
+        
+        // ✅ Validar campos obligatorios
+        if (!data.serie) throw new Error('El número de serie es obligatorio');
+        if (!data.tipo_equipo) throw new Error('El tipo de equipo es obligatorio');
+        
+        const tipo = data.tipo_equipo.toUpperCase();
+        let datosParaEnviar = {};
+        
+        // 📝 CAMPOS BÁSICOS (igual que en registro)
+        datosParaEnviar.serie = data.serie || '';
+        datosParaEnviar.tipo_equipo = tipo;
+        datosParaEnviar.marca = data.marca || '';
+        datosParaEnviar.modelo = data.modelo || '';
+        datosParaEnviar.ubicacion = data.ubicacion_general || data.ubicacion || '';
+        datosParaEnviar.estado = data.estado || 'ACTIVO';
+        datosParaEnviar.foto_url = data.foto_url || null;
+        datosParaEnviar.observaciones = data.observaciones || '';
+        
+        // 📍 Campos críticos que todos deberían tener
+        datosParaEnviar.responsable = data.responsable || data.nombre_responsable || '';
+        datosParaEnviar.nombre_responsable = data.responsable || data.nombre_responsable || '';
+        
+        datosParaEnviar.placa = data.placa || '';
+        datosParaEnviar.placa_2014 = data.placa_2014 || '';
+        datosParaEnviar.placa_homologada = data.placa_homologada || '';
+        
+        // 📍 Campos de ubicación
+        datosParaEnviar.ubicacion_general = data.ubicacion_general || data.ubicacion || '';
+        datosParaEnviar.ubicacion_especifica = data.ubicacion_especifica || '';
+        datosParaEnviar.ubicacion_anterior = data.ubicacion_anterior || '';
+        
+        // 🖥️ 1. CAMPOS ESPECÍFICOS PARA PC
+        if (tipo === 'PC') {
+            datosParaEnviar.nombre_equipo = data.nombre_equipo || '';
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.usuario_red = data.usuario_red || '';
+            datosParaEnviar.usuario_red3 = data.usuario_red3 || '';
+            datosParaEnviar.sistema_operativo = data.sistema_operativo || '';
+            datosParaEnviar.office = data.office || '';
+            datosParaEnviar.ram = data.ram || '';
+            datosParaEnviar.disco_duro = data.disco_duro || '';
+            datosParaEnviar.procesador = data.procesador || '';
+            datosParaEnviar.antivirus = data.antivirus || '';
+            datosParaEnviar.licencia_windows = data.licencia_windows || '';
+            datosParaEnviar.software_zeus = data.software_zeus || '';
+            datosParaEnviar.dominio = data.dominio || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            datosParaEnviar.correo = data.correo || '';
+            datosParaEnviar.nombre_quien_entrega = data.nombre_quien_entrega || '';
+            datosParaEnviar.version = data.version || '';
+            datosParaEnviar.version2 = data.version2 || '';
+            datosParaEnviar.verificacion_antiv = data.verificacion_antiv || '';
+            datosParaEnviar.activado = data.activado || 'NO';
+            datosParaEnviar.activo = data.activo || 'SI';
+            datosParaEnviar.tipo_disco = data.tipo_disco || '';
+            datosParaEnviar.backup_claro = data.backup_claro || 'NO';
+            datosParaEnviar.limpieza_temporales = data.limpieza_temporales || '';
+            datosParaEnviar.actualizacion_general = data.actualizacion_general || '';
+            datosParaEnviar.actualizacion_antivirus = data.actualizacion_antivirus || '';
+            datosParaEnviar.fecha_inicio_garantia = data.fecha_inicio_garantia || '';
+            datosParaEnviar.tiempo_garantia = data.tiempo_garantia || '';
+            datosParaEnviar.fin_garantia = data.fin_garantia || '';
+            datosParaEnviar.formato_entrega = data.formato_entrega || 'NO';
+            datosParaEnviar.formato_traslado = data.formato_traslado || 'NO';
+            datosParaEnviar.novedad = data.novedad || 'PENDIENTE';
+            datosParaEnviar.verificado = data.verificado || 'PENDIENTE';
+        }
+        
+        // 📻 2. CAMPOS PARA RADIO GENERAL
+        else if (tipo === 'RADIO') {
+            datosParaEnviar.nombre = data.nombre || '';
+            datosParaEnviar.acta_entrega = data.acta_entrega || '';
+            datosParaEnviar.traslado = data.traslado || '';
+            datosParaEnviar.para_revisar_placa = data.para_revisar_placa || '';
+            datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            // ✅ nombre_responsable YA está definido arriba para TODOS
+        }
+        
+        // 🔒 3. CAMPOS PARA RADIOS SEGURIDAD
+        else if (tipo === 'RADIOS_SEGURIDAD') {
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+        }
+        
+        // 🖨️ 4. CAMPOS PARA IMPRESORAS
+        else if (tipo === 'IMPRESORA') {
+            datosParaEnviar.nombre = data.nombre || '';
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.acta_entrega = data.acta_entrega || '';
+            datosParaEnviar.acta_traslado = data.acta_traslado || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
+            // ✅ placa_2014 y placa_homologada YA están definidos arriba
+            // ✅ nombre_responsable YA está definido arriba
+        }
+        
+        // 🖥️ 5. CAMPOS PARA MONITOR
+        else if (tipo === 'MONITOR') {
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
+            // ✅ placa_2014 y placa_homologada YA están definidos arriba
+            // ✅ nombre_responsable YA está definido arriba
+        }
+        
+        // 🔌 6. CAMPOS PARA UPS
+        else if (tipo === 'UPS') {
+            datosParaEnviar.cabidades = data.cabidades || '';
+            datosParaEnviar.acta_entrega = data.acta_entrega || '';
+            datosParaEnviar.verificado = data.verificado || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            // ✅ placa_2014 y placa_homologada YA están definidos arriba
+            // ✅ nombre_responsable YA está definido arriba
+        }
+        
+        // 📺 7. CAMPOS PARA DECODIFICADOR
+        else if (tipo === 'DECODIFICADOR') {
+            datosParaEnviar.numero_tarjeta = data.numero_tarjeta || '';
+            datosParaEnviar.id = data.id || '';
+            datosParaEnviar.suscripcion = data.suscripcion || '';
+            datosParaEnviar.placa_2014 = data.placa_2014 || '';
+            datosParaEnviar.placa_homologada = data.placa_homologada || '';
+        }
+        
+        // 🎯 8. CAMPOS PARA VARIOS
+        else if (tipo === 'VARIOS') {
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.dependencia = data.dependencia || data.area_dependiente || '';
+        }
+        
+        // 📹 9. CAMPOS PARA CÁMARAS
+        else if (tipo === 'CAMARA') {
+            datosParaEnviar.ip = data.ip || '';
+        }
+        
+        // 📼 10. CAMPOS PARA NV_DVR
+        else if (tipo === 'NV_DVR') {
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.dependencia = data.dependencia || data.area_dependiente || '';
+        }
+        
+        // 🔗 11. CAMPOS PARA HUB_RECEPTOR_VIDEO
+        else if (tipo === 'HUB_RECEPTOR_VIDEO' || tipo === 'HUB') {
+            datosParaEnviar.ip = data.ip || '';
+        }
+        
+        // 🌐 12. CAMPOS PARA RAICECOM
+        else if (tipo === 'RAICECOM') {
+            datosParaEnviar.ip = data.ip || '';
+        }
+        
+        // 🌐 13. CAMPOS PARA ROUTER_INTERNET
+        else if (tipo === 'ROUTER_INTERNET' || tipo === 'ROUTER') {
+            datosParaEnviar.ip = data.ip || '';
+        }
+        
+        // 🔌 14. CAMPOS PARA SWITCH
+        else if (tipo === 'SWITCH') {
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.sistema_operativo = data.sistema_operativo || '';
+            datosParaEnviar.verificado = data.verificado || '';
+            datosParaEnviar.placa_homologada = data.placa_homologada || '';
+        }
+        
+        // 📞 15. CAMPOS PARA TELEFONOS
+        else if (tipo === 'TELEFONO' || tipo === 'TELEFONOS') {
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            datosParaEnviar.placa_2014 = data.placa_2014 || '';
+        }
+        
+        // 📱 16. CAMPOS PARA TABLETS
+        else if (tipo === 'TABLET' || tipo === 'TABLETS') {
+            datosParaEnviar.nombre = data.nombre || '';
+            datosParaEnviar.ip = data.ip || '';
+            datosParaEnviar.imei = data.imei || '';
+            datosParaEnviar.ram = data.ram || '';
+            datosParaEnviar.disco_duro = data.disco_duro || '';
+            datosParaEnviar.tipo_disco = data.tipo_disco || '';
+            datosParaEnviar.sistema_operativo = data.sistema_operativo || '';
+            datosParaEnviar.licencia_windows = data.licencia_windows || '';
+            datosParaEnviar.software = data.software || '';
+            datosParaEnviar.office = data.office || '';
+            datosParaEnviar.version = data.version || '';
+            datosParaEnviar.antivirus = data.antivirus || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
+            // ✅ placa_homologada YA está definido arriba
+            // ✅ nombre_responsable YA está definido arriba
+        }
+        
+        // 📊 17. CAMPOS PARA LECTOR_CODIGOS
+        else if (tipo === 'LECTOR_CODIGOS') {
+            datosParaEnviar.acta_entrega = data.acta_entrega || '';
+            datosParaEnviar.traslado = data.traslado || '';
+            datosParaEnviar.area_dependiente = data.area_dependiente || '';
+            datosParaEnviar.verificado_por_activos = data.verificado_por_activos || '';
+            // ✅ nombre_responsable YA está definido arriba
+        }
+        
+        console.log(`📤 Datos para edición "${tipo}":`, {
+            totalCampos: Object.keys(datosParaEnviar).length,
+            campos: Object.keys(datosParaEnviar)
+        });
+        
+        const response = await axios.put(
+            API_URL + '/equipos/editar-universal',
+            datosParaEnviar,
+            {
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                timeout: 30000
+            }
+        );
+        
+        console.log('✅ Edición universal exitosa:', response.data);
+        return response.data;
+        
+    } catch (error) {
+        console.error('❌ Error en edición universal:', error);
+        
+        if (error.response?.status === 404) {
+            throw new Error('No existe un equipo con este número de serie');
+        } else if (error.response?.status === 400) {
+            throw new Error(`Datos inválidos: ${error.response.data.error || 'Faltan campos obligatorios'}`);
+        } else if (error.response?.data?.error) {
+            throw new Error(error.response.data.error);
+        } else {
+            throw new Error(`Error al editar equipo: ${error.message}`);
+        }
+    }
+};
 
 // ----------------------------------------------------------------------
 // --- G. Exportación Única ---------------------------------------------
@@ -1523,8 +1746,14 @@ const apiService = {
     buscarPorResponsable,
     registrarEquipoRapido,
     registrarEquipoCompleto,
-    actualizarEquipo,
-    registrarBaja,
+    
+    editarEquipoUniversal,
+    registrarEquipoUniversal,
+
+    darDeBajaEquipo,          // ✅ NUEVA: Para dar de baja
+    eliminarEquipoPermanentemente, // ✅ NUEVA: Para eliminar permanentemente
+    registrarBaja: darDeBajaEquipo, // ✅ MANTENER compatibilidad
+
     subirImagen,
     subirMultiplesImagenes,
     

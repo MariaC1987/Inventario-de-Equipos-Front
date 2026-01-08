@@ -68,44 +68,74 @@ const EquiposPage = () => {
 
 //REEMPLAZA toda tu función actual cargarEquiposDesdeAPI con esta versión depurada
 
-const cargarEquiposDesdeAPI = async () => {
+const cargarEquiposDesdeAPI = async (forzarRecarga = false) => {
     try {
         setLoading(true);
         setError('');
         
-        // ✅ 1. Cargar equipos de la base de datos
-        const equiposAPI = await apiService.obtenerTodosLosEquipos();
-        console.log('✅ Equipos cargados de API:', equiposAPI.length);
+        console.log('🔍 Cargando equipos desde API...' + (forzarRecarga ? ' (forzado)' : ''));
         
-        // ✅ 2. Cargar equipos pendientes de localStorage
-        const equiposPendientes = JSON.parse(localStorage.getItem('equipos_pendientes_completar') || '[]');
+        // ✅ LLAMAR A LA API con opción de forzar recarga
+        const equiposAPI = await apiService.obtenerTodosLosEquipos(forzarRecarga);
         
-        // ✅ 3. Combinar (priorizando los de la API si hay duplicados por serie)
-        const todosEquipos = [...equiposAPI];
+        console.log('✅ Equipos cargados desde API:', equiposAPI.length);
         
-        equiposPendientes.forEach(pendiente => {
-            const existeEnAPI = equiposAPI.some(equipo => equipo.serie === pendiente.serie);
-            if (!existeEnAPI) {
-                todosEquipos.push({
-                    ...pendiente,
-                    estado: 'PENDIENTE_COMPLETAR', // Marcar especial
-                    fuente: 'localStorage'
-                });
+        // ✅ CRÍTICO: Filtrar equipos eliminados/duplicados
+        const equiposUnicos = [];
+        const seriesVistas = new Set();
+        
+        equiposAPI.forEach(equipo => {
+            // Verificar que el equipo sea válido
+            if (!equipo.serie || 
+                equipo.serie === 'null' || 
+                equipo.serie === 'undefined' ||
+                equipo.serie.trim() === '') {
+                console.warn(`⚠️ Ignorando equipo sin serie válida:`, equipo);
+                return;
             }
+            
+            // Verificar que no sea un duplicado
+            if (seriesVistas.has(equipo.serie)) {
+                console.warn(`⚠️ Ignorando equipo duplicado: ${equipo.serie}`);
+                return;
+            }
+            
+            // Verificar que no esté eliminado
+            if (equipo.estado === 'ELIMINADO' || 
+                equipo.estado === 'BAJA_PERMANENTE' ||
+                (equipo.fuente === 'localStorage' && equipo.estado === 'BAJA')) {
+                console.log(`🗑️ Ignorando equipo eliminado: ${equipo.serie}`);
+                return;
+            }
+            
+            seriesVistas.add(equipo.serie);
+            equiposUnicos.push(equipo);
         });
         
-        setEquipos(todosEquipos);
+        console.log(`✅ ${equiposUnicos.length} equipos únicos y válidos`);
+        
+        setEquipos(equiposUnicos);
         
     } catch (err) {
         console.error('❌ Error cargando equipos:', err);
         setError('Error al cargar los equipos: ' + err.message);
-        // Cargar solo los pendientes si falla la API
+        
+        // ✅ En caso de error, solo usar localStorage
         const equiposPendientes = JSON.parse(localStorage.getItem('equipos_pendientes_completar') || '[]');
-        setEquipos(equiposPendientes);
+        const equiposValidos = equiposPendientes.filter(equipo => 
+            equipo.estado !== 'ELIMINADO'
+        );
+        
+        console.log(`⚠️ Usando ${equiposValidos.length} equipos de respaldo`);
+        setEquipos(equiposValidos);
     } finally {
         setLoading(false);
     }
 };
+
+
+//-----------------------------------------------------------------------------
+
 
 
 //-------------------------------------------------------------------------------------------------------------
@@ -294,6 +324,59 @@ const equiposFiltrados = equipos.filter(equipo => {
         window.addEventListener('scroll', handleScroll, true);
         return () => window.removeEventListener('scroll', handleScroll, true);
       }, []);
+    
+    //-------
+
+        useEffect(() => {
+        // Escuchar evento de actualización de equipo
+            const handleEquipoActualizado = async (event) => {
+                console.log('🔄 Evento recibido: equipoActualizado', event.detail);
+                // Recargar los datos desde la API
+                await cargarEquiposDesdeAPI();
+            };
+
+            window.addEventListener('equipoActualizado', handleEquipoActualizado);
+  
+            return () => {
+                window.removeEventListener('equipoActualizado', handleEquipoActualizado);
+            };
+        }, []);
+
+    //-------
+
+useEffect(() => {
+    // Escuchar evento de equipo dado de baja
+    const handleEquipoDadoDeBaja = async (event) => {
+        console.log('🚩 Evento recibido: equipoDadoDeBaja', event.detail);
+        await cargarEquiposDesdeAPI(true);
+    };
+
+    // Escuchar evento de equipo eliminado permanentemente
+    const handleEquipoEliminadoPermanentemente = async (event) => {
+        console.log('🗑️ Evento recibido: equipoEliminadoPermanentemente', event.detail);
+        
+        // Limpiar de localStorage
+        const equiposPendientes = JSON.parse(localStorage.getItem('equipos_pendientes_completar') || '[]');
+        const nuevosPendientes = equiposPendientes.filter(equipo => 
+            equipo.serie !== event.detail.serie
+        );
+        localStorage.setItem('equipos_pendientes_completar', JSON.stringify(nuevosPendientes));
+        
+        await cargarEquiposDesdeAPI(true);
+    };
+
+    window.addEventListener('equipoDadoDeBaja', handleEquipoDadoDeBaja);
+    window.addEventListener('equipoEliminadoPermanentemente', handleEquipoEliminadoPermanentemente);
+    
+    return () => {
+        window.removeEventListener('equipoDadoDeBaja', handleEquipoDadoDeBaja);
+        window.removeEventListener('equipoEliminadoPermanentemente', handleEquipoEliminadoPermanentemente);
+    };
+}, []);
+
+
+    //-------
+
 
       const getDropdownStyle = () => {
         if (!triggerRef.current || !isOpen) return {};
@@ -316,14 +399,18 @@ const equiposFiltrados = equipos.filter(equipo => {
           
           {isOpen && (
             <div className="action-menu-dropdown izquierda" style={getDropdownStyle()}>
-              <button onClick={() => { onEdit(itemId, itemData); setIsOpen(false); }}
-                className="action-menu-item">✏️ Editar</button>
-              <button onClick={() => { onPrint(itemId, itemData); setIsOpen(false); }}
-                className="action-menu-item warning">🚩 Dar de Baja</button>
-              {user?.rol === 'Desarrolladora' && (
+                <button onClick={() => { onEdit(itemId, itemData); setIsOpen(false); }}
+                    className="action-menu-item">✏️ Editar</button>
+  
+                    {/* ✅ OPCIÓN PARA TODOS: Dar de baja */}
+                <button onClick={() => { onPrint(itemId, itemData); setIsOpen(false); }}
+                    className="action-menu-item warning">🚩 Dar de Baja</button>
+  
+                    {/* ✅ OPCIÓN SOLO PARA DESARROLLADORA: Eliminar permanentemente */}
+                    {user?.rol === 'Desarrolladora' && (
                 <button onClick={() => { onDelete(itemId, itemData); setIsOpen(false); }}
-                  className="action-menu-item danger">🗑️ Eliminar</button>
-              )}
+                    className="action-menu-item danger">🗑️ Eliminar</button>
+                    )}
             </div>
           )}
         </div>
@@ -335,77 +422,147 @@ const equiposFiltrados = equipos.filter(equipo => {
         console.log('Ver equipo:', itemId, itemData);
     };
 
-    const handlePrintEquipo = async (itemId, itemData) => {
-        console.log('🚩 Dar de baja equipo:', itemId, itemData);
-        if (!itemData) return;
-        
-        const confirmarBaja = window.confirm(
-            `¿Estás seguro de que quieres dar de baja este equipo?\n\n` +
-            `Equipo: ${itemData.tipo_equipo || 'N/A'}\n` +
-            `Serial: ${itemData.serie || 'N/A'}\n` +
-            `Responsable: ${itemData.responsable || 'N/A'}\n\n` +
-            `⚠️ El equipo se marcará como dado de baja en el sistema.`
-        );
-        if (!confirmarBaja) return;
-
-        try {
-            const fechaBaja = new Date().toISOString().split('T')[0];
-            const resultado = await apiService.registrarBaja(itemData.serie, {
-                fecha_baja: fechaBaja, equipo_reemplazo: ''
-            });
-            console.log('✅ Equipo dado de baja:', resultado);
-            await cargarEquiposDesdeAPI();
-            alert('✅ Equipo dado de baja correctamente');
-        } catch (error) {
-            console.error('❌ Error al dar de baja:', error);
-            alert('❌ Error al dar de baja el equipo: ' + error.message);
-        }
-    };
-
 //-------------------------------------------------------------------------------------------------------------
 
-    const handleDeleteEquipo = async (itemId, itemData) => {
-        console.log('🗑️ Eliminando equipo:', itemId, itemData);
-        if (user?.rol !== 'Desarrolladora') {
-            alert('❌ No tienes permisos para eliminar equipos permanentemente');
-            return;
+
+
+
+// ✅ FUNCIÓN 1: Dar de baja (para TODOS los usuarios)
+const handleDarDeBaja = async (itemId, itemData) => {
+    console.log('🚩 Dando de baja equipo:', itemId, itemData);
+    if (!itemData) return;
+    
+    const confirmarBaja = window.confirm(
+        `¿Estás seguro de que quieres dar de baja este equipo?\n\n` +
+        `Equipo: ${itemData.tipo_equipo || 'N/A'}\n` +
+        `Serial: ${itemData.serie || 'N/A'}\n` +
+        `Responsable: ${itemData.responsable || 'N/A'}\n\n` +
+        `⚠️ El equipo se marcará como "BAJA" y aparecerá en la página de Equipos de Baja.`
+    );
+    if (!confirmarBaja) return;
+
+    try {
+        const fechaBaja = new Date().toISOString().split('T')[0];
+        const resultado = await apiService.darDeBajaEquipo(itemData.serie, {
+            fecha_baja: fechaBaja,
+            equipo_reemplazo: ''
+        });
+        
+        console.log('✅ Equipo dado de baja:', resultado);
+        
+        // Disparar evento para notificar a otras páginas
+        const event = new CustomEvent('equipoDadoDeBaja', { 
+            detail: { 
+                serie: itemData.serie,
+                resultado 
+            }
+        });
+        window.dispatchEvent(event);
+        
+        // Recargar datos
+        await cargarEquiposDesdeAPI();
+        
+        alert('✅ Equipo dado de baja correctamente. Aparecerá en la página de Equipos de Baja.');
+        
+    } catch (error) {
+        console.error('❌ Error al dar de baja:', error);
+        
+        let mensajeError = 'Error al dar de baja el equipo: ';
+        if (error.response?.status === 403) {
+            mensajeError += 'No tienes permisos.';
+        } else if (error.response?.status === 404) {
+            mensajeError += 'El equipo no fue encontrado.';
+        } else {
+            mensajeError += error.message;
         }
         
-        if (!itemData) return;
+        alert('❌ ' + mensajeError);
+    }
+};
 
-        const confirmarEliminacion = window.confirm(
-            `🚨 ¿ESTÁS ABSOLUTAMENTE SEGURO de que quieres ELIMINAR PERMANENTEMENTE este equipo?\n\n` +
-            `Esta acción NO se puede deshacer.\n\n` +
-            `Equipo: ${itemData.tipo_equipo || 'N/A'}\n` +
-            `Serial: ${itemData.serie || 'N/A'}\n` +
-            `Responsable: ${itemData.responsable || 'N/A'}\n\n` +
-            `⚠️ EL EQUIPO SERÁ ELIMINADO COMPLETAMENTE`
+// ✅ FUNCIÓN 2: Eliminar permanentemente (SOLO para Desarrolladora)
+const handleEliminarPermanentemente = async (itemId, itemData) => {
+    console.log('🗑️ Eliminando PERMANENTEMENTE equipo:', itemId, itemData);
+    
+    // Verificar rol (doble verificación)
+    if (user?.rol !== 'Desarrolladora') {
+        alert('❌ No tienes permisos para eliminar equipos permanentemente. Solo la Desarrolladora puede realizar esta acción.');
+        return;
+    }
+    
+    if (!itemData) return;
+
+    const confirmarEliminacion = window.confirm(
+        `🚨 ¿ESTÁS ABSOLUTAMENTE SEGURO de que quieres ELIMINAR PERMANENTEMENTE este equipo?\n\n` +
+        `Esta acción NO se puede deshacer. El equipo será BORRADO COMPLETAMENTE de la base de datos.\n\n` +
+        `Equipo: ${itemData.tipo_equipo || 'N/A'}\n` +
+        `Serial: ${itemData.serie || 'N/A'}\n` +
+        `Responsable: ${itemData.responsable || 'N/A'}\n\n` +
+        `⚠️ EL EQUIPO DESAPARECERÁ DE TODAS LAS LISTAS`
+    );
+    if (!confirmarEliminacion) return;
+
+    const segundaConfirmacion = window.confirm(
+        `🚨 ÚLTIMA ADVERTENCIA:\n\n` +
+        `Vas a ELIMINAR PERMANENTEMENTE de la base de datos:\n` +
+        `• ${itemData.tipo_equipo} - ${itemData.serie}\n` +
+        `• ${itemData.marca} ${itemData.modelo}\n` +
+        `• Responsable: ${itemData.responsable}\n\n` +
+        `¿Continuar con la ELIMINACIÓN PERMANENTE?`
+    );
+    if (!segundaConfirmacion) return;
+
+    try {
+        console.log('🗑️ Iniciando eliminación permanente...');
+        
+        // ✅ PRIMERO: Limpiar de localStorage si existe allí
+        const equiposPendientes = JSON.parse(localStorage.getItem('equipos_pendientes_completar') || '[]');
+        const nuevosPendientes = equiposPendientes.filter(equipo => 
+            equipo.serie !== itemData.serie
         );
-        if (!confirmarEliminacion) return;
-
-        const segundaConfirmacion = window.confirm(
-            `🚨 ÚLTIMA ADVERTENCIA:\n\n` +
-            `Vas a ELIMINAR PERMANENTEMENTE:\n` +
-            `• ${itemData.tipo_equipo} - ${itemData.serie}\n` +
-            `• ${itemData.marca} ${itemData.modelo}\n\n` +
-            `¿Continuar con la eliminación?`
-        );
-        if (!segundaConfirmacion) return;
-
-        try {
-            const resultado = await apiService.registrarBaja(itemData.serie, {
-                fecha_baja: new Date().toISOString().split('T')[0],
-                equipo_reemplazo: '',
-                eliminacion_permanente: true
-            });
-            console.log('✅ Equipo eliminado:', resultado);
-            await cargarEquiposDesdeAPI();
-            alert('✅ Equipo eliminado permanentemente');
-        } catch (error) {
-            console.error('❌ Error al eliminar:', error);
-            alert('❌ Error al eliminar el equipo: ' + error.message);
+        localStorage.setItem('equipos_pendientes_completar', JSON.stringify(nuevosPendientes));
+        console.log('✅ Limpiado de localStorage');
+        
+        // ✅ LUEGO: Eliminar PERMANENTEMENTE de la BD
+        const resultado = await apiService.eliminarEquipoPermanentemente(itemData.serie);
+        
+        console.log('✅ Equipo eliminado permanentemente:', resultado);
+        
+        // Disparar evento para notificar a otras páginas
+        const event = new CustomEvent('equipoEliminadoPermanentemente', { 
+            detail: { 
+                serie: itemData.serie,
+                resultado 
+            }
+        });
+        window.dispatchEvent(event);
+        
+        // Recargar datos
+        await cargarEquiposDesdeAPI(true);
+        
+        alert('✅ ' + (resultado.message || 'Equipo eliminado permanentemente de la base de datos'));
+        
+    } catch (error) {
+        console.error('❌ Error al eliminar permanentemente:', error);
+        
+        let mensajeError = 'Error al eliminar el equipo: ';
+        if (error.response?.status === 403) {
+            mensajeError += 'No tienes permisos para eliminar equipos. Solo la Desarrolladora puede realizar esta acción.';
+        } else if (error.response?.status === 404) {
+            mensajeError += 'El equipo no fue encontrado en la base de datos.';
+        } else if (error.response?.status === 500) {
+            mensajeError += 'Error del servidor. Verifica que el backend tenga el endpoint /eliminar implementado.';
+        } else if (error.message) {
+            mensajeError += error.message;
         }
-    };
+        
+        alert('❌ ' + mensajeError);
+    }
+};
+
+
+
+
 
 //-------------------------------------------------------------------------------------------------------------    
 
@@ -456,70 +613,45 @@ const handleCerrarModal = () => {
 //-------------------------------------------------------------------------------------------------------------
 
 const handleGuardarEquipo = async (equipoActualizado) => {
-    try {
-        console.log('💾 Guardando equipo actualizado:', equipoActualizado);
-        
-        if (!equipoActualizado.serie) {
-            throw new Error('No se puede actualizar equipo sin serie');
-        }
-        
-        // ✅ 1. Buscar el equipo original para datos no editados
-        const equipoOriginal = equipos.find(e => e.serie === equipoActualizado.serie);
-        
-        // ✅ 2. Combinar datos: mantener originales y sobreescribir con actualizados
-        const datosCompletos = {
-            // Primero, todos los datos originales
-            ...equipoOriginal,
-            
-            // Luego, sobreescribir con los actualizados
-            ...equipoActualizado,
-            
-            // ✅ 3. Campos especiales que siempre deben sincronizarse
-            serie: equipoActualizado.serie,
-            tipo_equipo: equipoActualizado.tipo_equipo || equipoOriginal?.tipo_equipo,
-            
-            // ✅ 4. Sincronizar ubicación entre tablas
-            ubicacion: equipoActualizado.ubicacion || equipoActualizado.ubicacion_general || equipoOriginal?.ubicacion,
-            ubicacion_general: equipoActualizado.ubicacion_general || equipoActualizado.ubicacion || equipoOriginal?.ubicacion_general,
-            
-            // ✅ 5. Sincronizar responsable entre tablas
-            responsable: equipoActualizado.responsable || equipoActualizado.nombre_responsable || equipoOriginal?.responsable,
-            nombre_responsable: equipoActualizado.nombre_responsable || equipoActualizado.responsable || equipoOriginal?.nombre_responsable
-        };
-        
-        // ✅ 6. Limpiar datos (convertir undefined/null a string vacío)
-        Object.keys(datosCompletos).forEach(key => {
-            if (datosCompletos[key] === undefined || datosCompletos[key] === null) {
-                datosCompletos[key] = '';
-            }
-        });
-        
-        console.log('📤 Enviando datos completos:', {
-            serie: datosCompletos.serie,
-            campos: Object.keys(datosCompletos).length,
-            datos: datosCompletos
-        });
-        
-        // ✅ 7. Enviar al backend
-        const resultado = await apiService.actualizarEquipo(
-            equipoActualizado.serie, 
-            datosCompletos
-        );
-        
-        console.log('✅ Equipo actualizado:', resultado);
-        
-        // Recargar datos
-        await cargarEquiposDesdeAPI();
-        
-        // Cerrar modal
-        handleCerrarModal();
-        
-        alert('✅ Equipo actualizado correctamente');
-        
-    } catch (error) {
-        console.error('❌ Error al guardar:', error);
-        alert('❌ Error al actualizar el equipo: ' + error.message);
+  try {
+    console.log('💾 Guardando equipo actualizado:', equipoActualizado);
+    
+    // ✅ SIMPLIFICADO: Solo manejar caso de edición exitosa
+    if (equipoActualizado.success && equipoActualizado.message?.includes('actualizado')) {
+      console.log('✅ Ya editado por editarEquipoUniversal');
+      
+      // Recargar datos
+      await cargarEquiposDesdeAPI();
+      
+      // Cerrar modal
+      handleCerrarModal();
+      
+      alert('✅ ' + equipoActualizado.message);
+      return;
     }
+    
+    // ✅ Si llegamos aquí, es una edición manual que necesita procesarse
+    if (!equipoActualizado.serie) {
+      throw new Error('No se puede actualizar equipo sin serie');
+    }
+    
+    // Usar la función de edición universal
+    const resultado = await apiService.editarEquipoUniversal(equipoActualizado);
+    
+    console.log('✅ Equipo actualizado:', resultado);
+    
+    // Recargar datos
+    await cargarEquiposDesdeAPI();
+    
+    // Cerrar modal
+    handleCerrarModal();
+    
+    alert('✅ Equipo actualizado correctamente');
+    
+  } catch (error) {
+    console.error('❌ Error actualizando equipo:', error);
+    alert('❌ Error al actualizar el equipo: ' + error.message);
+  }
 };
 
 //-------------------------------------------------------------------------------------------------------------
@@ -1208,8 +1340,8 @@ const exportarComoCSV = () => {
                                                             <ActionMenu 
                                                                 onView={handleViewEquipo}
                                                                 onEdit={handleEditEquipo}
-                                                                onPrint={handlePrintEquipo}
-                                                                onDelete={handleDeleteEquipo}
+                                                                onPrint={handleDarDeBaja}          // ← CAMBIADO AQUÍ
+                                                                onDelete={handleEliminarPermanentemente}  // ← CAMBIADO AQUÍ
                                                                 itemId={equipo.serie}  
                                                                 itemData={equipo}
                                                             />

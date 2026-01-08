@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { obtenerEstructura, normalizarCampoEquipo } from '../config/estructurasEquipos';
 import './VistaGestion.css';
+import { editarEquipoUniversal } from "../../../../services/apiService";
 
-const VistaGestion = ({ equipo, onGuardar, onCancelar }) => {
+const VistaGestion = ({ equipo, onCancelar }) => {
   const [formData, setFormData] = useState({});
   const [estructura, setEstructura] = useState(null);
   const [imagenPreview, setImagenPreview] = useState(null);
@@ -146,119 +147,53 @@ const transformarDatosParaBackend = (datosFrontend) => {
 //-----------------------------------------------------------------------------------------------
 
 
+// REEMPLAZAR la función handleSubmit en VistaGestion.jsx con esta versión corregida:
 const handleSubmit = async (e) => {
   e.preventDefault();
-  console.log('💾 Iniciando guardado de cambios...');
+  console.log('💾 Iniciando guardado de cambios (EDICIÓN)...');
   
-  if (cargando) {
-    console.log('⏳ Ya se está guardando, espera...');
-    return;
-  }
-  
+  if (cargando) return;
   setCargando(true);
   
   try {
     console.log('📋 Datos del formulario (formData):', formData);
-    console.log('🔍 DEBUG: Contenido de formData:');
-    Object.keys(formData).forEach(key => {
-    console.log(`   ${key}: ${formData[key]}`);
-    });
     
-    // 1. Asegurar que todos los campos del formulario estén en formData
+    // 1. Recolectar TODOS los campos del formulario
     const todosLosCampos = { ...formData };
     
-    // ✅ AGREGAR: Si hay campos que no están en formData pero sí en estructura
-    if (estructura) {
-      estructura.secciones.forEach(seccion => {
-        seccion.campos.forEach(campo => {
-          // Si el campo existe en el HTML pero no en formData, agregarlo
-          if (!(campo.nombre in todosLosCampos)) {
-            // Buscar el elemento en el DOM
-            const inputElement = document.querySelector(`[name="${campo.nombre}"]`);
-            if (inputElement) {
-              todosLosCampos[campo.nombre] = inputElement.value;
-            } else if (campo.tipo === 'textarea') {
-              const textareaElement = document.querySelector(`textarea[name="${campo.nombre}"]`);
-              if (textareaElement) {
-                todosLosCampos[campo.nombre] = textareaElement.value;
-              }
-            }
-          }
-        });
-      });
-    }
-    
-    console.log('📋 Todos los campos capturados:', todosLosCampos);
-    
-    // 2. Transformar datos para el backend
+    // 2. Transformar datos (tu función existente)
     const datosTransformados = transformarDatosParaBackend(todosLosCampos);
     
-    // 3. Validar datos mínimos
-    if (!datosTransformados.serie) {
-      throw new Error('El número de serie es obligatorio');
+    if (!datosTransformados.serie || !datosTransformados.tipo_equipo) {
+      throw new Error('Serie y tipo de equipo son obligatorios');
     }
     
-    // 4. Preparar datos finales
-    const datosFinales = { ...datosTransformados };
+    // LLAMAR AL NUEVO ENDPOINT
+    const resultado = await editarEquipoUniversal(datosTransformados);
     
-    // 5. Incluir también campos del equipo original
-    const equipoOriginal = equipo || {};
-    const camposVacios = [];
-    const camposImportantes = [
-      'serie', 'tipo_equipo', 'marca', 'modelo', 'ubicacion', 
-      'responsable', 'estado', 'placa', 'foto_url', 'ip',
-      'observaciones', 'novedad', 'usuario_red', 'sistema_operativo',
-      'office', 'ram', 'disco_duro', 'area_dependiente'
-    ];
+    console.log('✅ Equipo editado correctamente:', resultado);
     
-    // Agregar campos que existen en el equipo original pero no en datosFinales
-    camposImportantes.forEach(campo => {
-      if (!formData[campo]) {
-        camposVacios.push(campo);
+    // ✅ NUEVO: Disparar un evento personalizado para notificar a las páginas
+    const event = new CustomEvent('equipoActualizado', { 
+      detail: { 
+        serie: datosTransformados.serie,
+        tipo_equipo: datosTransformados.tipo_equipo,
+        resultado 
       }
     });
+    window.dispatchEvent(event);
     
-    // 6. Sincronizar campos críticos
-    if (camposVacios.length > 0) {
-      console.warn(`⚠️ Campos importantes vacíos: ${camposVacios.join(', ')}`);
+    // ✅ SOLUCIÓN: Mostrar mensaje y cerrar directamente
+    alert('✅ ' + (resultado.message || 'Equipo actualizado correctamente'));
+    
+    // ✅ Cerrar el modal
+    if (onCancelar) {
+      onCancelar();
     }
-
-    if (datosFinales.responsable && !datosFinales.nombre_responsable) {
-      datosFinales.nombre_responsable = datosFinales.responsable;
-    }
-    if (datosFinales.nombre_responsable && !datosFinales.responsable) {
-      datosFinales.responsable = datosFinales.nombre_responsable;
-    }
-    
-    if (datosFinales.ubicacion && !datosFinales.ubicacion_general) {
-      datosFinales.ubicacion_general = datosFinales.ubicacion;
-    }
-    if (datosFinales.ubicacion_general && !datosFinales.ubicacion) {
-      datosFinales.ubicacion = datosFinales.ubicacion_general;
-    }
-    
-    // 7. Convertir undefined/null a string vacío
-    Object.keys(datosFinales).forEach(key => {
-      const valor = datosFinales[key];
-      if (valor === undefined || valor === null) {
-        datosFinales[key] = '';
-      }
-    });
-    
-    console.log('📤 Datos FINALES para enviar al backend:', {
-      cantidadCampos: Object.keys(datosFinales).length,
-      primeros10Campos: Object.keys(datosFinales).slice(0, 10),
-      datos: datosFinales
-    });
-    
-    // 8. Llamar a onGuardar (pasando por ModalEmergente)
-    await onGuardar(datosFinales);
-    
-    console.log('✅ Datos enviados correctamente');
     
   } catch (error) {
-    console.error('❌ Error en handleSubmit:', error);
-    alert(`Error al guardar cambios: ${error.message}`);
+    console.error('❌ Error en edición:', error);
+    alert(`❌ Error: ${error.message}`);
   } finally {
     setCargando(false);
   }

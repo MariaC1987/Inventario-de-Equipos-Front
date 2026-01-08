@@ -7,37 +7,47 @@ const ModalEmergente = ({
   isOpen, 
   onClose, 
   equipo, 
-  modo, // 'ver' o 'gestionar'
-  onGuardar 
+  modo, // 'ver' o 'gestionar' 
 }) => {
   if (!isOpen) return null;
 
   // Función intermedia para manejar el guardado
-  const manejarGuardado = async (datosActualizados) => {
-    console.log('📦 ModalEmergente: Datos recibidos de VistaGestion:', datosActualizados);
-    
-    try {
-      // Verificar que tenemos datos válidos
-      if (!datosActualizados || !datosActualizados.serie) {
-        console.error('❌ Datos inválidos recibidos:', datosActualizados);
-        alert('Error: Datos inválidos para guardar');
-        return;
-      }
+const manejarGuardado = async (datosActualizados) => {
+  console.log('📦 ModalEmergente: Datos recibidos de VistaGestion:', datosActualizados);
+  
+  try {
+    // ✅ VERIFICACIÓN CRÍTICA: Si ya fue editado exitosamente por editarEquipoUniversal
+    if (datosActualizados.success && datosActualizados.message?.includes('actualizado')) {
+      console.log('✅ Ya editado por editarEquipoUniversal, solo cerrar modal');
       
-      console.log('🔄 ModalEmergente: Llamando a onGuardar...');
+      // Mostrar mensaje de éxito
+      alert(datosActualizados.message || '✅ Equipo actualizado correctamente');
       
-      // Llamar a la función onGuardar proporcionada por el padre
-      await onGuardar(datosActualizados);
-      
-      // Cerrar modal después de guardar exitosamente
+      // Cerrar modal directamente
       onClose();
-      
-    } catch (error) {
-      console.error('❌ ModalEmergente: Error en manejarGuardado:', error);
-      // No cerramos el modal si hay error, para que el usuario pueda corregir
-      alert(`Error al guardar: ${error.message}`);
+      return; // ¡NO llamar a onGuardar!
     }
-  };
+    
+    // Verificar que tenemos datos válidos
+    if (!datosActualizados || !datosActualizados.serie) {
+      console.error('❌ Datos inválidos recibidos:', datosActualizados);
+      alert('Error: Datos inválidos para guardar');
+      return;
+    }
+    
+    console.log('🔄 ModalEmergente: Llamando a onGuardar del padre...');
+    
+    // Solo llamar a onGuardar si NO viene de una edición ya completada
+    await onGuardar(datosActualizados);
+    
+    // Cerrar modal después de guardar exitosamente
+    onClose();
+    
+  } catch (error) {
+    console.error('❌ ModalEmergente: Error en manejarGuardado:', error);
+    alert(`Error al guardar: ${error.message}`);
+  }
+};
 
   return (
     <div className="modal-overlay-estatico" onClick={onClose}>
