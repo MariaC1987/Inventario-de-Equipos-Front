@@ -491,34 +491,80 @@ export const registrarEquipoCompleto = async (data) => {
 
 // ----------------------------------------------------------------------
 
-// ✅ FUNCIÓN 1: Dar de baja (para todos los usuarios)
+// ✅ CORREGIDO: Dar de baja (para TODOS los usuarios)
 export const darDeBajaEquipo = async (serie, data) => {
     try {
         console.log(`📉 Dando de baja equipo ${serie}:`, data);
+        
+        // Validar datos requeridos
+        if (!data.fecha_baja) {
+            throw new Error('Se requiere fecha de baja');
+        }
+        
         const response = await axios.post(
             `${API_URL}/equipos/${serie}/baja`, 
-            data
+            data,
+            {
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            }
         );
+        
         console.log('✅ Equipo dado de baja:', response.data);
         return response.data;
+        
     } catch (error) {
         console.error(`❌ Error dando de baja equipo ${serie}:`, error);
-        throw error;
+        
+        let mensajeError = 'Error al dar de baja: ';
+        if (error.response?.data?.error) {
+            mensajeError += error.response.data.error;
+        } else if (error.message) {
+            mensajeError += error.message;
+        }
+        
+        throw new Error(mensajeError);
     }
 };
 
-// ✅ FUNCIÓN 2: Eliminar permanentemente (solo Desarrollador)
+// ✅ CORREGIDO: Eliminar permanentemente (solo Desarrollador)
 export const eliminarEquipoPermanentemente = async (serie) => {
     try {
         console.log(`🗑️ Eliminando PERMANENTEMENTE equipo ${serie}`);
+        
+        // ✅ Verificar que sea desarrolladora (frontend)
+        const userData = sessionStorage.getItem('user');
+        if (userData) {
+            const user = JSON.parse(userData);
+            if (user.user?.rol !== 'Desarrolladora') {
+                throw new Error('Solo la Desarrolladora puede eliminar equipos permanentemente');
+            }
+        }
+        
         const response = await axios.delete(
-            `${API_URL}/equipos/${serie}/eliminar`
+            `${API_URL}/equipos/${serie}/eliminar`,
+            {
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            }
         );
+        
         console.log('✅ Equipo eliminado permanentemente:', response.data);
         return response.data;
+        
     } catch (error) {
         console.error(`❌ Error eliminando equipo ${serie} permanentemente:`, error);
-        throw error;
+        
+        let mensajeError = 'Error al eliminar: ';
+        if (error.response?.data?.error) {
+            mensajeError += error.response.data.error;
+        } else if (error.message) {
+            mensajeError += error.message;
+        }
+        
+        throw new Error(mensajeError);
     }
 };
 
