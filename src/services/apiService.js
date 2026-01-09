@@ -501,9 +501,16 @@ export const darDeBajaEquipo = async (serie, data) => {
             throw new Error('Se requiere fecha de baja');
         }
         
+        // Datos completos para enviar
+        const datosCompletos = {
+            fecha_baja: data.fecha_baja,
+            equipo_reemplazo: data.equipo_reemplazo || "",
+            motivo_baja: data.motivo_baja || "Baja registrada"
+        };
+        
         const response = await axios.post(
             `${API_URL}/equipos/${serie}/baja`, 
-            data,
+            datosCompletos,
             {
                 headers: {
                     'Content-Type': 'application/json'
@@ -527,6 +534,8 @@ export const darDeBajaEquipo = async (serie, data) => {
         throw new Error(mensajeError);
     }
 };
+
+
 
 // ✅ CORREGIDO: Eliminar permanentemente (solo Desarrollador)
 export const eliminarEquipoPermanentemente = async (serie) => {
@@ -571,6 +580,109 @@ export const eliminarEquipoPermanentemente = async (serie) => {
 // ⚠️ MANTÉN la función original registrarbaja por compatibilidad (o elimínala si no se usa)
 export const registrarBaja = darDeBajaEquipo; // Para compatibilidad con código existente
 
+
+// ----------------------------------------------------------------------
+
+// ✅ FUNCIONES PARA EQUIPOS DE BAJA
+
+export const restaurarEquipoDeBaja = async (serie) => {
+    try {
+        console.log(`🔄 Restaurando equipo de baja: ${serie}`);
+        
+        const response = await axios.post(
+            `${API_URL}/equipos-baja/restaurar`,
+            { serie },
+            {
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            }
+        );
+        
+        console.log('✅ Equipo restaurado:', response.data);
+        return response.data;
+        
+    } catch (error) {
+        console.error(`❌ Error restaurando equipo ${serie}:`, error);
+        
+        let mensajeError = 'Error al restaurar equipo: ';
+        if (error.response?.data?.error) {
+            mensajeError += error.response.data.error;
+        } else if (error.message) {
+            mensajeError += error.message;
+        }
+        
+        throw new Error(mensajeError);
+    }
+};
+
+export const asignarReemplazoEquipoBaja = async (serieBaja, serieReemplazo) => {
+    try {
+        console.log(`🔄 Asignando reemplazo: ${serieReemplazo} a ${serieBaja}`);
+        
+        const response = await axios.post(
+            `${API_URL}/equipos-baja/asignar-reemplazo`,
+            { 
+                serie_baja: serieBaja,
+                serie_reemplazo: serieReemplazo
+            },
+            {
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            }
+        );
+        
+        console.log('✅ Reemplazo asignado:', response.data);
+        return response.data;
+        
+    } catch (error) {
+        console.error(`❌ Error asignando reemplazo:`, error);
+        
+        let mensajeError = 'Error al asignar reemplazo: ';
+        if (error.response?.data?.error) {
+            mensajeError += error.response.data.error;
+        } else if (error.message) {
+            mensajeError += error.message;
+        }
+        
+        throw new Error(mensajeError);
+    }
+};
+
+export const actualizarEquipoBaja = async (serie, datos) => {
+    try {
+        console.log(`📝 Actualizando equipo de baja ${serie}:`, datos);
+        
+        const response = await axios.put(
+            `${API_URL}/equipos-baja/actualizar`,
+            { 
+                serie,
+                ...datos
+            },
+            {
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            }
+        );
+        
+        console.log('✅ Equipo de baja actualizado:', response.data);
+        return response.data;
+        
+    } catch (error) {
+        console.error(`❌ Error actualizando equipo de baja:`, error);
+        
+        let mensajeError = 'Error al actualizar equipo: ';
+        if (error.response?.data?.error) {
+            mensajeError += error.response.data.error;
+        } else if (error.message) {
+            mensajeError += error.message;
+        }
+        
+        throw new Error(mensajeError);
+    }
+};
 
 // ----------------------------------------------------------------------
 
@@ -961,7 +1073,7 @@ export const listarEquiposBaja = async () => {
     try {
         console.log('🔍 Obteniendo equipos de baja desde API...');
         
-        // Intentar endpoint específico
+        // ✅ USAR EL ENDPOINT ESPECÍFICO QUE CREAMOS
         const response = await axios.get(API_URL + '/equipos-baja');
         
         console.log('📦 Respuesta de equipos-baja:', response.data);
@@ -974,6 +1086,15 @@ export const listarEquiposBaja = async () => {
         } else if (response.data && Array.isArray(response.data.equipos)) {
             equipos = response.data.equipos;
             console.log(`✅ Equipos de baja de estructura 'equipos': ${equipos.length}`);
+        } else if (response.data && typeof response.data === 'object') {
+            // Intentar encontrar el array
+            const keys = Object.keys(response.data);
+            for (const key of keys) {
+                if (Array.isArray(response.data[key])) {
+                    equipos = response.data[key];
+                    break;
+                }
+            }
         }
         
         // Normalizar los datos para consistencia
@@ -988,7 +1109,7 @@ export const listarEquiposBaja = async () => {
                 ubicacion_anterior: equipo.ubicacion_anterior || equipo.Ubicacion_Anterior || equipo.ubicacion || 'UBICACIÓN NO ESPECIFICADA',
                 responsable: equipo.responsable || equipo.Responsable || 'NO ASIGNADO',
                 fecha_baja: equipo.fecha_baja || equipo.Fecha_Baja || null,
-                estado_baja: equipo.estado_baja || 'Baja total',
+                estado_baja: 'Baja total', // Por defecto, ya que están en baja
                 motivo_baja: equipo.motivo_baja || equipo.Motivo_Baja || '',
                 equipo_reemplazo: equipo.equipo_reemplazo || equipo.Equipo_Reemplazo || null,
                 estado: 'BAJA',
@@ -1004,17 +1125,14 @@ export const listarEquiposBaja = async () => {
     } catch (error) {
         console.error('❌ Error obteniendo equipos de baja:', error);
         
-        // Si el endpoint no existe (404), intentar obtener de otra manera
+        // Si el endpoint no existe, intentar obtener desde /equipos filtrados
         if (error.response?.status === 404) {
             console.log('⚠️ Endpoint /equipos-baja no encontrado. Intentando obtener desde /equipos...');
             
             try {
-                // Obtener todos los equipos y filtrar
                 const todosEquipos = await obtenerTodosLosEquipos();
                 const equiposBaja = todosEquipos.filter(equipo => 
-                    equipo.estado === 'BAJA' || 
-                    equipo.estado === 'INACTIVO' ||
-                    equipo.fecha_baja
+                    equipo.estado === 'BAJA'
                 );
                 
                 console.log(`✅ ${equiposBaja.length} equipos de baja encontrados por filtrado`);
@@ -1027,36 +1145,11 @@ export const listarEquiposBaja = async () => {
         
         // Datos de ejemplo para desarrollo
         console.log('🔄 Usando datos de ejemplo para desarrollo...');
-        return [
-            {
-                serie: 'BAJA-DEMO-001',
-                tipo_equipo: 'PC',
-                marca: 'DELL',
-                modelo: 'OptiPlex 7010',
-                ubicacion_anterior: 'Oficina Administrativa',
-                fecha_baja: '2024-01-15',
-                estado_baja: 'Baja total',
-                motivo_baja: 'Equipo obsoleto',
-                equipo_reemplazo: null,
-                estado: 'BAJA',
-                responsable: 'Usuario Anterior'
-            },
-            {
-                serie: 'BAJA-DEMO-002',
-                tipo_equipo: 'IMPRESORA',
-                marca: 'HP',
-                modelo: 'LaserJet Pro',
-                ubicacion_anterior: 'Recepción',
-                fecha_baja: '2024-02-20',
-                estado_baja: 'Pendiente por baja',
-                motivo_baja: '',
-                equipo_reemplazo: 'IMP-2024-001',
-                estado: 'BAJA',
-                responsable: 'Usuario Demo'
-            }
-        ];
+        return [];
     }
 };
+
+
 // Función auxiliar para normalizar equipos de baja
 const normalizarEquipoBaja = (equipo) => {
     return {
@@ -1793,12 +1886,21 @@ const apiService = {
     registrarEquipoRapido,
     registrarEquipoCompleto,
     
+    // Equipos - EDICIÓN UNIVERSAL
+
     editarEquipoUniversal,
     registrarEquipoUniversal,
+
+    // Dar de baja / eliminar
 
     darDeBajaEquipo,          // ✅ NUEVA: Para dar de baja
     eliminarEquipoPermanentemente, // ✅ NUEVA: Para eliminar permanentemente
     registrarBaja: darDeBajaEquipo, // ✅ MANTENER compatibilidad
+    restaurarEquipoDeBaja,
+    asignarReemplazoEquipoBaja,
+    actualizarEquipoBaja,
+
+    // Equipos - IMÁGENES
 
     subirImagen,
     subirMultiplesImagenes,

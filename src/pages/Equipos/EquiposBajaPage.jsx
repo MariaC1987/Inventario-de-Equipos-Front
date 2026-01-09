@@ -133,44 +133,37 @@ const EquiposBajaPage = () => {
             setIsOpen(false);
         };
 
+// ------- ACCIÓN MEJORADA: Quitar de baja (restaurar) -------
+
         // ✅ FUNCIÓN MEJORADA: Restaurar equipo usando API REAL
-        const handleQuitarBaja = async () => {
-            const confirmar = window.confirm(
-                `¿Estás seguro de que quieres restaurar este equipo?\n\n` +
-                `Equipo: ${itemData.tipo_equipo || 'N/A'}\n` +
-                `Serial: ${itemData.serie || 'N/A'}\n\n` +
-                `El equipo volverá a aparecer en las páginas principales.`
-            );
+    const handleQuitarBaja = async () => {
+    const confirmar = window.confirm(
+        `¿Estás seguro de que quieres restaurar este equipo?\n\n` +
+        `Equipo: ${itemData.tipo_equipo || 'N/A'}\n` +
+        `Serial: ${itemData.serie || 'N/A'}\n\n` +
+        `El equipo volverá a aparecer en las páginas principales.`
+    );
 
-            if (!confirmar) return;
+    if (!confirmar) return;
 
-            try {
-                // ✅ USAR LA API REAL PARA RESTAURAR EQUIPO
-                // Nota: Necesitarías implementar un endpoint para restaurar equipos
-                // Por ahora, usamos una actualización que cambie el estado a ACTIVO
-                const resultado = await apiService.actualizarEquipo(
-                    itemData.serie,
-                    {
-                        estado: 'ACTIVO',
-                        fecha_baja: null,
-                        equipo_reemplazo: null
-                    }
-                );
+    try {
+        // ✅ USAR LA NUEVA FUNCIÓN API
+        const resultado = await apiService.restaurarEquipoDeBaja(itemData.serie);
 
-                console.log('✅ Equipo restaurado via API:', resultado);
-                
-                // Recargar las listas
-                await cargarEquiposBajaDesdeAPI();
-                await cargarEquiposActivosDesdeAPI();
-                
-                setIsOpen(false);
-                alert('✅ Equipo restaurado correctamente. Volverá a aparecer en las páginas principales.');
+        console.log('✅ Equipo restaurado via API:', resultado);
+        
+        // Recargar las listas
+        await cargarEquiposBajaDesdeAPI();
+        await cargarEquiposActivosDesdeAPI();
+        
+        setIsOpen(false);
+        alert('✅ Equipo restaurado correctamente. Volverá a aparecer en las páginas principales.');
 
-            } catch (error) {
-                console.error('❌ Error restaurando equipo:', error);
-                alert('❌ Error al restaurar el equipo: ' + error.message);
-            }
-        };
+    } catch (error) {
+        console.error('❌ Error restaurando equipo:', error);
+        alert('❌ Error al restaurar el equipo: ' + error.message);
+    }
+};
 
         return (
             <div className="action-menu-container" ref={menuRef}>
@@ -254,45 +247,45 @@ const EquiposBajaPage = () => {
         // Obtener tipos únicos para el filtro
         const tiposUnicos = [...new Set(equiposDisponibles.map(e => e.tipo_equipo))].sort();
 
+// ------- FUNCIÓN MEJORADA: Asignar reemplazo -------
+
         // ✅ FUNCIÓN MEJORADA: Guardar reemplazo usando API REAL
         const handleGuardarReemplazo = async () => {
-            if (!equipoSeleccionado) {
-                alert('Por favor selecciona un equipo reemplazante');
-                return;
-            }
+    if (!equipoSeleccionado) {
+        alert('Por favor selecciona un equipo reemplazante');
+        return;
+    }
 
-            try {
-                setGuardando(true);
-                
-                const equipoSeleccionadoData = equiposDisponibles.find(e => e.serie === equipoSeleccionado);
-                
-                // ✅ USAR LA API REAL PARA ACTUALIZAR EL REEMPLAZO
-                const resultado = await apiService.actualizarEquipo(
-                    equipo.serie,
-                    {
-                        equipo_reemplazo: equipoSeleccionado,
-                        // También podemos actualizar otros campos si es necesario
-                    }
-                );
+    try {
+        setGuardando(true);
+        
+        // ✅ USAR LA NUEVA FUNCIÓN API
+        const resultado = await apiService.asignarReemplazoEquipoBaja(
+            equipo.serie,
+            equipoSeleccionado
+        );
 
-                console.log('✅ Reemplazo asignado via API:', resultado);
-                
-                // Recargar la lista de equipos de baja
-                await cargarEquiposBajaDesdeAPI();
-                
-                onClose();
-                setEquipoSeleccionado('');
-                setFiltroBusqueda('');
-                setFiltroTipo('');
-                alert('✅ Reemplazo asignado correctamente');
-                
-            } catch (error) {
-                console.error('❌ Error asignando reemplazo:', error);
-                alert('❌ Error al asignar el reemplazo: ' + error.message);
-            } finally {
-                setGuardando(false);
-            }
-        };
+        console.log('✅ Reemplazo asignado via API:', resultado);
+        
+        // Recargar la lista de equipos de baja
+        await cargarEquiposBajaDesdeAPI();
+        
+        onClose();
+        setEquipoSeleccionado('');
+        setFiltroBusqueda('');
+        setFiltroTipo('');
+        alert('✅ Reemplazo asignado correctamente');
+        
+    } catch (error) {
+        console.error('❌ Error asignando reemplazo:', error);
+        alert('❌ Error al asignar el reemplazo: ' + error.message);
+    } finally {
+        setGuardando(false);
+    }
+};
+
+
+
 
         // Función para obtener badge de tipo
         const getBadgeTipo = (tipoEquipo) => {
@@ -472,47 +465,51 @@ const EquiposBajaPage = () => {
             setMotivo(equipo.motivo_baja || '');
         }, [equipo]);
 
+
+
         // ✅ FUNCIÓN MEJORADA: Guardar estado usando API REAL
         const handleGuardarEstado = async () => {
-            if (!nuevoEstado) {
-                alert('Por favor selecciona un estado');
-                return;
-            }
+    if (!nuevoEstado) {
+        alert('Por favor selecciona un estado');
+        return;
+    }
 
-            if (nuevoEstado === 'Baja total' && !motivo.trim()) {
-                alert('Por favor ingresa el motivo de la baja total');
-                return;
-            }
+    if (nuevoEstado === 'Baja total' && !motivo.trim()) {
+        alert('Por favor ingresa el motivo de la baja total');
+        return;
+    }
 
-            try {
-                setGuardando(true);
+    try {
+        setGuardando(true);
 
-                // ✅ USAR LA API REAL PARA ACTUALIZAR EL ESTADO
-                const resultado = await apiService.actualizarEquipo(
-                    equipo.serie,
-                    {
-                        estado_baja: nuevoEstado,
-                        motivo_baja: motivo
-                    }
-                );
-
-                console.log('✅ Estado actualizado via API:', resultado);
-                
-                // Recargar la lista de equipos de baja
-                await cargarEquiposBajaDesdeAPI();
-                
-                onClose();
-                setNuevoEstado('');
-                setMotivo('');
-                alert(`✅ Estado actualizado a: ${nuevoEstado}`);
-                
-            } catch (error) {
-                console.error('❌ Error actualizando estado:', error);
-                alert('❌ Error al actualizar el estado: ' + error.message);
-            } finally {
-                setGuardando(false);
-            }
+        // ✅ USAR LA NUEVA FUNCIÓN API (actualizar observaciones en tabla específica)
+        // Para "estado_baja" y "motivo_baja", los guardamos en observaciones
+        const datosActualizacion = {
+            observaciones: `[${nuevoEstado}] ${motivo ? 'Motivo: ' + motivo : ''}`
         };
+        
+        const resultado = await apiService.actualizarEquipoBaja(equipo.serie, datosActualizacion);
+
+        console.log('✅ Estado actualizado via API:', resultado);
+        
+        // Recargar la lista de equipos de baja
+        await cargarEquiposBajaDesdeAPI();
+        
+        onClose();
+        setNuevoEstado('');
+        setMotivo('');
+        alert(`✅ Información actualizada: ${nuevoEstado}`);
+        
+    } catch (error) {
+        console.error('❌ Error actualizando estado:', error);
+        alert('❌ Error al actualizar la información: ' + error.message);
+    } finally {
+        setGuardando(false);
+    }
+};
+
+
+
 
         return (
             <div className="baja-modal-overlay" onClick={onClose}>
