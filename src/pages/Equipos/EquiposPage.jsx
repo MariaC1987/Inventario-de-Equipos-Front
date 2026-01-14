@@ -591,7 +591,7 @@ const handleEditEquipo = (itemId, itemData) => {
     ubicacion: equipoParaEditar.ubicacion || itemData.ubicacion || '',
     responsable: equipoParaEditar.responsable || itemData.responsable || '',
     estado: equipoParaEditar.estado || 'ACTIVO',
-    foto_url: equipoParaEditar.foto_url || null,
+    
     // Campos específicos de la estructura
     ...equipoParaEditar
   };
@@ -697,9 +697,52 @@ const handleAgregarEquipo = async (nuevoEquipo) => {
         return urlPattern.test(fotoUrl) || fotoUrl.startsWith('/') || fotoUrl.startsWith('http') || fotoUrl.startsWith('blob:');
     };
 
-    const handleFotosSubidas = async (fotosSubidas) => {
-        console.log('Fotos subidas:', fotosSubidas);
-    };
+
+
+
+const handleFotosSubidas = async (fotosSubidas) => {
+    console.log('✅ Fotos subidas exitosamente:', fotosSubidas);
+    
+    // ✅ 1. ACTUALIZAR LOS EQUIPOS CON LAS NUEVAS FOTOS
+    const equiposActualizados = [...equiposSeleccionados];
+    
+    fotosSubidas.forEach(fotoSubida => {
+        if (fotoSubida.url) {
+            // Buscar equipo por ID o serie
+            const equipoIndex = equiposActualizados.findIndex(equipo => 
+                equipo.serie === fotoSubida.equipoId || 
+                equipo.id === fotoSubida.equipoId
+            );
+            
+            if (equipoIndex !== -1) {
+                equiposActualizados[equipoIndex].foto_url = fotoSubida.url;
+                console.log(`🔄 Equipo ${fotoSubida.equipoId} actualizado con nueva foto`);
+            }
+        }
+    });
+    
+    // ✅ 2. ACTUALIZAR EL ESTADO
+    setEquiposSeleccionados(equiposActualizados);
+    
+    // ✅ 3. CERRAR MODAL DE SUBIR FOTOS (ya debería estar cerrado)
+    setShowModalSubirFotos(false);
+    
+    // ✅ 4. ESPERAR Y MOSTRAR FORMULARIO - ESTO ES CRÍTICO
+    console.log('📋 Mostrando formulario después de subir fotos');
+    
+    // ❌ VERIFICA: ¿Está configurando el estado correctamente?
+    setTimeout(() => {
+        console.log('🎯 Abriendo ModalOpciones en 300ms...');
+        console.log('   equiposSeleccionados:', equiposActualizados.length);
+        console.log('   showModalOpciones se establecerá a: true');
+        
+        // ✅ FORZAR LA ACTUALIZACIÓN
+        setShowModalOpciones(true);
+    }, 300);
+};
+
+
+
 
     const imprimirActaFinalConEquipos = async (equiposParaImprimir, conImagenes = true) => {
         try {
@@ -718,9 +761,69 @@ const handleAgregarEquipo = async (nuevoEquipo) => {
         }
     };
 
-    const imprimirActaFinal = async (conImagenes = true) => {
-        await imprimirActaFinalConEquipos(equiposSeleccionados, conImagenes);
-    };
+//-------------------------------------------------------------------------------------------------------------
+
+const imprimirActaFinal = async (conImagenes = true) => {
+    try {
+        console.log('🖨️ === INICIANDO PROCESO DE IMPRESIÓN ===');
+        console.log(`📊 ${equiposSeleccionados.length} equipos seleccionados`);
+        
+        // ✅ PREPARAR LOS EQUIPOS
+        const equiposProcesados = equiposSeleccionados.map(equipo => {
+            return {
+                ...equipo,
+                tipo_equipo: equipo.tipo_equipo || 'PC',
+                serie: equipo.serie || 'N/A',
+                marca: equipo.marca || 'N/A',
+                modelo: equipo.modelo || 'N/A',
+                responsable: equipo.responsable || 'Sin asignar',
+                ubicacion: equipo.ubicacion || 'Sin ubicación',
+                foto_url: equipo.foto_url || null,
+                estado: equipo.estado || 'BUENO',
+                placa: equipo.placa || `PLACA-${equipo.serie || 'N/A'}`
+            };
+        });
+        
+        console.log('✅ Equipos procesados para impresión:', equiposProcesados.length);
+        
+        if (conImagenes) {
+            console.log('📸 Modo: IMPRIMIR CON IMÁGENES');
+            
+            const equiposSinFoto = equiposProcesados.filter(equipo => {
+                const tieneFoto = equipo.foto_url && 
+                    equipo.foto_url !== '' && 
+                    equipo.foto_url !== 'null' && 
+                    equipo.foto_url !== null;
+                return !tieneFoto;
+            });
+            
+            console.log(`📊 ${equiposSinFoto.length} equipos sin foto de ${equiposProcesados.length} total`);
+            
+            // ✅ CRÍTICO: Solo mostrar ModalOpciones si hay equipos sin foto
+            if (equiposSinFoto.length > 0) {
+                console.log('⚠️ Hay equipos sin foto - Mostrando opciones');
+                setEquiposSeleccionados(equiposProcesados);
+                setShowModalOpciones(true);
+            } else {
+                console.log('✅ Todos tienen foto - Ir directamente al formulario');
+                // Ir directamente al formulario
+                setEquiposSeleccionados(equiposProcesados);
+                setShowModalOpciones(true);
+            }
+            
+        } else {
+            console.log('🖨️ Modo: IMPRIMIR SIN IMÁGENES');
+            // Para sin imágenes, usar la función existente
+            await imprimirActaFinalConEquipos(equiposProcesados, false);
+        }
+        
+    } catch (error) {
+        console.error('❌ Error en imprimirActaFinal:', error);
+        alert('Error al preparar la impresión: ' + error.message);
+    }
+};
+
+//-------------------------------------------------------------------------------------------------------------
 
     const handleImprimirClick = () => {
         if (equiposFiltrados.length === 0) {
@@ -738,21 +841,88 @@ const handleAgregarEquipo = async (nuevoEquipo) => {
         setIsGenerandoActa(false);
     };
 
-    const handleConfirmarSeleccion = (equiposSeleccionadosModal) => {
-        setEquiposSeleccionados(equiposSeleccionadosModal);
-        setShowModalSeleccion(false);
+const handleConfirmarSeleccion = (equiposSeleccionadosModal) => {
+    console.log('🔴🔴🔴 DEBUG handleConfirmarSeleccion INICIADO');
+    console.log('🔴 Equipos recibidos:', equiposSeleccionadosModal);
+    
+    if (!equiposSeleccionadosModal || equiposSeleccionadosModal.length === 0) {
+        alert('Por favor selecciona al menos un equipo para imprimir');
+        return;
+    }
+
+    // Verificar si hay equipos sin imagen
+    const equiposSinImagen = equiposSeleccionadosModal.filter(equipo => {
+        const tieneFoto = equipo.foto_url && 
+            equipo.foto_url !== '' && 
+            equipo.foto_url !== 'null' && 
+            equipo.foto_url !== null;
+        return !tieneFoto;
+    });
+
+    console.log('🔴 Total equipos:', equiposSeleccionadosModal.length);
+    console.log('🔴 Equipos sin imagen:', equiposSinImagen.length);
+
+    setEquiposSeleccionados(equiposSeleccionadosModal);
+    setShowModalSeleccion(false);
+    
+    // ✅ CRÍTICO: Si hay equipos sin imagen, mostrar modal de opciones
+    if (equiposSinImagen.length > 0) {
+        console.log('🔴 MOSTRANDO ModalOpciones (hay equipos sin imagen)');
         setShowModalOpciones(true);
-    };
+    } else {
+        // ✅ Si todos tienen imagen, mostrar FORMULARIO primero
+        console.log('🔴 TODOS tienen imagen - Mostrando formulario directo');
+        
+        // Forzar que se muestre el formulario
+        setTimeout(() => {
+            console.log('🔴 Abriendo ModalOpciones con modoFormularioDirecto=true');
+            setShowModalOpciones(true);
+        }, 100);
+    }
+};
 
-    const handleImprimirConImagenes = () => {
-        setShowModalOpciones(false);
-        imprimirActaFinal(true);
-    };
+//-------------------------------------------------------------------------------------------------------------
 
-    const handleImprimirSinImagenes = () => {
-        setShowModalOpciones(false);
-        imprimirActaFinal(false);
-    };
+// ✅ FUNCIÓN RESTAURADA: handleImprimirConImagenes
+const handleImprimirConImagenes = () => {
+    console.log('📸 Usuario eligió AGREGAR FOTOS faltantes');
+    
+    // Filtrar solo los equipos que NO tienen imagen
+    const equiposSinFoto = equiposSeleccionados.filter(equipo => {
+        const tieneFoto = equipo.foto_url && 
+            equipo.foto_url !== '' && 
+            equipo.foto_url !== 'null' && 
+            equipo.foto_url !== null;
+        return !tieneFoto;
+    });
+    
+    console.log('📋 Equipos que necesitan foto:', equiposSinFoto);
+    
+    // Cerrar modal de opciones
+    setShowModalOpciones(false);
+    
+    // ✅ CRÍTICO: Mostrar modal para SUBIR FOTOS
+    setEquiposParaSubirFotos(equiposSinFoto);
+    setShowModalSubirFotos(true);
+};
+
+// ✅ FUNCIÓN RESTAURADA: handleImprimirSinImagenes
+const handleImprimirSinImagenes = () => {
+    console.log('🖨️ Usuario eligió imprimir SIN IMÁGENES');
+    
+    // Cerrar modal de opciones
+    setShowModalOpciones(false);
+    
+    // Usar la función que recibe equipos directamente
+    imprimirActaFinalConEquipos(equiposSeleccionados, false);
+};
+
+
+
+
+
+
+//-------------------------------------------------------------------------------------------------------------
 
     const limpiarFiltros = () => {
         setFiltros({
@@ -1420,14 +1590,30 @@ const exportarComoCSV = () => {
                     onGuardar={handleAgregarEquipo} tipoEquipoSeleccionado={tipoSeleccionado}/>
                 <ModalSeleccionEquipos isOpen={showModalSeleccion} onClose={handleCancelarImpresion}
                     equipos={equiposFiltrados} onConfirm={handleConfirmarSeleccion}/>
-                <ModalOpcionesImpresion isOpen={showModalOpciones} onClose={handleCancelarImpresion}
-                    equipos={equiposSeleccionados} onImprimir={handleImprimirConImagenes}
+                <ModalOpcionesImpresion 
+                    isOpen={showModalOpciones} 
+                    onClose={handleCancelarImpresion}
+                    equipos={equiposSeleccionados} 
+                    onImprimir={handleImprimirConImagenes}
                     onContinuarSinImagen={handleImprimirSinImagenes}
-                    modoFormularioDirecto={equiposSeleccionados.length > 0 && equiposSeleccionados.every(equipo => 
-                        equipo.foto_url && equipo.foto_url !== '' && equipo.foto_url !== 'null' && equipo.foto_url !== null
-                    )}/>
-                <ModalSubirFotos isOpen={showModalSubirFotos} onClose={handleCancelarImpresion}
-                    equipos={equiposParaSubirFotos} onFotosSubidas={handleFotosSubidas}/>
+                    modoFormularioDirecto={
+                        equiposSeleccionados.length > 0 && 
+                        equiposSeleccionados.every(equipo => {
+                            const tieneFoto = equipo.foto_url && 
+                                equipo.foto_url !== '' && 
+                                equipo.foto_url !== 'null' && 
+                                equipo.foto_url !== null;
+                            return tieneFoto;
+                        })
+                    } 
+                />
+                {/* ✅ VERIFICA QUE ESTÉ BIEN CONECTADO */}
+<ModalSubirFotos
+    isOpen={showModalSubirFotos}
+    onClose={handleCancelarImpresion}
+    equipos={equiposParaSubirFotos}
+    onFotosSubidas={handleFotosSubidas}
+/>
 
                 {/* ✅ NUEVO MODAL PARA ESTADÍSTICAS */}
                 {modalEstadisticaAbierto && (

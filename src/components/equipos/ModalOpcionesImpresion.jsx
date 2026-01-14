@@ -11,10 +11,10 @@ const ModalOpcionesImpresion = ({
   modoFormularioDirecto = false
 }) => {
   
-  //console.log('🔵🔵🔵 ModalOpcionesImpresion RENDERIZADO');
-  //console.log('🔵 isOpen:', isOpen);
-  //console.log('🔵 modoFormularioDirecto:', modoFormularioDirecto);
-  //console.log('🔵 equipos length:', equipos.length);
+  console.log('🔵🔵🔵 ModalOpcionesImpresion RENDERIZADO');
+  console.log('🔵 isOpen:', isOpen);
+  console.log('🔵 modoFormularioDirecto:', modoFormularioDirecto);
+  console.log('🔵 equipos length:', equipos.length);
 
   const [opcionSeleccionada, setOpcionSeleccionada] = useState('');
   const [isGenerando, setIsGenerando] = useState(false);

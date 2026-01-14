@@ -142,7 +142,7 @@ export const estructurasEquipos = {
           { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
           { nombre: "activo", etiqueta: "Activo", tipo: "select", opciones: ["SI", "NO"] },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -215,7 +215,7 @@ export const estructurasEquipos = {
         campos: [
           { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -272,7 +272,7 @@ export const estructurasEquipos = {
         titulo: "📝 Información Adicional",
         campos: [
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -351,7 +351,7 @@ export const estructurasEquipos = {
         campos: [
           { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -418,7 +418,7 @@ export const estructurasEquipos = {
         campos: [
           { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -492,7 +492,7 @@ export const estructurasEquipos = {
         campos: [
           { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+ 
         ]
       }
     ]
@@ -535,7 +535,7 @@ export const estructurasEquipos = {
         titulo: "📝 Información Adicional",
         campos: [
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -587,7 +587,7 @@ export const estructurasEquipos = {
         titulo: "📝 Información Adicional",
         campos: [
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -635,7 +635,7 @@ export const estructurasEquipos = {
         campos: [
           { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -688,7 +688,7 @@ export const estructurasEquipos = {
         campos: [
           { nombre: "novedad", etiqueta: "Novedad", tipo: "select", opciones: ["🟢 ACTIVO","⚫ INACTIVO", "🟡 PENDIENTE", "🟣 MANTENIMENTO","🔴 BAJA"]},
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -735,7 +735,7 @@ export const estructurasEquipos = {
         titulo: "📝 Información Adicional",
         campos: [
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -782,7 +782,7 @@ export const estructurasEquipos = {
         titulo: "📝 Información Adicional",
         campos: [
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -829,7 +829,7 @@ export const estructurasEquipos = {
         titulo: "📝 Información Adicional",
         campos: [
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -883,7 +883,7 @@ export const estructurasEquipos = {
         titulo: "📝 Información Adicional",
         campos: [
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -948,7 +948,7 @@ export const estructurasEquipos = {
         titulo: "📝 Información Adicional",
         campos: [
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -1030,7 +1030,7 @@ export const estructurasEquipos = {
         campos: [
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
           { nombre: "novedad", etiqueta: "Novedad", tipo: "text" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]
@@ -1096,7 +1096,7 @@ export const estructurasEquipos = {
         titulo: "📝 Información Adicional",
         campos: [
           { nombre: "observaciones", etiqueta: "Observaciones", tipo: "textarea" },
-          { nombre: "foto_url", etiqueta: "Foto", tipo: "file" }
+
         ]
       }
     ]

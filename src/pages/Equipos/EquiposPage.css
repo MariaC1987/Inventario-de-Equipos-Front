@@ -1251,3 +1251,31 @@
 .btn-diagnostico-secundario:active {
     transform: translateY(0);
 }
+
+
+/* Estilos para imágenes en tabla */
+.contenedor-imagen-tabla {
+    position: relative;
+    display: inline-block;
+    min-width: 40px;
+    min-height: 40px;
+}
+
+.imagen-tabla {
+    max-width: 60px;
+    max-height: 60px;
+    border-radius: 4px;
+    object-fit: cover;
+    border: 1px solid #ddd;
+    background: #f5f5f5;
+}
+
+.sin-imagen {
+    display: inline-block;
+    font-size: 24px;
+    padding: 8px;
+    background: #f0f0f0;
+    border-radius: 4px;
+    color: #666;
+}
+

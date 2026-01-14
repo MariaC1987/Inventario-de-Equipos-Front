@@ -95,11 +95,11 @@ const DashboardPage = () => {
         switch(tipoProblema) {
             case 'SIN_RESPONSABLE': return '#ef4444';
             case 'SIN_UBICACION': return '#f97316';
-            case 'INFORMACION_INCOMPLETA': return '#f59e0b';
-            case 'PENDIENTE_INSTALACION': return '#3b82f6';
+            case 'INFORMACION_INCOMPLETA': return '#fdee67ff';
+            case 'PENDIENTE_INSTALACION': return '#42c4f8ff';
             case 'PENDIENTE_MANTENIMIENTO': return '#8b5cf6';
             case 'PENDIENTE_BAJA': return '#dc2626';
-            case 'CON_NOVEDAD': return '#6366f1';
+            case 'CON_NOVEDAD': return '#f163f1ff';
             case 'COMPLETO': return '#10b981';
             default: return '#6b7280';
         }

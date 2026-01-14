@@ -650,16 +650,23 @@ export const asignarReemplazoEquipoBaja = async (serieBaja, serieReemplazo) => {
     }
 };
 
+
+
+
+// En apiService.js, modifica actualizarEquipoBaja:
 export const actualizarEquipoBaja = async (serie, datos) => {
     try {
         console.log(`📝 Actualizando equipo de baja ${serie}:`, datos);
         
+        // Preparar datos según lo que el backend acepta
+        const datosParaEnviar = {
+            serie: serie,
+            observaciones: `[${datos.estado_baja}] ${datos.motivo_baja || ''}`.trim()
+        };
+        
         const response = await axios.put(
             `${API_URL}/equipos-baja/actualizar`,
-            { 
-                serie,
-                ...datos
-            },
+            datosParaEnviar,
             {
                 headers: {
                     'Content-Type': 'application/json'
@@ -672,60 +679,44 @@ export const actualizarEquipoBaja = async (serie, datos) => {
         
     } catch (error) {
         console.error(`❌ Error actualizando equipo de baja:`, error);
-        
-        let mensajeError = 'Error al actualizar equipo: ';
-        if (error.response?.data?.error) {
-            mensajeError += error.response.data.error;
-        } else if (error.message) {
-            mensajeError += error.message;
-        }
-        
-        throw new Error(mensajeError);
+        throw error;
     }
 };
 
 // ----------------------------------------------------------------------
 
-export const subirImagen = async (file) => {
+const subirImagen = async (file) => {
     console.log('📤 Subiendo imagen:', {
         nombre: file.name,
         tipo: file.type,
-        tamaño: file.size,
-        token: getAuthToken() ? 'PRESENTE' : 'AUSENTE'
+        tamaño: file.size
     });
     
     const formData = new FormData();
     formData.append('file', file);
     
     try {
-        const token = getAuthToken();
-        if (!token) {
-            throw new Error('No hay token JWT disponible. Por favor, inicia sesión nuevamente.');
-        }
-        
+        // ✅ VERSIÓN SIMPLIFICADA - SIN JWT
         const response = await axios.post(API_URL + '/upload-image', formData, {
             headers: {
-                'Content-Type': 'multipart/form-data',
-                'Authorization': `Bearer ${token}`
+                'Content-Type': 'multipart/form-data'
+                // ⚠️ NO incluir Authorization - Deja que el interceptor lo maneje
             },
             timeout: 30000
         });
         
-        console.log('✅ Respuesta del servidor:', response.data);
+        console.log('✅ Imagen subida exitosamente:', response.data);
         return response.data;
         
     } catch (error) {
-        console.error('❌ Error detallado en subirImagen:');
-        console.error('   - Status:', error.response?.status);
-        console.error('   - Data:', error.response?.data);
-        console.error('   - Headers enviados:', error.config?.headers);
+        console.error('❌ Error subiendo imagen:', error);
         
+        // ✅ MANEJO DE ERRORES SIMPLIFICADO
         if (error.response?.status === 401) {
-            sessionStorage.removeItem('user');
+            // Si el backend realmente requiere autenticación
+            localStorage.removeItem('user');
             window.location.href = '/login';
             throw new Error('Sesión expirada. Por favor, inicia sesión nuevamente.');
-        } else if (error.response?.status === 500) {
-            throw new Error(`Error del servidor: ${error.response.data.error || 'No se pudo procesar la imagen'}`);
         } else {
             throw new Error(`Error subiendo imagen: ${error.message}`);
         }
@@ -755,35 +746,98 @@ export const subirMultiplesImagenes = async (archivos) => {
 // --- C. IMPRESIÓN PDF ------------------------------------------------
 // ----------------------------------------------------------------------
 
+// REEMPLAZA la función convertirImagenABase64 con esta versión CORREGIDA:
 const convertirImagenABase64 = (imageUrl) => {
     return new Promise((resolve, reject) => {
-        if (imageUrl.startsWith('data:image')) {
-            console.log('✅ Imagen ya está en base64, usando directamente');
-            resolve(imageUrl);
+        console.log('🔄 Convirtiendo imagen a base64:', {
+            url: imageUrl,
+            tipo: typeof imageUrl,
+            esBase64: imageUrl?.startsWith('data:image')
+        });
+        
+        // ✅ 1. Si ya es base64, validar y retornar CORREGIDO
+        if (imageUrl?.startsWith('data:image')) {
+            console.log('✅ Imagen ya está en base64, validando...');
+            
+            // EXTRAER solo la parte base64 (sin el prefijo)
+            const base64Part = imageUrl.split(',')[1];
+            
+            if (!base64Part) {
+                console.warn('⚠️ Base64 mal formado (sin parte después de la coma)');
+                resolve(null);
+                return;
+            }
+            
+            // 🔧 CORREGIR: Asegurar que sea múltiplo de 4
+            let correctedBase64 = base64Part;
+            const padLength = base64Part.length % 4;
+            
+            if (padLength > 0) {
+                correctedBase64 = base64Part + '='.repeat(4 - padLength);
+                console.log(`🔧 Base64 corregido: ${base64Part.length} -> ${correctedBase64.length} chars`);
+            }
+            
+            // Reconstruir URL completa
+            const dataUrl = `data:image/jpeg;base64,${correctedBase64}`;
+            console.log(`✅ Base64 validado/corregido: ${dataUrl.length} chars total`);
+            resolve(dataUrl);
             return;
         }
 
-        if (imageUrl.startsWith('blob:')) {
+        // ❌ 2. Si es blob, no se puede convertir (omitir)
+        if (imageUrl?.startsWith('blob:')) {
             console.warn('⚠️ No se puede convertir URL blob a base64');
             resolve(null);
             return;
         }
 
+        // 🖼️ 3. Si es URL normal, cargar y convertir
         const img = new Image();
         img.crossOrigin = 'Anonymous';
         
         img.onload = function() {
             try {
+                console.log(`🖼️ Imagen cargada: ${img.width}x${img.height}`);
+                
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d');
                 
-                canvas.width = img.width;
-                canvas.height = img.height;
+                // Redimensionar si es muy grande (para evitar PDFs enormes)
+                const maxWidth = 800;
+                const maxHeight = 600;
                 
-                ctx.drawImage(img, 0, 0);
+                let width = img.width;
+                let height = img.height;
                 
+                if (width > maxWidth || height > maxHeight) {
+                    const ratio = Math.min(maxWidth / width, maxHeight / height);
+                    width = Math.floor(width * ratio);
+                    height = Math.floor(height * ratio);
+                    console.log(`📏 Redimensionada a: ${width}x${height}`);
+                }
+                
+                canvas.width = width;
+                canvas.height = height;
+                
+                ctx.drawImage(img, 0, 0, width, height);
+                
+                // ✅ CONVERTIR con calidad media y formato JPEG
                 const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
-                console.log(`✅ Imagen convertida: ${img.width}x${img.height} -> ${dataUrl.length} chars`);
+                
+                console.log(`✅ Conversión exitosa: ${dataUrl.length} caracteres`);
+                
+                // 🔍 VERIFICAR base64 generado
+                const base64Part = dataUrl.split(',')[1];
+                if (base64Part && base64Part.length % 4 !== 0) {
+                    console.warn(`⚠️ Base64 generado con longitud incorrecta: ${base64Part.length} (debe ser múltiplo de 4)`);
+                    // Autocorregir
+                    const padLength = base64Part.length % 4;
+                    const correctedBase64 = base64Part + '='.repeat(4 - padLength);
+                    const correctedDataUrl = `data:image/jpeg;base64,${correctedBase64}`;
+                    console.log(`🔧 Base64 autocorregido a: ${correctedBase64.length} chars`);
+                    resolve(correctedDataUrl);
+                    return;
+                }
                 
                 resolve(dataUrl);
             } catch (error) {
@@ -792,21 +846,25 @@ const convertirImagenABase64 = (imageUrl) => {
             }
         };
         
-        img.onerror = function() {
-            console.error('❌ Error cargando imagen:', imageUrl);
+        img.onerror = function(error) {
+            console.error('❌ Error cargando imagen:', imageUrl, error);
             reject(new Error('No se pudo cargar la imagen'));
         };
         
-        img.src = imageUrl;
-        
+        // ⏰ Timeout de 10 segundos
         setTimeout(() => {
             if (!img.complete) {
                 console.warn('⏰ Timeout cargando imagen');
                 reject(new Error('Timeout cargando imagen'));
             }
         }, 10000);
+        
+        // Iniciar carga
+        img.src = imageUrl;
     });
 };
+
+// ----------------------------------------------------------------------
 
 export const downloadActaPdf = async (datosActa) => {
     try {
@@ -1097,8 +1155,35 @@ export const listarEquiposBaja = async () => {
             }
         }
         
-        // Normalizar los datos para consistencia
+        // ✅ DEBUG: Verificar si vienen con estado_baja
+        if (equipos.length > 0) {
+            console.log('🔍 Primer equipo recibido del backend:', {
+                serie: equipos[0].serie,
+                estado_baja_desde_backend: equipos[0].estado_baja,
+                tiene_estado_baja: 'estado_baja' in equipos[0],
+                todos_campos: Object.keys(equipos[0])
+            });
+        }
+        
+        // ✅ CORREGIDO: No forzar 'Baja total', usar lo que viene del backend
         const equiposNormalizados = equipos.map(equipo => {
+            // Determinar estado_baja basado en:
+            // 1. Lo que envía el backend (si viene)
+            // 2. Las observaciones (si contiene "BAJA TOTAL")
+            // 3. Por defecto: "Pendiente por baja"
+            
+            let estado_baja_final = equipo.estado_baja;
+            
+            if (!estado_baja_final) {
+                // Si no viene del backend, buscar en observaciones
+                const observaciones = (equipo.observaciones || equipo.Observaciones || '').toUpperCase();
+                if (observaciones.includes('BAJA TOTAL') || observaciones.includes('[BAJA TOTAL]')) {
+                    estado_baja_final = 'Baja total';
+                } else {
+                    estado_baja_final = 'Pendiente por baja';
+                }
+            }
+            
             return {
                 id: equipo.id || equipo.serie,
                 serie: equipo.serie || `SERIE-BAJA-${Math.random().toString(36).substr(2, 9)}`,
@@ -1109,7 +1194,7 @@ export const listarEquiposBaja = async () => {
                 ubicacion_anterior: equipo.ubicacion_anterior || equipo.Ubicacion_Anterior || equipo.ubicacion || 'UBICACIÓN NO ESPECIFICADA',
                 responsable: equipo.responsable || equipo.Responsable || 'NO ASIGNADO',
                 fecha_baja: equipo.fecha_baja || equipo.Fecha_Baja || null,
-                estado_baja: 'Baja total', // Por defecto, ya que están en baja
+                estado_baja: estado_baja_final, // ✅ USAR EL ESTADO CORRECTO, NO FORZAR
                 motivo_baja: equipo.motivo_baja || equipo.Motivo_Baja || '',
                 equipo_reemplazo: equipo.equipo_reemplazo || equipo.Equipo_Reemplazo || null,
                 estado: 'BAJA',
@@ -1119,7 +1204,14 @@ export const listarEquiposBaja = async () => {
             };
         });
         
+        // ✅ DEBUG: Ver distribución de estados
         console.log(`✅ ${equiposNormalizados.length} equipos de baja normalizados`);
+        console.log('📊 Distribución de estados_baja:', {
+            pendientes: equiposNormalizados.filter(e => e.estado_baja === 'Pendiente por baja').length,
+            bajaTotal: equiposNormalizados.filter(e => e.estado_baja === 'Baja total').length,
+            otros: equiposNormalizados.filter(e => !['Pendiente por baja', 'Baja total'].includes(e.estado_baja)).length
+        });
+        
         return equiposNormalizados;
         
     } catch (error) {
@@ -1136,7 +1228,19 @@ export const listarEquiposBaja = async () => {
                 );
                 
                 console.log(`✅ ${equiposBaja.length} equipos de baja encontrados por filtrado`);
-                return equiposBaja;
+                
+                // Para equipos filtrados localmente, determinar estado
+                const equiposConEstado = equiposBaja.map(equipo => {
+                    const observaciones = (equipo.observaciones || '').toUpperCase();
+                    const estado_baja = observaciones.includes('BAJA TOTAL') ? 'Baja total' : 'Pendiente por baja';
+                    
+                    return {
+                        ...equipo,
+                        estado_baja: estado_baja
+                    };
+                });
+                
+                return equiposConEstado;
                 
             } catch (innerError) {
                 console.error('❌ Error en filtrado local:', innerError);
@@ -1149,8 +1253,10 @@ export const listarEquiposBaja = async () => {
     }
 };
 
+// ----------------------------------------------------------------------
 
 // Función auxiliar para normalizar equipos de baja
+/*
 const normalizarEquipoBaja = (equipo) => {
     return {
         id: equipo.id || equipo.serie,
@@ -1162,7 +1268,7 @@ const normalizarEquipoBaja = (equipo) => {
         ubicacion_anterior: equipo.ubicacion_anterior || equipo.Ubicacion_Anterior || equipo.ubicacion || 'UBICACIÓN NO ESPECIFICADA',
         responsable: equipo.responsable || equipo.Responsable || 'NO ASIGNADO',
         fecha_baja: equipo.fecha_baja || equipo.Fecha_Baja || null,
-        estado_baja: equipo.estado_baja || (equipo.estado === 'BAJA' ? 'Baja total' : 'Pendiente por baja'),
+        estado_baja: equipo.estado_baja || (equipo.estado === 'BAJA' ? 'Baja total' : 'Pendiente por baja'), // ← ¡PROBLEMA AQUÍ!
         motivo_baja: equipo.motivo_baja || equipo.Motivo_Baja || '',
         equipo_reemplazo: equipo.equipo_reemplazo || equipo.Equipo_Reemplazo || null,
         estado: 'BAJA', // Forzar estado a BAJA
@@ -1171,8 +1277,9 @@ const normalizarEquipoBaja = (equipo) => {
         foto_url: equipo.foto_url || null
     };
 };
+*/
 
-
+//----------------------------------------------------------------------
 
 export const restaurarEquipoBaja = async (serie) => {
     try {

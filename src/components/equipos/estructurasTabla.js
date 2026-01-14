@@ -49,8 +49,7 @@ export const estructurasTabla = {
     { campo: 'formato_traslado', label: 'FORMATO DE TRASLADO', tipo: 'texto', fija: false },
     { campo: 'novedad', label: 'NOVEDAD', tipo: 'texto', fija: false },
     { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'activo', label: 'ACTIVO', tipo: 'boolean', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'activo', label: 'ACTIVO', tipo: 'boolean', fija: false }
   ],
 
   // ===== RADIO ===== (TABLA: Radios)
@@ -71,8 +70,7 @@ export const estructurasTabla = {
     { campo: 'para_revisar_placa', label: 'PARA REVISAR PLACAS', tipo: 'boolean', fija: false },
     { campo: 'verificado_por_activos', label: 'VERIFICADO POR ACTIVOS', tipo: 'boolean', fija: false },
     { campo: 'novedad', label: 'NOVEDAD', tipo: 'texto', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
 
   // ===== RADIOS SEGURIDAD ===== (TABLA: Radios_Seguridad)
@@ -86,8 +84,7 @@ export const estructurasTabla = {
     { campo: 'placa', label: 'PLACA', tipo: 'texto', fija: false },
     { campo: 'area_dependiente', label: 'ÁREA DEPENDIENTE', tipo: 'texto', fija: true },
     { campo: 'estado', label: 'ESTADO', tipo: 'estado', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
 
   // ===== IMPRESORA ===== (TABLA: Impresoras)
@@ -111,8 +108,7 @@ export const estructurasTabla = {
     { campo: 'estado', label: 'ESTADO', tipo: 'estado', fija: false },
     { campo: 'verificado_por_activos', label: 'VERIFICADO POR ACTIVOS', tipo: 'boolean', fija: false },
     { campo: 'novedad', label: 'NOVEDAD', tipo: 'texto', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
 
   // ===== MONITOR ===== (TABLA: Monitor)
@@ -132,8 +128,7 @@ export const estructurasTabla = {
     { campo: 'estado', label: 'ESTADO', tipo: 'estado', fija: false },
     { campo: 'verificado', label: 'VERIFICADO', tipo: 'boolean', fija: false },
     { campo: 'novedad', label: 'NOVEDAD', tipo: 'texto', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
 
   // ===== UPS ===== (TABLA: Ups)
@@ -155,8 +150,7 @@ export const estructurasTabla = {
     { campo: 'estado', label: 'ESTADO', tipo: 'estado', fija: false },
     { campo: 'verificado', label: 'VERIFICADO', tipo: 'boolean', fija: false },
     { campo: 'novedad', label: 'NOVEDAD', tipo: 'texto', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
 
   // ===== DECODIFICADOR ===== (TABLA: Decodificadores)
@@ -170,8 +164,7 @@ export const estructurasTabla = {
     { campo: 'numero_tarjeta', label: 'NUMERO TARJETA', tipo: 'texto', fija: false },
     { campo: 'id', label: 'ID', tipo: 'texto', fija: false },
     { campo: 'suscripcion', label: 'SUSCRIPCIÓN', tipo: 'texto', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
 
   // ===== VARIOS ===== (TABLA: Varios)
@@ -185,8 +178,7 @@ export const estructurasTabla = {
     { campo: 'serie', label: 'SERIAL', tipo: 'texto', fija: true },
     { campo: 'placa', label: 'PLACA', tipo: 'texto', fija: false },
     { campo: 'dependencia', label: 'DEPENDENCIA', tipo: 'texto', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
 
   // ===== CAMARA ===== (TABLA: Camaras)
@@ -200,8 +192,7 @@ export const estructurasTabla = {
     { campo: 'ip', label: 'IP DEL EQUIPO', tipo: 'texto', fija: false },
     { campo: 'placa', label: 'PLACA', tipo: 'texto', fija: false },
     { campo: 'novedad', label: 'NOVEDAD', tipo: 'texto', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
 
   // ===== NV_DVR ===== (TABLA: NV_DVR)
@@ -216,8 +207,7 @@ export const estructurasTabla = {
     { campo: 'placa', label: 'PLACA', tipo: 'texto', fija: false },
     { campo: 'dependencias', label: 'DEPENDENCIA', tipo: 'texto', fija: false },
     { campo: 'novedad', label: 'NOVEDAD', tipo: 'texto', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
 
   // ===== HUB_RECEPTOR_VIDEO ===== (TABLA: HUB)
@@ -230,8 +220,7 @@ export const estructurasTabla = {
     { campo: 'serie', label: 'SERIAL', tipo: 'texto', fija: true },
     { campo: 'ip', label: 'IP DEL EQUIPO', tipo: 'texto', fija: false },
     { campo: 'placa', label: 'PLACA', tipo: 'texto', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
 
   // ===== RAICECOM ===== (TABLA: Raicecom)
@@ -244,8 +233,7 @@ export const estructurasTabla = {
     { campo: 'serie', label: 'SERIAL', tipo: 'texto', fija: true },
     { campo: 'ip', label: 'IP DEL EQUIPO', tipo: 'texto', fija: false },
     { campo: 'placa', label: 'PLACA', tipo: 'texto', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
 
   // ===== ROUTER_INTERNET ===== (TABLA: ROUTER_INTERNET)
@@ -258,8 +246,7 @@ export const estructurasTabla = {
     { campo: 'serie', label: 'SERIAL', tipo: 'texto', fija: true },
     { campo: 'ip', label: 'IP DEL EQUIPO', tipo: 'texto', fija: false },
     { campo: 'placa', label: 'PLACA', tipo: 'texto', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
 
   // ===== SWITCH ===== (TABLA: Switch)
@@ -274,8 +261,7 @@ export const estructurasTabla = {
     { campo: 'placa', label: 'PLACA', tipo: 'texto', fija: false },
     { campo: 'placa_homologada', label: 'PLACA HOMOLOGADA', tipo: 'texto', fija: false },
     { campo: 'verificado', label: 'VERIFICADO', tipo: 'boolean', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
 
   // ===== TELEFONO ===== (TABLA: Telefonos)
@@ -292,10 +278,8 @@ export const estructurasTabla = {
     { campo: 'area_dependiente', label: 'ÁREA DEPENDIENTE', tipo: 'texto', fija: true },
     { campo: 'nombre_responsable', label: 'NOMBRE RESPONSABLE', tipo: 'texto', fija: true },
     { campo: 'estado', label: 'ESTADO', tipo: 'estado', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
-
   // ===== TABLET ===== (TABLA: Tablets)
   'TABLET': [
     { campo: 'nombre', label: 'NOMBRE', tipo: 'texto', fija: false },
@@ -321,10 +305,8 @@ export const estructurasTabla = {
     { campo: 'nombre_responsable', label: 'NOMBRE RESPONSABLE', tipo: 'texto', fija: true },
     { campo: 'estado', label: 'ESTADO', tipo: 'estado', fija: false },
     { campo: 'verificado_por_activos', label: 'VERIFICADO POR ACTIVOS', tipo: 'boolean', fija: false },
-    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false },
-    { campo: 'foto_url', label: 'FOTO', tipo: 'imagen', fija: false }
+    { campo: 'observaciones', label: 'OBSERVACIONES', tipo: 'texto', fija: false }
   ],
-
   // ===== LECTOR_CODIGOS ===== (TABLA: Lector_Codigos)
   'LECTOR_CODIGOS': [
     { campo: 'tipo_equipo', label: 'TIPO DE EQUIPO', tipo: 'texto', fija: false },

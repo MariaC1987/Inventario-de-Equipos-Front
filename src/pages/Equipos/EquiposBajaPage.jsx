@@ -19,44 +19,84 @@ const EquiposBajaPage = () => {
     const [equipoEditandoEstado, setEquipoEditandoEstado] = useState(null);
 
     // ✅ NUEVA FUNCIÓN: Cargar equipos de baja desde API REAL
-    const cargarEquiposBajaDesdeAPI = async () => {
-        try {
-            setLoading(true);
-            setError('');
+const cargarEquiposBajaDesdeAPI = async (forzar = true) => {
+    try {
+        setLoading(true);
+        setError('');
+        
+        console.log('🔍 Cargando equipos de baja desde API...' + (forzar ? ' (forzado)' : ''));
+        
+        // ✅ Usar apiService en lugar de axios directamente
+        const equiposBajaAPI = await apiService.listarEquiposBaja();
+        
+        console.log('📦 Respuesta de API:', equiposBajaAPI);
+        
+        // ✅ DEBUG: Verificar estados
+        if (equiposBajaAPI.length > 0) {
+            console.log('📊 Estados recibidos:', 
+                equiposBajaAPI.slice(0, 3).map(e => ({ 
+                    serie: e.serie, 
+                    estado_baja: e.estado_baja,
+                    observaciones: e.observaciones?.substring(0, 50) 
+                }))
+            );
             
-            console.log('🔍 Cargando equipos de baja desde API...');
+            // Contar distribución
+            const conteoEstados = equiposBajaAPI.reduce((acc, eq) => {
+                const estado = eq.estado_baja || 'Pendiente por baja';
+                acc[estado] = (acc[estado] || 0) + 1;
+                return acc;
+            }, {});
             
-            // ✅ Obtener equipos de baja desde la API
-            const equiposBajaAPI = await apiService.listarEquiposBaja();
-            console.log('✅ Equipos de baja cargados desde API:', equiposBajaAPI.length);
-            
-            setEquiposBaja(equiposBajaAPI);
-            
-        } catch (err) {
-            console.error('❌ Error cargando equipos de baja desde API:', err);
-            setError('Error al cargar los equipos de baja: ' + err.message);
-            setEquiposBaja([]);
-        } finally {
-            setLoading(false);
+            console.log('📈 Distribución:', conteoEstados);
         }
-    };
+        
+        // ✅ Asegurar que todos tengan estado_baja
+        const equiposConEstado = equiposBajaAPI.map(equipo => ({
+            ...equipo,
+            estado_baja: equipo.estado_baja || 'Pendiente por baja'
+        }));
+        
+        // ✅ Actualizar estado
+        setEquiposBaja(equiposConEstado);
+        
+        console.log(`✅ ${equiposConEstado.length} equipos cargados`);
+        
+    } catch (err) {
+        console.error('❌ Error cargando equipos de baja:', err);
+        setError('Error: ' + err.message);
+        
+        // En caso de error, mostrar array vacío
+        setEquiposBaja([]);
+    } finally {
+        setLoading(false);
+    }
+};
+
+
+
 
     // ✅ NUEVA FUNCIÓN: Cargar equipos activos desde API REAL
-    const cargarEquiposActivosDesdeAPI = async () => {
-        try {
-            console.log('🔍 Cargando equipos activos desde API...');
-            
-            // ✅ Obtener equipos activos desde la API
-            const equiposActivosAPI = await apiService.obtenerTodosLosEquipos();
-            console.log('✅ Equipos activos cargados desde API:', equiposActivosAPI.length);
-            
-            setEquiposActivos(equiposActivosAPI);
-            
-        } catch (err) {
-            console.error('❌ Error cargando equipos activos desde API:', err);
-            // No mostramos error aquí para no interrumpir la carga principal
-        }
-    };
+const cargarEquiposActivosDesdeAPI = async () => {
+    try {
+        console.log('🔍 Cargando equipos activos desde API para reemplazo...');
+        
+        const equiposActivosAPI = await apiService.obtenerTodosLosEquipos(true); // Forzar recarga
+        
+        console.log('✅ Equipos activos cargados:', {
+            total: equiposActivosAPI.length,
+            primeros: equiposActivosAPI.slice(0, 3),
+            tipos: [...new Set(equiposActivosAPI.map(e => e.tipo_equipo))]
+        });
+        
+        setEquiposActivos(equiposActivosAPI);
+        
+    } catch (err) {
+        console.error('❌ Error cargando equipos activos:', err);
+        // Mostrar error específico
+        setError('Error al cargar equipos para reemplazo: ' + err.message);
+    }
+};
 
     // Cargar equipos de baja y activos
     useEffect(() => {
@@ -67,6 +107,31 @@ const EquiposBajaPage = () => {
 
         cargarDatos();
     }, []);
+
+// ✅ REMOVIDO: useEffect de recarga automática cada 30 segundos
+// Ahora el usuario puede recargar manualmente cuando lo necesite
+
+
+// En equipoBajapage.jsx, justo después de los estados:
+useEffect(() => {
+    console.log('🔄 equiposBaja actualizado:', {
+        total: equiposBaja.length,
+        estados: equiposBaja.reduce((acc, eq) => {
+            acc[eq.estado_baja] = (acc[eq.estado_baja] || 0) + 1;
+            return acc;
+        }, {})
+    });
+    
+    if (equiposBaja.length > 0) {
+        console.log('🔍 Muestra de equipos:',
+            equiposBaja.slice(0, 3).map(e => ({
+                serie: e.serie,
+                estado_baja: e.estado_baja,
+                observaciones: e.observaciones?.substring(0, 50)
+            }))
+        );
+    }
+}, [equiposBaja]); // Se ejecuta cada vez que equiposBaja cambia
 
     // ActionMenu MEJORADO con operaciones API REAL
     const ActionMenu = ({ itemId, itemData }) => {
@@ -468,7 +533,7 @@ const EquiposBajaPage = () => {
 
 
         // ✅ FUNCIÓN MEJORADA: Guardar estado usando API REAL
-        const handleGuardarEstado = async () => {
+const handleGuardarEstado = async () => {
     if (!nuevoEstado) {
         alert('Por favor selecciona un estado');
         return;
@@ -482,27 +547,38 @@ const EquiposBajaPage = () => {
     try {
         setGuardando(true);
 
-        // ✅ USAR LA NUEVA FUNCIÓN API (actualizar observaciones en tabla específica)
-        // Para "estado_baja" y "motivo_baja", los guardamos en observaciones
-        const datosActualizacion = {
-            observaciones: `[${nuevoEstado}] ${motivo ? 'Motivo: ' + motivo : ''}`
-        };
-        
-        const resultado = await apiService.actualizarEquipoBaja(equipo.serie, datosActualizacion);
+        // ✅ Enviar datos en el formato correcto
+        const resultado = await apiService.actualizarEquipoBaja(equipo.serie, {
+            estado_baja: nuevoEstado,
+            motivo_baja: motivo
+        });
 
-        console.log('✅ Estado actualizado via API:', resultado);
+        console.log('✅ Estado actualizado:', resultado);
         
-        // Recargar la lista de equipos de baja
+        // ✅ Forzar recarga de datos
         await cargarEquiposBajaDesdeAPI();
         
+        // ✅ Actualizar también localmente (opcional)
+        setEquiposBaja(prev => 
+            prev.map(eq => 
+                eq.serie === equipo.serie 
+                    ? { 
+                        ...eq, 
+                        estado_baja: nuevoEstado,
+                        observaciones: eq.observaciones 
+                            ? `${eq.observaciones} | [${nuevoEstado}] ${motivo}`
+                            : `[${nuevoEstado}] ${motivo}`
+                    }
+                    : eq
+            )
+        );
+        
         onClose();
-        setNuevoEstado('');
-        setMotivo('');
-        alert(`✅ Información actualizada: ${nuevoEstado}`);
+        alert(`✅ Estado actualizado: ${nuevoEstado}`);
         
     } catch (error) {
         console.error('❌ Error actualizando estado:', error);
-        alert('❌ Error al actualizar la información: ' + error.message);
+        alert('❌ Error al actualizar: ' + error.message);
     } finally {
         setGuardando(false);
     }
@@ -600,15 +676,21 @@ const EquiposBajaPage = () => {
     };
 
     // Función para obtener badge de estado
-    const getBadgeEstado = (estado) => {
-        const estados = {
-            'Pendiente por baja': { clase: 'badge-pendiente', texto: '⏳ Pendiente' },
-            'Baja total': { clase: 'badge-baja-total', texto: '✅ Baja Total' }
-        };
-        
-        const config = estados[estado] || { clase: 'badge-pendiente', texto: '⏳ Pendiente' };
-        return <span className={`badge-estado-baja ${config.clase}`}>{config.texto}</span>;
+// Busca esta función en equipoBajapage.jsx:
+const getBadgeEstado = (estado) => {
+    console.log('🎨 Creando badge para estado:', estado); // ← Agrega esto
+    
+    const estados = {
+        'Pendiente por baja': { clase: 'badge-pendiente', texto: '⏳ Pendiente' },
+        'Baja total': { clase: 'badge-baja-total', texto: '✅ Baja Total' }
     };
+    
+    const config = estados[estado] || { clase: 'badge-pendiente', texto: '⏳ Pendiente' };
+    
+    console.log('🎨 Config badge:', config); // ← Agrega esto
+    
+    return <span className={`badge-estado-baja ${config.clase}`}>{config.texto}</span>;
+};
 
     return (
         <DashboardLayout>
@@ -618,6 +700,16 @@ const EquiposBajaPage = () => {
                     <p className="equipos-baja-subtitle">
                         Lista de equipos que han sido dados de baja del sistema
                     </p>
+                    <button 
+                        className="btn-recargar-manual"
+                        onClick={() => {
+                            setLoading(true);
+                            cargarEquiposBajaDesdeAPI();
+                        }}
+                        title="Recargar datos manualmente"
+                    >
+                        🔄 Recargar
+                    </button>
                 </div>
 
                 <div className="equipos-baja-content">

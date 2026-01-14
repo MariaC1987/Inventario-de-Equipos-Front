@@ -6,7 +6,6 @@ import { editarEquipoUniversal } from "../../../../services/apiService";
 const VistaGestion = ({ equipo, onCancelar }) => {
   const [formData, setFormData] = useState({});
   const [estructura, setEstructura] = useState(null);
-  const [imagenPreview, setImagenPreview] = useState(null);
   const [cargando, setCargando] = useState(false);
 
 //-----------------------------------------------------------------------------------------------
@@ -47,7 +46,7 @@ const transformarDatosParaBackend = (datosFrontend) => {
         'responsable': 'responsable',
         'estado': 'estado',
         'placa': 'placa',
-        'foto_url': 'foto_url',
+
         
         // Campos específicos (para tablas hijas)
         'ubicacion_general': 'ubicacion_general',
@@ -116,7 +115,6 @@ const transformarDatosParaBackend = (datosFrontend) => {
       console.log('🔍 Estructura encontrada:', estructuraEquipo);
       
       setEstructura(estructuraEquipo);
-      setImagenPreview(equipoNormalizado.foto_url || null);
     }
   }, [equipo]);
 
@@ -127,27 +125,10 @@ const transformarDatosParaBackend = (datosFrontend) => {
     }));
   };
 
-  const handleImagenChange = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const imageUrl = e.target.result;
-        setImagenPreview(imageUrl);
-        setFormData(prev => ({
-          ...prev,
-          foto_url: imageUrl,
-          archivo_imagen: file
-        }));
-      };
-      reader.readAsDataURL(file);
-    }
-  };
 
 //-----------------------------------------------------------------------------------------------
 
 
-// REEMPLAZAR la función handleSubmit en VistaGestion.jsx con esta versión corregida:
 const handleSubmit = async (e) => {
   e.preventDefault();
   console.log('💾 Iniciando guardado de cambios (EDICIÓN)...');
@@ -161,7 +142,17 @@ const handleSubmit = async (e) => {
     // 1. Recolectar TODOS los campos del formulario
     const todosLosCampos = { ...formData };
     
-    // 2. Transformar datos (tu función existente)
+    // 2. Asegurar que los campos del DOM estén incluidos
+    const inputs = document.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+      if (input.name && !(input.name in todosLosCampos)) {
+        todosLosCampos[input.name] = input.value;
+      }
+    });
+    
+    console.log('📋 Todos los campos recolectados:', todosLosCampos);
+    
+    // 3. Transformar datos (tu función existente)
     const datosTransformados = transformarDatosParaBackend(todosLosCampos);
     
     if (!datosTransformados.serie || !datosTransformados.tipo_equipo) {
@@ -173,20 +164,10 @@ const handleSubmit = async (e) => {
     
     console.log('✅ Equipo editado correctamente:', resultado);
     
-    // ✅ NUEVO: Disparar un evento personalizado para notificar a las páginas
-    const event = new CustomEvent('equipoActualizado', { 
-      detail: { 
-        serie: datosTransformados.serie,
-        tipo_equipo: datosTransformados.tipo_equipo,
-        resultado 
-      }
-    });
-    window.dispatchEvent(event);
-    
     // ✅ SOLUCIÓN: Mostrar mensaje y cerrar directamente
     alert('✅ ' + (resultado.message || 'Equipo actualizado correctamente'));
     
-    // ✅ Cerrar el modal
+    // ✅ Cerrar el modal - NO llamar a onGuardar
     if (onCancelar) {
       onCancelar();
     }
@@ -263,42 +244,6 @@ const handleSubmit = async (e) => {
               className="input-editable"
               disabled={cargando}
             />
-          );
-
-        case 'file':
-          return (
-            <div className="file-upload-container">
-              {imagenPreview ? (
-                <div className="image-preview">
-                  <img src={imagenPreview} alt="Vista previa" className="preview-image" />
-                  <button 
-                    type="button" 
-                    className="remove-image-btn"
-                    onClick={() => {
-                      setImagenPreview(null);
-                      handleInputChange(campo.nombre, '');
-                    }}
-                    disabled={cargando}
-                  >
-                    ✕
-                  </button>
-                </div>
-              ) : (
-                <div className="file-upload-area">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImagenChange}
-                    className="file-input"
-                    id={`file-upload-${campo.nombre}`}
-                    disabled={cargando}
-                  />
-                  <label htmlFor={`file-upload-${campo.nombre}`} className="file-upload-label">
-                    📷 Subir foto
-                  </label>
-                </div>
-              )}
-            </div>
           );
 
         default:
